@@ -1,0 +1,20 @@
+{
+  "name": "Fahras AI | فَهْرَس AI — Smart File Search & Manager",
+  "short_name": "Fahras AI",
+  "description": "Ultra-fast bilingual Arabic/English semantic & voice file search, OCR, Google Photos Picker integration, and biometric-locked file manager.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b1120",
+  "theme_color": "#2563eb",
+  "orientation": "any",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
