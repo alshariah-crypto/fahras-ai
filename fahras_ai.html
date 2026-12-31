@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-theme="dark">
+<html lang="ar" dir="rtl" data-theme="light" data-bg="pearl">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -9,59 +9,71 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <style>
-    :root, [data-theme="dark"] {
-      --bg: #0b1120;
-      --sidebar: #0f172a;
-      --card: #131c31;
-      --card-hover: #18233d;
-      --border: #24324d;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --placeholder: #64748b;
-      --primary: #3b82f6;
-      --primary-fg: #ffffff;
-      --secondary: #1e293b;
-      --secondary-fg: #e2e8f0;
-      --success: #10b981;
-      --warning: #f59e0b;
-      --error: #ef4444;
-      --link: #60a5fa;
-      --chart-1: #3b82f6;
-      --chart-2: #f59e0b;
-      --chart-3: #10b981;
-      --chart-4: #8b5cf6;
-      --chart-5: #06b6d4;
-      --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
-    }
-    [data-theme="light"] {
-      --bg: #f1f5f9;
-      --sidebar: #ffffff;
-      --card: #ffffff;
-      --card-hover: #f8fafc;
-      --border: #cbd5e1;
+    :root, [data-theme="light"] {
+      --bg: #f4f7fb;
+      --bg-gradient: linear-gradient(135deg, #f8fafc 0%, #eff6ff 50%, #f0f9ff 100%);
+      --sidebar: rgba(255, 255, 255, 0.72);
+      --card: rgba(255, 255, 255, 0.68);
+      --card-hover: rgba(255, 255, 255, 0.88);
+      --border: rgba(148, 163, 184, 0.34);
+      --glass-highlight: rgba(255, 255, 255, 0.85);
       --text: #0f172a;
       --muted: #475569;
-      --placeholder: #94a3b8;
+      --placeholder: #64748b;
       --primary: #2563eb;
       --primary-fg: #ffffff;
-      --secondary: #e2e8f0;
+      --secondary: rgba(226, 232, 240, 0.72);
       --secondary-fg: #1e293b;
       --success: #059669;
       --warning: #d97706;
       --error: #dc2626;
       --link: #2563eb;
-      --shadow: 0 8px 22px rgba(15, 23, 42, 0.08);
+      --chart-1: #3b82f6;
+      --chart-2: #f59e0b;
+      --chart-3: #10b981;
+      --chart-4: #8b5cf6;
+      --chart-5: #06b6d4;
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+    }
+    [data-bg="sky"] { --bg: #e8f4fd; --bg-gradient: linear-gradient(135deg, #e0f2fe 0%, #f0f9ff 52%, #e0e7ff 100%); }
+    [data-bg="mint"] { --bg: #ecfdf5; --bg-gradient: linear-gradient(135deg, #ecfdf5 0%, #f0fdfa 55%, #e0f2fe 100%); }
+    [data-bg="sand"] { --bg: #fffbeb; --bg-gradient: linear-gradient(135deg, #fffbeb 0%, #fef3c7 45%, #fdf2f8 100%); }
+    [data-bg="rose"] { --bg: #fdf2f8; --bg-gradient: linear-gradient(135deg, #fdf2f8 0%, #f5f3ff 55%, #eff6ff 100%); }
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --bg-gradient: linear-gradient(135deg, #0b1120 0%, #0f172a 55%, #172554 100%);
+      --sidebar: rgba(15, 23, 42, 0.72);
+      --card: rgba(19, 28, 49, 0.68);
+      --card-hover: rgba(30, 41, 59, 0.86);
+      --border: rgba(148, 163, 184, 0.22);
+      --glass-highlight: rgba(255, 255, 255, 0.14);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --placeholder: #64748b;
+      --primary: #3b82f6;
+      --primary-fg: #ffffff;
+      --secondary: rgba(30, 41, 59, 0.72);
+      --secondary-fg: #e2e8f0;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --error: #ef4444;
+      --link: #60a5fa;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.38);
     }
 
     * { box-sizing: border-box; }
     html, body { margin: 0; padding: 0; min-height: 100%; }
     body {
       background: var(--bg);
+      background-image: var(--bg-gradient);
+      background-attachment: fixed;
+      background-size: cover;
       color: var(--text);
       font-family: system-ui, -apple-system, "Segoe UI", "Noto Sans Arabic", "Geeza Pro", Tahoma, Arial, sans-serif;
       font-size: 14px;
       line-height: 1.45;
       overflow-x: hidden;
+      transition: background 0.25s ease, color 0.2s ease;
     }
     button, input, select, textarea { font-family: inherit; color: inherit; }
     button { cursor: pointer; }
@@ -73,9 +85,11 @@
     /* Layout */
     .app-shell { display: flex; min-height: 100vh; width: 100%; }
     .sidebar {
-      width: 268px;
+      width: 270px;
       flex-shrink: 0;
       background: var(--sidebar);
+      backdrop-filter: blur(18px) saturate(160%);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
       border-inline-end: 1px solid var(--border);
       display: flex;
       flex-direction: column;
@@ -86,7 +100,7 @@
       overflow-y: auto;
       z-index: 45;
     }
-    .sidebar-top { padding: 16px; display: flex; flex-direction: column; gap: 16px; }
+    .sidebar-top { padding: 16px; display: flex; flex-direction: column; gap: 15px; }
     .brand { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .brand-left { display: flex; align-items: center; gap: 10px; }
     .brand-logo {
@@ -94,32 +108,65 @@
       background: linear-gradient(135deg, var(--primary), #06b6d4);
       color: #fff; font-weight: 900; font-size: 18px;
       display: flex; align-items: center; justify-content: center;
-      box-shadow: 0 4px 12px rgba(37,99,235,0.35);
+      box-shadow: 0 6px 16px rgba(37,99,235,0.32), inset 0 1px 0 rgba(255,255,255,0.45);
     }
     .brand-title { font-weight: 800; font-size: 14px; }
     .brand-sub { font-size: 11.5px; color: var(--muted); }
 
+    /* Distinctive Glassmorphic Buttons */
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      border-radius: 12px; padding: 8px 12px; font-size: 12.5px; font-weight: 600;
-      border: 1px solid var(--border); background: var(--card); color: var(--text);
-      transition: all 0.15s ease;
+      border-radius: 13px; padding: 8px 13px; font-size: 12.5px; font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--card);
+      backdrop-filter: blur(14px) saturate(165%);
+      -webkit-backdrop-filter: blur(14px) saturate(165%);
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06), inset 0 1px 0 var(--glass-highlight);
+      color: var(--text);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease, background 0.16s ease;
     }
-    .btn:hover { border-color: var(--primary); background: var(--card-hover); }
+    .btn:hover {
+      transform: translateY(-1px);
+      border-color: var(--primary);
+      background: var(--card-hover);
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.14), inset 0 1px 0 var(--glass-highlight);
+    }
+    .btn:active { transform: translateY(0); }
     .btn-primary {
-      background: var(--primary); color: var(--primary-fg); border-color: var(--primary);
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.92), rgba(14, 165, 233, 0.86));
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.35);
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.45);
     }
-    .btn-primary:hover { opacity: 0.92; background: var(--primary); }
+    .btn-primary:hover {
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.98), rgba(14, 165, 233, 0.94));
+      border-color: rgba(255, 255, 255, 0.55);
+      box-shadow: 0 10px 24px rgba(37, 99, 235, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+    }
     .btn-secondary {
-      background: var(--secondary); color: var(--secondary-fg); border-color: transparent;
+      background: var(--secondary); color: var(--secondary-fg);
+      border-color: var(--border);
     }
     .btn-danger {
-      background: rgba(239, 68, 68, 0.14); color: var(--error); border-color: rgba(239, 68, 68, 0.28);
+      background: rgba(239, 68, 68, 0.14); color: var(--error);
+      border-color: rgba(239, 68, 68, 0.32);
     }
     .btn-success {
-      background: rgba(16, 185, 129, 0.16); color: var(--success); border-color: rgba(16, 185, 129, 0.3);
+      background: rgba(16, 185, 129, 0.16); color: var(--success);
+      border-color: rgba(16, 185, 129, 0.34);
     }
-    .btn-sm { padding: 5px 9px; font-size: 12px; border-radius: 9px; }
+    .btn-sm { padding: 5.5px 10px; font-size: 12px; border-radius: 10px; }
+
+    /* Background Swatch Picker */
+    .bg-swatches { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .bg-swatch {
+      width: 24px; height: 24px; border-radius: 999px;
+      border: 2px solid var(--border); padding: 0;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.12), inset 0 1px 0 rgba(255,255,255,0.6);
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+    .bg-swatch:hover { transform: scale(1.12); }
+    .bg-swatch.active { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary); }
 
     .import-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .nav-group { display: flex; flex-direction: column; gap: 3px; }
@@ -503,13 +550,26 @@
         </div>
       </div>
 
-      <!-- Storage Footer -->
+      <!-- Storage & Background Footer -->
       <div class="sidebar-foot">
         <div style="display:flex; justify-content:space-between; font-size:12px;">
           <strong data-i18n="storage">مساحة التخزين</strong>
           <span id="sidebarStorageText" class="mono" style="color:var(--muted);">0 MB</span>
         </div>
         <div id="sidebarStorageBar" class="meter-track"></div>
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-top:4px;">
+          <span style="font-size:11.5px; color:var(--muted);" data-i18n="bgLabel">الخلفية:</span>
+          <div class="bg-swatches">
+            <button class="bg-swatch" data-bg-pick="pearl" title="لؤلؤي" style="background:linear-gradient(135deg,#f8fafc,#dbeafe);"></button>
+            <button class="bg-swatch" data-bg-pick="sky" title="سماوي" style="background:linear-gradient(135deg,#e0f2fe,#c7d2fe);"></button>
+            <button class="bg-swatch" data-bg-pick="mint" title="نعناعي" style="background:linear-gradient(135deg,#d1fae5,#e0f2fe);"></button>
+            <button class="bg-swatch" data-bg-pick="sand" title="رملي" style="background:linear-gradient(135deg,#fef3c7,#fce7f3);"></button>
+            <button class="bg-swatch" data-bg-pick="rose" title="وردي" style="background:linear-gradient(135deg,#fce7f3,#ede9fe);"></button>
+            <label class="bg-swatch" title="لون مخصص" style="background:conic-gradient(#f43f5e,#f59e0b,#10b981,#3b82f6,#a855f7,#f43f5e); cursor:pointer; display:inline-block; overflow:hidden;">
+              <input id="customBgColorInput" type="color" value="#f0f9ff" style="opacity:0; width:100%; height:100%; cursor:pointer;" />
+            </label>
+          </div>
+        </div>
         <div style="display:flex; justify-content:space-between; gap:6px; margin-top:4px;">
           <button id="langToggleBtn" class="btn btn-sm" style="flex:1;">EN / عربي</button>
           <button id="themeToggleBtn" class="btn btn-sm" title="Theme">🌙</button>
@@ -724,6 +784,7 @@
       securitySettings: 'البصمة والأمان',
       savedSearches: 'عمليات بحث محفوظة',
       storage: 'مساحة التخزين',
+      bgLabel: 'الخلفية:',
       searchPlaceholder: 'ابحث بالعربية أو الإنجليزية... (مثال: تقرير طبي، medical report، صور البحر في دبي 2026، larger than 50mb)',
       save: 'حفظ',
       voice: 'صوتي',
@@ -795,6 +856,7 @@
       securitySettings: 'Biometrics & Security',
       savedSearches: 'Saved Searches',
       storage: 'Storage Usage',
+      bgLabel: 'Background:',
       searchPlaceholder: 'Search in Arabic or English... (e.g. medical report, تقرير طبي, beach dubai 2026, larger than 50mb)',
       save: 'Save',
       voice: 'Voice',
@@ -1108,7 +1170,9 @@
   function defaultState() {
     return {
       lang: 'ar',
-      theme: 'dark',
+      theme: 'light',
+      bgPreset: 'pearl',
+      customBg: '',
       files: createSeedFiles(),
       folders: [...DEFAULT_FOLDERS],
       savedSearches: [
@@ -1431,8 +1495,18 @@
   function applyLangAndTheme() {
     document.documentElement.lang = state.lang;
     document.documentElement.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
-    document.documentElement.setAttribute('data-theme', state.theme);
-    document.getElementById('themeToggleBtn').textContent = state.theme === 'dark' ? '☀️' : '🌙';
+    const theme = state.theme || 'light';
+    document.documentElement.setAttribute('data-theme', theme);
+    document.documentElement.setAttribute('data-bg', state.bgPreset || 'pearl');
+    if (theme === 'light' && state.bgPreset === 'custom' && state.customBg) {
+      document.body.style.backgroundImage = `linear-gradient(135deg, ${state.customBg} 0%, #ffffff 100%)`;
+    } else {
+      document.body.style.backgroundImage = '';
+    }
+    document.querySelectorAll('.bg-swatch[data-bg-pick]').forEach(el => {
+      el.classList.toggle('active', theme === 'light' && (state.bgPreset || 'pearl') === el.dataset.bgPick);
+    });
+    document.getElementById('themeToggleBtn').textContent = theme === 'dark' ? '☀️' : '🌙';
     document.getElementById('searchInput').placeholder = t('searchPlaceholder');
 
     document.querySelectorAll('[data-i18n]').forEach(el => {
@@ -2129,6 +2203,12 @@
   document.getElementById('drawerBackdrop').onclick = closeDrawer;
   document.getElementById('langToggleBtn').onclick = () => { state.lang = state.lang === 'ar' ? 'en' : 'ar'; saveState(); applyLangAndTheme(); render(); };
   document.getElementById('themeToggleBtn').onclick = () => { state.theme = state.theme === 'dark' ? 'light' : 'dark'; saveState(); applyLangAndTheme(); };
+  document.querySelectorAll('[data-bg-pick]').forEach(btn => {
+    btn.onclick = () => { state.theme = 'light'; state.bgPreset = btn.dataset.bgPick; saveState(); applyLangAndTheme(); };
+  });
+  document.getElementById('customBgColorInput').oninput = (e) => {
+    state.theme = 'light'; state.bgPreset = 'custom'; state.customBg = e.target.value; saveState(); applyLangAndTheme();
+  };
   document.getElementById('searchInput').oninput = (e) => { searchQuery = e.target.value; if (activeNav==='storage' && searchQuery.trim()) activeNav='all'; render(); };
   document.getElementById('clearSearchBtn').onclick = () => { searchQuery = ''; document.getElementById('searchInput').value = ''; render(); };
   document.getElementById('saveSearchBtn').onclick = () => { const q = searchQuery.trim(); if (q && !state.savedSearches.some(s=>s.query===q)) { state.savedSearches.unshift({ label:'🔎 '+q, query:q }); saveState(); updateSidebar(); toast('✓ Saved'); } };
