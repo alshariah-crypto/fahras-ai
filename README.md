@@ -1,4 +1,4 @@
-# فَهْرَس AI | Fahras AI v4.0.0 (Offline + Online)
+# فَهْرَس AI | Fahras AI v4.1.0 (Offline + Online)
 
 محرك بحث شامل في كل ملفات وصور الهاتف يعمل **100% أوفلاين (بدون إنترنت) وأونلاين**، مع تطبيق **Android APK** أصلي جاهز للتثبيت المباشر، وقارئ نصوص داخل الصور وملفات `PDF` (`OCR` عربي + إنجليزي أوفلاين)، وتشفير حقيقي **`AES-256-GCM`** للمجلد الآمن.
 
@@ -7,18 +7,18 @@
 ## 📲 روابط التشغيل والتنزيل المباشر
 
 1. **تطبيق الأندرويد الأصلي (`APK` — للبحث الشامل في كل ملفات الهاتف أوفلاين):**
-   - [تنزيل `Fahras_AI_v4.0.apk` مباشرة](https://raw.githubusercontent.com/alshariah-crypto/fahras-ai/main/Fahras_AI_v4.0.apk)
+   - [تنزيل `Fahras_AI.apk` مباشرة](https://raw.githubusercontent.com/alshariah-crypto/fahras-ai/main/Fahras_AI.apk)
 2. **نسخة الويب والتطبيق التقدمي (`PWA` — تعمل أوفلاين وأونلاين على كل الأجهزة):**
    - [فتح وتحديث التطبيق مباشرة](https://alshariah-crypto.github.io/fahras-ai/?v=4.0.0)
 3. **الحزمة الكاملة (`ZIP`):**
-   - [تنزيل `v4.0.0.zip`](https://github.com/alshariah-crypto/fahras-ai/archive/refs/tags/v4.0.0.zip)
+   - [تنزيل `v4.1.0.zip`](https://github.com/alshariah-crypto/fahras-ai/archive/refs/tags/v4.1.0.zip)
 
 ---
 
-## ✨ ماذا تم تطويره ومعالجته جذرياً في v4.0.0؟
+## ✨ ماذا تم تطويره ومعالجته جذرياً في v4.1.0؟
 
 - **إلغاء ربط صور Google بالكامل** والتركيز على البحث الشامل المباشر في ملفات الهاتف محلياً (**أوفلاين + أونلاين**).
-- **تطبيق Android APK أصلي مدمج (`Fahras_AI_v4.0.apk`)**:
+- **تطبيق Android APK أصلي مدمج (`Fahras_AI.apk`)**:
   - يطلب صلاحية الوصول لملفات الهاتف (`MANAGE_EXTERNAL_STORAGE` / `READ_MEDIA_*`) ويفحص ذاكرة الهاتف مباشرة، مع توليد معاينات حقيقية سريعة للصور والفيديوهات، وحذف فعلي، وتشغيل مباشر أوفلاين دون انقطاع.
 - **قارئ نصوص الصور (`OCR` عربي + إنجليزي أوفلاين بالكامل) + قارئ `PDF` حقيقي**:
   - مدمج محلياً عبر `Tesseract.js WASM` (`ara` + `eng`) و`PDF.js` لقراءة النصوص داخل صور الفواتير والتقارير الطبية ولقطات الشاشة وعرض الصفحة الأولى الحقيقية لكل ملف `PDF`.

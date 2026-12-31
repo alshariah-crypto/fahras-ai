@@ -34,8 +34,12 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.net.URLConnection;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -44,6 +48,7 @@ import java.util.List;
 import java.util.Map;
 
 public class MainActivity extends Activity {
+    private static final int APK_BUILD_CODE = 41;
     private static final int REQ_FILE_CHOOSER = 1001;
     private static final int REQ_VOICE = 1002;
     private static final int REQ_PERMS = 1003;
@@ -151,6 +156,14 @@ public class MainActivity extends Activity {
 
     private WebResourceResponse serveBundledAsset(String assetPath) {
         try {
+            if ("index.html".equals(assetPath)) {
+                int otaBase = getSharedPreferences("fahras_ota", MODE_PRIVATE).getInt("ota_base_apk", 0);
+                File otaFile = new File(getFilesDir(), "ota_index.html");
+                if (otaBase == APK_BUILD_CODE && otaFile.exists() && otaFile.length() > 5000) {
+                    return new WebResourceResponse("text/html", "UTF-8", 200, "OK", corsHeaders(),
+                            new FileInputStream(otaFile));
+                }
+            }
             InputStream is = getAssets().open(assetPath);
             String mime = guessMime(assetPath);
             String enc = mime.startsWith("text/") || mime.contains("javascript") || mime.contains("json") ? "UTF-8" : null;
@@ -352,6 +365,70 @@ public class MainActivity extends Activity {
                 startActivityForResult(i, REQ_KEYGUARD);
             }
             return deviceUnlockedSession;
+        }
+
+        @JavascriptInterface
+        public int getApkBuild() {
+            return APK_BUILD_CODE;
+        }
+
+        @JavascriptInterface
+        public String fetchRemoteText(String urlStr) {
+            if (urlStr == null || !urlStr.startsWith("https://raw.githubusercontent.com/alshariah-crypto/fahras-ai/")) {
+                return "";
+            }
+            HttpURLConnection conn = null;
+            try {
+                conn = (HttpURLConnection) new URL(urlStr).openConnection();
+                conn.setConnectTimeout(6000);
+                conn.setReadTimeout(10000);
+                conn.setUseCaches(false);
+                if (conn.getResponseCode() == 200) {
+                    InputStream is = conn.getInputStream();
+                    ByteArrayOutputStream bos = new ByteArrayOutputStream();
+                    byte[] buf = new byte[8192];
+                    int n;
+                    while ((n = is.read(buf)) != -1) bos.write(buf, 0, n);
+                    is.close();
+                    return new String(bos.toByteArray(), StandardCharsets.UTF_8);
+                }
+            } catch (Exception ignored) {
+            } finally {
+                if (conn != null) conn.disconnect();
+            }
+            return "";
+        }
+
+        @JavascriptInterface
+        public boolean applyOtaUpdate(String urlStr) {
+            String html = fetchRemoteText(urlStr);
+            if (html == null || html.length() < 5000 || !html.contains("<!DOCTYPE html>") || !html.contains("FahrasAI_DB_v4")) {
+                return false;
+            }
+            try {
+                File tmp = new File(getFilesDir(), "ota_index.tmp");
+                File out = new File(getFilesDir(), "ota_index.html");
+                FileOutputStream fos = new FileOutputStream(tmp);
+                fos.write(html.getBytes(StandardCharsets.UTF_8));
+                fos.flush();
+                fos.close();
+                if (out.exists()) out.delete();
+                if (tmp.renameTo(out)) {
+                    getSharedPreferences("fahras_ota", MODE_PRIVATE).edit().putInt("ota_base_apk", APK_BUILD_CODE).apply();
+                    return true;
+                }
+            } catch (Exception ignored) {}
+            return false;
+        }
+
+        @JavascriptInterface
+        public void downloadNewApk(String apkUrl) {
+            if (apkUrl == null || !apkUrl.startsWith("https://")) return;
+            try {
+                Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(apkUrl));
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(i);
+            } catch (Exception ignored) {}
         }
     }
 

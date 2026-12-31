@@ -307,6 +307,37 @@
       position: fixed; inset: 0; z-index: 110; background: var(--bg-grad);
       display: flex; align-items: center; justify-content: center; padding: 18px;
     }
+
+    /* In-App Update Notification Banner */
+    .update-banner {
+      max-width: 960px; margin: 8px auto 2px; padding: 0 14px;
+      animation: slideDownFade 0.28s ease-out;
+    }
+    .update-banner-inner {
+      background: linear-gradient(135deg, rgba(255,255,255,0.95), rgba(239,246,255,0.95));
+      border: 1.5px solid rgba(37, 99, 235, 0.38);
+      border-radius: 20px; padding: 14px 16px;
+      box-shadow: 0 10px 28px rgba(37, 99, 235, 0.14), inset 0 1px 0 #fff;
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .update-features-list {
+      margin: 0; padding-inline-start: 18px; font-size: 12.5px; color: var(--text);
+      display: flex; flex-direction: column; gap: 3px;
+    }
+    .notif-dot {
+      width: 9px; height: 9px; border-radius: 99px; background: #10b981;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25);
+      display: inline-block; animation: pulseDot 1.6s infinite;
+    }
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.25); opacity: 0.75; }
+    }
+    @keyframes slideDownFade {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
   </style>
 </head>
 <body>
@@ -334,7 +365,7 @@
     <div style="display:flex; align-items:center; justify-content:space-between;">
       <div>
         <strong style="font-size:16px;">⚡ <span data-i18n="brand">فَهْرَس AI</span></strong>
-        <div style="font-size:11px; color:var(--muted);" class="mono">v4.0 · Offline + Online</div>
+        <div style="font-size:11px; color:var(--muted);" class="mono">v4.1 · Offline + Online</div>
       </div>
       <button id="closeDrawerBtn" class="icon-btn">✕</button>
     </div>
@@ -344,7 +375,10 @@
       <button id="importFilesBtn" class="btn">＋ <span data-i18n="importFiles">إضافة ملفات / صور محددة</span></button>
       <button id="runBatchOcrBtn" class="btn">🔍 <span data-i18n="batchOcrBtn">قراءة النصوص داخل الصور (OCR)</span></button>
       <button id="openSecurityBtn" class="btn">👆 <span data-i18n="securitySettings">البصمة وتشفير AES-256</span></button>
-      <button id="openUpdateBtn" class="btn">🔄 <span data-i18n="autoUpdate">التحديث التلقائي</span></button>
+      <button id="openUpdateBtn" class="btn" style="justify-content:space-between;">
+        <span>🔄 <span data-i18n="autoUpdate">التحديث التلقائي</span></span>
+        <span id="drawerUpdateDot" class="notif-dot hidden"></span>
+      </button>
     </div>
 
     <div style="border-top:1px solid var(--border); padding-top:12px;">
@@ -383,6 +417,27 @@
     </div>
   </header>
 
+  <!-- In-App Easy Update Notification Banner -->
+  <section id="inAppUpdateBanner" class="update-banner hidden" role="status" aria-live="polite">
+    <div class="update-banner-inner">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span style="font-size:20px;">🔔</span>
+          <div>
+            <strong id="updateBannerTitle" style="font-size:14px; color:var(--primary);">يتوفر تحديث جديد للتطبيق!</strong>
+            <div id="updateBannerSub" style="font-size:11.5px; color:var(--muted);">تمت إضافة مميزات وتحسينات جديدة — حدّث بضغطة واحدة بدون فقدان ملفاتك</div>
+          </div>
+        </div>
+        <button id="dismissUpdateBannerBtn" class="icon-btn" style="width:30px;height:30px;font-size:14px;" title="لاحقاً">✕</button>
+      </div>
+      <ul id="updateBannerFeatures" class="update-features-list"></ul>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button id="oneTapInstallUpdateBtn" class="btn btn-primary" style="flex:1;">⚡ <span data-i18n="installUpdateOneTap">تحديث التطبيق الآن بضغطة واحدة</span></button>
+        <button id="laterUpdateBannerBtn" class="btn btn-sm" data-i18n="laterBtn">لاحقاً</button>
+      </div>
+    </div>
+  </section>
+
   <!-- Main Content -->
   <main id="mainContent" class="wrap"></main>
 
@@ -392,7 +447,7 @@
     <button class="dock-btn" data-dock="scan">📱 <span data-i18n="dockScan">فحص الهاتف</span></button>
     <button class="dock-btn" data-dock="import">＋ <span data-i18n="dockAdd">إضافة</span></button>
     <button class="dock-btn" data-dock="ocr">🔍 <span>OCR</span></button>
-    <button class="dock-btn" data-dock="update">🔄 <span data-i18n="dockUpdate">تحديث</span></button>
+    <button class="dock-btn" data-dock="update" style="position:relative;">🔄 <span data-i18n="dockUpdate">تحديث</span><span id="dockUpdateDot" class="notif-dot hidden"></span></button>
   </nav>
 
   <!-- 1-Tap Lightbox & File Viewer -->
@@ -490,11 +545,19 @@
   <div id="updateModal" class="modal-backdrop hidden">
     <div class="modal-box">
       <div style="display:flex; justify-content:space-between; align-items:center;">
-        <strong>🔄 <span data-i18n="autoUpdate">التحديث التلقائي</span></strong>
+        <strong>🔄 <span data-i18n="autoUpdate">مركز التحديث التلقائي</span></strong>
         <button id="closeUpdateBtn" class="icon-btn">✕</button>
       </div>
-      <div id="updateStatusBox" style="font-size:13px; line-height:1.6;">الإصدار الحالي: <strong class="mono">v4.0.0</strong> (يعمل بالكامل أوفلاين وأونلاين)</div>
-      <button id="applyUpdateNowBtn" class="btn btn-primary">⚡ <span data-i18n="applyUpdate">فحص وتحديث التطبيق الآن</span></button>
+      <div id="updateStatusBox" style="font-size:13px; line-height:1.6; padding:10px 12px; border-radius:14px; background:#f8fafc; border:1px solid var(--border);"></div>
+      <div id="updateModalNewFeaturesWrap" class="hidden" style="padding:10px 12px; border-radius:14px; background:rgba(37,99,235,0.06); border:1px solid rgba(37,99,235,0.25);">
+        <strong style="font-size:12.5px; color:var(--primary);" data-i18n="newUpdateFeaturesTitle">مميزات التحديث الجديد:</strong>
+        <ul id="updateModalFeaturesList" class="update-features-list" style="margin-top:6px;"></ul>
+      </div>
+      <button id="modalInstallUpdateBtn" class="btn btn-primary hidden">⚡ <span data-i18n="installUpdateOneTap">تحديث التطبيق الآن بضغطة واحدة</span></button>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button id="applyUpdateNowBtn" class="btn" style="flex:1;">🔍 <span data-i18n="checkUpdatesBtn">فحص التحديثات الآن</span></button>
+        <button id="previewUpdateNotifBtn" class="btn btn-sm" title="معاينة شكل إشعار التحديث">🔔 <span data-i18n="previewNotifBtn">معاينة الإشعار</span></button>
+      </div>
     </div>
   </div>
 
@@ -508,7 +571,10 @@
 (() => {
   'use strict';
 
-  const APP_VERSION = '4.0.0';
+  const APP_VERSION = '4.1.0';
+  const GITHUB_VERSION_URL = 'https://raw.githubusercontent.com/alshariah-crypto/fahras-ai/main/version.json';
+  const GITHUB_INDEX_URL = 'https://raw.githubusercontent.com/alshariah-crypto/fahras-ai/main/index.html';
+  const GITHUB_APK_URL = 'https://raw.githubusercontent.com/alshariah-crypto/fahras-ai/main/Fahras_AI.apk';
   const DB_NAME = 'FahrasAI_DB_v4';
   const isNativeApk = typeof window.AndroidBridge !== 'undefined';
 
@@ -560,6 +626,11 @@
       unlock: 'فتح',
       appLockedTitle: 'التطبيق مقفل للأمان',
       applyUpdate: 'فحص وتحديث التطبيق الآن',
+      checkUpdatesBtn: 'فحص التحديثات الآن',
+      previewNotifBtn: 'معاينة الإشعار',
+      installUpdateOneTap: 'تحديث التطبيق الآن بضغطة واحدة',
+      laterBtn: 'لاحقاً',
+      newUpdateFeaturesTitle: 'مميزات التحديث الجديد:',
       onlineReady: 'أونلاين + أوفلاين جاهز 100%',
       offlineMode: 'وضع أوفلاين الكامل (بدون إنترنت)',
       heroTitle: 'ابحث في كل ملفات وصور هاتفك أوفلاين وأونلاين',
@@ -604,6 +675,11 @@
       unlock: 'Unlock',
       appLockedTitle: 'App Locked',
       applyUpdate: 'Check & Update Now',
+      checkUpdatesBtn: 'Check for Updates',
+      previewNotifBtn: 'Preview Banner',
+      installUpdateOneTap: 'Update Now (1-Tap)',
+      laterBtn: 'Later',
+      newUpdateFeaturesTitle: 'What’s New in This Update:',
       onlineReady: 'Online + 100% Offline Ready',
       offlineMode: '100% Offline Mode Active',
       heroTitle: 'Search all your phone files offline & online',
@@ -1819,34 +1895,151 @@
     render();
   }
 
-  // ---------------- Auto-Update (Online Check + Safe Offline Fallback) ----------------
+  // ---------------- Smart In-App Update Notification & 1-Tap Hassle-Free Updater ----------------
+  let pendingUpdateMeta = null;
+
+  function compareSemver(a, b) {
+    const pa = String(a || '').replace(/^v/i, '').split('.').map(n => parseInt(n, 10) || 0);
+    const pb = String(b || '').replace(/^v/i, '').split('.').map(n => parseInt(n, 10) || 0);
+    for (let i = 0; i < 3; i++) {
+      if ((pa[i] || 0) > (pb[i] || 0)) return 1;
+      if ((pa[i] || 0) < (pb[i] || 0)) return -1;
+    }
+    return 0;
+  }
+
+  function showUpdateNotificationBanner(meta, isPreview = false) {
+    pendingUpdateMeta = meta;
+    const isAr = settings.lang === 'ar';
+    const ver = meta.version || APP_VERSION;
+    const feats = (isAr ? meta.highlights_ar : meta.highlights_en) || meta.highlights_ar || [];
+
+    document.getElementById('updateBannerTitle').textContent = isAr
+      ? `🎉 تحديث جديد متاح (الإصدار v${ver})${isPreview ? ' — معاينة' : ''}`
+      : `🎉 New Update Available (v${ver})${isPreview ? ' — Preview' : ''}`;
+    document.getElementById('updateBannerSub').textContent = isAr
+      ? 'تمت إضافة مميزات حديثة للتطبيق — اضغط زر التحديث بالأسفل ليتم التثبيت فوراً وبدون أي عناء:'
+      : 'New features added — tap Update Now below for instant, hassle-free installation:';
+    document.getElementById('updateBannerFeatures').innerHTML = feats.slice(0, 5).map(f => `<li>${esc(f)}</li>`).join('');
+
+    document.getElementById('inAppUpdateBanner').classList.remove('hidden');
+    document.getElementById('dockUpdateDot').classList.remove('hidden');
+    document.getElementById('drawerUpdateDot').classList.remove('hidden');
+
+    // Sync modal state too
+    document.getElementById('updateStatusBox').innerHTML = isAr
+      ? `🔔 يتوفر إصدار أحدث: <strong class="mono" style="color:var(--primary);">v${esc(ver)}</strong> (إصدارك الحالي <span class="mono">v${APP_VERSION}</span>)`
+      : `🔔 Newer version available: <strong class="mono" style="color:var(--primary);">v${esc(ver)}</strong> (installed <span class="mono">v${APP_VERSION}</span>)`;
+    document.getElementById('updateModalFeaturesList').innerHTML = feats.map(f => `<li>${esc(f)}</li>`).join('');
+    document.getElementById('updateModalNewFeaturesWrap').classList.toggle('hidden', !feats.length);
+    document.getElementById('modalInstallUpdateBtn').classList.remove('hidden');
+  }
+
+  function dismissUpdateBanner() {
+    document.getElementById('inAppUpdateBanner').classList.add('hidden');
+  }
+
+  async function fetchLatestVersionMeta() {
+    const bust = '?t=' + Date.now();
+    // 1. Inside Native Android APK, try native bridge fetch first (zero CORS issues)
+    if (isNativeApk && window.AndroidBridge.fetchRemoteText) {
+      try {
+        const txt = window.AndroidBridge.fetchRemoteText(GITHUB_VERSION_URL + bust);
+        if (txt && txt.includes('"version"')) return JSON.parse(txt);
+      } catch (_) {}
+    }
+    // 2. Fetch directly from GitHub Raw, then fallback to relative ./version.json
+    for (const url of [GITHUB_VERSION_URL + bust, './version.json' + bust]) {
+      try {
+        const r = await fetch(url, { cache: 'no-store' });
+        if (r.ok) return await r.json();
+      } catch (_) {}
+    }
+    return null;
+  }
+
   async function checkAndUpdateApp(manual = false) {
     const box = document.getElementById('updateStatusBox');
+    const isAr = settings.lang === 'ar';
     if (!navigator.onLine) {
-      if (manual) {
-        box.textContent = '⚡ أنت في وضع الأوفلاين الآن — جميع ميزات التطبيق والبحث وOCR تعمل بدون إنترنت!';
-        toast('وضع أوفلاين: التطبيق يعمل بالكامل بدون إنترنت');
-      }
+      box.innerHTML = isAr
+        ? `⚡ الإصدار الحالي <strong class="mono">v${APP_VERSION}</strong> — أنت في وضع الأوفلاين (سيفحص التطبيق التحديثات تلقائياً فور اتصالك بالإنترنت).`
+        : `⚡ Installed <strong class="mono">v${APP_VERSION}</strong> — Offline mode active (updates check automatically when online).`;
+      if (manual) toast(isAr ? 'أنت أوفلاين حالياً — التطبيق يعمل بالكامل بدون إنترنت' : 'Offline — app works 100% offline');
       return;
     }
+
+    if (manual) {
+      box.textContent = isAr ? '🔍 جارٍ البحث عن تحديثات ومميزات جديدة...' : '🔍 Checking for new updates & features...';
+    }
+
+    const meta = await fetchLatestVersionMeta();
+    if (meta && meta.version && compareSemver(meta.version, APP_VERSION) > 0) {
+      showUpdateNotificationBanner(meta, false);
+      if (manual) toast(isAr ? `🎉 تم العثور على تحديث جديد v${meta.version}!` : `🎉 Update v${meta.version} found!`);
+      return;
+    }
+
+    // Already up-to-date
+    document.getElementById('dockUpdateDot').classList.add('hidden');
+    document.getElementById('drawerUpdateDot').classList.add('hidden');
+    document.getElementById('modalInstallUpdateBtn').classList.add('hidden');
+    const curFeats = (meta && (isAr ? meta.highlights_ar : meta.highlights_en)) || [];
+    if (curFeats.length) {
+      document.getElementById('updateModalFeaturesList').innerHTML = curFeats.map(f => `<li>${esc(f)}</li>`).join('');
+      document.getElementById('updateModalNewFeaturesWrap').classList.remove('hidden');
+    }
+    box.innerHTML = isAr
+      ? `✅ تطبيقك محدّث إلى آخر إصدار (<strong class="mono">v${APP_VERSION}</strong>) — سيظهر لك إشعار فوري تلقائياً فور نزول أي ميزة جديدة.`
+      : `✅ You are on the latest version (<strong class="mono">v${APP_VERSION}</strong>) — you'll get an instant banner whenever new features arrive.`;
+    if (manual) toast(isAr ? `✅ أنت على أحدث إصدار (v${APP_VERSION})` : `✅ Already up to date (v${APP_VERSION})`);
+  }
+
+  async function installUpdateOneTap() {
+    const isAr = settings.lang === 'ar';
+    if (!navigator.onLine) {
+      toast(isAr ? 'يرجى الاتصال بالإنترنت لتنزيل التحديث' : 'Connect to the internet to install update');
+      return;
+    }
+    toast(isAr ? '⚡ جارٍ تثبيت التحديث تلقائياً...' : '⚡ Installing update automatically...');
+    setBgJob(isAr ? '⚡ جارٍ التحديث السريع...' : '⚡ Updating...');
+
+    // 1. Native Android APK Instant Over-The-Air (OTA) In-Place Update!
+    if (isNativeApk && window.AndroidBridge.applyOtaUpdate) {
+      const needNewApk = pendingUpdateMeta && pendingUpdateMeta.minApkBuild && window.AndroidBridge.getApkBuild && (pendingUpdateMeta.minApkBuild > window.AndroidBridge.getApkBuild());
+      if (needNewApk && window.AndroidBridge.downloadNewApk) {
+        window.AndroidBridge.downloadNewApk(pendingUpdateMeta.apkUrl || GITHUB_APK_URL);
+        setBgJob('');
+        return;
+      }
+      const ok = window.AndroidBridge.applyOtaUpdate(GITHUB_INDEX_URL + '?t=' + Date.now());
+      if (ok) {
+        location.reload();
+        return;
+      }
+    }
+
+    // 2. Web / PWA 1-Tap Seamless Cache Refresh (Preserves 100% of IndexedDB files & vault!)
     try {
-      const r = await fetch('./version.json?t=' + Date.now(), { cache: 'no-store' });
-      if (r.ok) {
-        const meta = await r.json();
-        if (meta.version && meta.version !== APP_VERSION) {
-          box.innerHTML = `🎉 يتوفر تحديث جديد: <strong class="mono">v${esc(meta.version)}</strong>`;
-          if (!manual) toast(`🔄 يتوفر إصدار جديد v${meta.version}`);
-          return;
+      if ('serviceWorker' in navigator) {
+        const regs = await navigator.serviceWorker.getRegistrations().catch(() => []);
+        for (const rg of regs) {
+          await rg.update().catch(() => {});
+          if (rg.waiting) rg.waiting.postMessage({ type: 'SKIP_WAITING' });
+        }
+      }
+      if ('caches' in window) {
+        const keys = await caches.keys();
+        for (const k of keys) {
+          const c = await caches.open(k);
+          await c.delete('./');
+          await c.delete('./index.html');
+          await c.delete(location.origin + location.pathname);
         }
       }
     } catch (_) {}
-    if (manual) {
-      if ('serviceWorker' in navigator) {
-        const regs = await navigator.serviceWorker.getRegistrations().catch(() => []);
-        for (const rg of regs) await rg.update().catch(() => {});
-      }
-      location.href = location.pathname + '?v=' + Date.now();
-    }
+    const targetVer = (pendingUpdateMeta && pendingUpdateMeta.version) || Date.now();
+    location.replace(location.pathname + '?v=' + encodeURIComponent(targetVer));
   }
 
   // ---------------- Event Bindings ----------------
@@ -1886,7 +2079,7 @@
       else if (d === 'scan') openPhoneScanDialog();
       else if (d === 'import') document.getElementById('fileInput').click();
       else if (d === 'ocr') processOcrBackgroundQueue(true);
-      else if (d === 'update') document.getElementById('updateModal').classList.remove('hidden');
+      else if (d === 'update') { document.getElementById('updateModal').classList.remove('hidden'); checkAndUpdateApp(false); }
       return;
     }
     if (el.id === 'heroScanBtn') openPhoneScanDialog();
@@ -1985,9 +2178,29 @@
     }
   };
 
-  document.getElementById('openUpdateBtn').onclick = () => { closeDrawer(); document.getElementById('updateModal').classList.remove('hidden'); };
+  document.getElementById('openUpdateBtn').onclick = () => { closeDrawer(); document.getElementById('updateModal').classList.remove('hidden'); checkAndUpdateApp(false); };
   document.getElementById('closeUpdateBtn').onclick = () => document.getElementById('updateModal').classList.add('hidden');
   document.getElementById('applyUpdateNowBtn').onclick = () => checkAndUpdateApp(true);
+  document.getElementById('oneTapInstallUpdateBtn').onclick = installUpdateOneTap;
+  document.getElementById('modalInstallUpdateBtn').onclick = installUpdateOneTap;
+  document.getElementById('dismissUpdateBannerBtn').onclick = dismissUpdateBanner;
+  document.getElementById('laterUpdateBannerBtn').onclick = dismissUpdateBanner;
+  document.getElementById('previewUpdateNotifBtn').onclick = () => {
+    document.getElementById('updateModal').classList.add('hidden');
+    showUpdateNotificationBanner({
+      version: APP_VERSION,
+      highlights_ar: [
+        'إشعار تحديث ذكي يظهر تلقائياً أعلى التطبيق عند توفر أي ميزة جديدة',
+        'تحديث بضغطة زر واحدة بدون معاناة وبدون فقدان أي ملفات (للويب وتطبيق الأندرويد APK)',
+        'قراءة نصوص الصور وملفات PDF أوفلاين + تشفير AES-256 للمجلد الآمن'
+      ],
+      highlights_en: [
+        'Automatic in-app update banner whenever new features arrive',
+        'Hassle-free 1-tap update for both Web PWA and Android APK',
+        '100% Offline Arabic/English OCR, PDF preview & AES-256 Safe Folder'
+      ]
+    }, true);
+  };
 
   document.getElementById('voiceSearchBtn').onclick = () => { document.getElementById('voiceModal').classList.remove('hidden'); startVoice(); };
   document.getElementById('closeVoiceModalBtn').onclick = () => { try { recog && recog.stop(); } catch (_) {} document.getElementById('voiceModal').classList.add('hidden'); };
@@ -2027,13 +2240,25 @@
     applyTheme();
   };
 
-  window.addEventListener('online', updateNetworkIndicator);
+  window.addEventListener('online', () => { updateNetworkIndicator(); checkAndUpdateApp(false); });
   window.addEventListener('offline', updateNetworkIndicator);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && navigator.onLine) checkAndUpdateApp(false);
+  });
 
   // ---------------- Boot ----------------
   (async () => {
     const savedSettings = await dbGet('settings', 'main');
     if (savedSettings) settings = { ...settings, ...savedSettings };
+    const prevVer = settings.lastInstalledVersion;
+    if (prevVer && prevVer !== APP_VERSION) {
+      setTimeout(() => toast(settings.lang === 'ar' ? `✨ تم تحديث التطبيق بنجاح إلى الإصدار v${APP_VERSION}!` : `✨ Updated to v${APP_VERSION}!`), 450);
+    }
+    if (prevVer !== APP_VERSION) {
+      settings.lastInstalledVersion = APP_VERSION;
+      await dbPut('settings', { key: 'main', ...settings });
+    }
+
     files = await dbGetAll('files');
     if (!files.length && !settings.seededOnce && !isNativeApk) {
       const samples = buildSampleFiles();
@@ -2051,9 +2276,11 @@
     }
 
     if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !isNativeApk) {
+      navigator.serviceWorker.addEventListener('controllerchange', () => {});
       navigator.serviceWorker.register('./sw.js').then(reg => reg.update().catch(()=>{})).catch(()=>{});
-      setTimeout(() => checkAndUpdateApp(false), 2500);
     }
+    // Check for updates automatically on BOTH Web PWA and Native Android APK!
+    setTimeout(() => checkAndUpdateApp(false), 1200);
   })();
 })();
 </script>
