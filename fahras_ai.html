@@ -11,20 +11,27 @@
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <style>
     :root, [data-theme="light"] {
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
       --bg: #f3f6fb;
       --bg-grad: linear-gradient(160deg, #f8fafc 0%, #eef4ff 55%, #f3f8ff 100%);
-      --surface: rgba(255, 255, 255, 0.86);
+      --surface: rgba(255, 255, 255, 0.88);
       --surface-solid: #ffffff;
       --border: rgba(148, 163, 184, 0.28);
       --text: #0f172a;
       --muted: #64748b;
       --primary: #2563eb;
-      --primary-soft: rgba(37, 99, 235, 0.10);
+      --primary-soft: rgba(37, 99, 235, 0.11);
       --success: #059669;
       --warning: #d97706;
       --error: #dc2626;
       --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
-      --glass-shadow: 0 6px 18px rgba(37, 99, 235, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      --glass-shadow: 0 6px 18px rgba(37, 99, 235, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+    }
+    /* Safe-area clearance for Android 15+ Edge-to-Edge WebViews before APK build 42 */
+    html.legacy-edge-apk {
+      --safe-top: 40px;
+      --safe-bottom: 50px;
     }
     [data-bg="sky"]  { --bg: #eaf3ff; --bg-grad: linear-gradient(160deg, #e0f2fe 0%, #eef2ff 100%); }
     [data-bg="mint"] { --bg: #ecfdf5; --bg-grad: linear-gradient(160deg, #ecfdf5 0%, #e0f7fa 100%); }
@@ -32,7 +39,7 @@
     [data-bg="rose"] { --bg: #fdf2f8; --bg-grad: linear-gradient(160deg, #fdf2f8 0%, #f5f3ff 100%); }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    html, body { margin: 0; padding: 0; min-height: 100%; }
+    html, body { margin: 0; padding: 0; min-height: 100%; overflow-x: hidden; }
     body {
       background: var(--bg);
       background-image: var(--bg-grad);
@@ -41,7 +48,7 @@
       font-family: system-ui, -apple-system, "Segoe UI", "Noto Sans Arabic", Tahoma, Arial, sans-serif;
       font-size: 14px;
       line-height: 1.45;
-      padding-bottom: 92px;
+      padding-bottom: calc(var(--safe-bottom) + 104px);
     }
     button, input, select, textarea { font-family: inherit; color: inherit; }
     button { cursor: pointer; }
@@ -49,62 +56,89 @@
     .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 
-    .wrap { max-width: 960px; margin: 0 auto; padding: 10px 14px; }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 8px 14px; }
 
-    /* Top Pill Search Bar */
+    /* Harmonized Safe-Area Top Search Header */
     .top-bar {
       position: sticky; top: 0; z-index: 40;
-      padding: 10px 14px 6px;
-      background: color-mix(in srgb, var(--bg) 85%, transparent);
-      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      padding: calc(var(--safe-top) + 10px) 14px 8px;
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
     }
     .search-pill {
       max-width: 960px; margin: 0 auto;
       display: flex; align-items: center; gap: 6px;
+      min-height: 48px;
       background: var(--surface);
-      border: 1px solid var(--border);
+      border: 1.5px solid var(--border);
       border-radius: 999px;
-      padding: 6px 10px;
+      padding: 4px 8px;
       box-shadow: var(--glass-shadow);
       backdrop-filter: blur(14px);
     }
     .search-pill:focus-within {
       border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14), var(--glass-shadow);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.13), var(--glass-shadow);
     }
     .icon-btn {
-      width: 38px; height: 38px; border-radius: 999px; border: none;
+      width: 36px; height: 36px; border-radius: 999px; border: none;
       background: transparent; color: var(--text);
-      display: inline-flex; align-items: center; justify-content: center; font-size: 18px;
+      display: inline-flex; align-items: center; justify-content: center; font-size: 17px;
       flex-shrink: 0; transition: background 0.15s ease;
     }
     .icon-btn:hover { background: var(--primary-soft); }
     .search-input {
       flex: 1; min-width: 0; border: none; background: transparent; outline: none;
-      font-size: 14px; padding: 6px 2px;
+      font-size: 14px; font-weight: 500; padding: 6px 4px;
     }
-    .search-input::placeholder { color: var(--muted); }
+    .search-input::placeholder { color: var(--muted); font-weight: 400; }
     .mic-pill {
-      width: 38px; height: 38px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.5);
+      width: 36px; height: 36px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.55);
       background: linear-gradient(135deg, rgba(37,99,235,0.95), rgba(14,165,233,0.9));
-      color: #fff; font-size: 16px; display: inline-flex; align-items: center; justify-content: center;
-      box-shadow: 0 4px 12px rgba(37,99,235,0.28), inset 0 1px 0 rgba(255,255,255,0.45);
+      color: #fff; font-size: 15px; display: inline-flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 12px rgba(37,99,235,0.26), inset 0 1px 0 rgba(255,255,255,0.45);
       flex-shrink: 0;
     }
 
-    /* Status & Activity Strip */
+    /* Smart Instant Filter & AI Suggestions Strip */
+    .smart-strip {
+      max-width: 960px; margin: 7px auto 0;
+      display: flex; align-items: center; gap: 6px;
+      overflow-x: auto; padding: 1px 2px 2px;
+      scrollbar-width: none;
+    }
+    .smart-strip::-webkit-scrollbar { display: none; }
+    .q-chip {
+      flex-shrink: 0; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text);
+      border-radius: 999px; padding: 4px 11px;
+      font-size: 11.5px; font-weight: 600;
+      display: inline-flex; align-items: center; gap: 4px;
+      box-shadow: 0 2px 6px rgba(15,23,42,0.04), inset 0 1px 0 #fff;
+      transition: all 0.14s ease;
+    }
+    .q-chip:hover, .q-chip.active {
+      background: var(--primary); color: #fff; border-color: var(--primary);
+    }
+    .q-chip-ai {
+      border-color: rgba(37,99,235,0.32);
+      background: rgba(239,246,255,0.92); color: var(--primary);
+    }
+
+    /* Status & Speed Strip */
     .status-strip {
-      max-width: 960px; margin: 6px auto 0;
+      max-width: 960px; margin: 5px auto 0;
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      font-size: 11.5px; color: var(--muted); padding: 0 6px;
+      font-size: 11px; color: var(--muted); padding: 0 4px;
     }
     .status-pill {
       display: inline-flex; align-items: center; gap: 5px;
-      padding: 2px 9px; border-radius: 999px;
+      padding: 2px 8px; border-radius: 999px;
       background: var(--surface); border: 1px solid var(--border);
-      font-weight: 600; font-size: 11px;
+      font-weight: 600; font-size: 10.5px;
     }
-    .dot { width: 7px; height: 7px; border-radius: 99px; display: inline-block; }
+    .dot { width: 6px; height: 6px; border-radius: 99px; display: inline-block; }
     .dot-online { background: #10b981; }
     .dot-offline { background: #f59e0b; }
 
@@ -229,31 +263,44 @@
     .res-sub { font-size: 11px; color: var(--muted); display: flex; justify-content: space-between; }
     mark.hl { background: #fde047; color: #111; padding: 0 3px; border-radius: 4px; font-weight: 700; }
 
-    /* Floating Bottom Glass Dock */
+    /* Symmetrical 4-Column Stacked Glass Bottom Bar (Zero Overflow, Safe-Area Aware) */
     .bottom-dock {
-      position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
+      position: fixed;
+      bottom: calc(var(--safe-bottom) + 10px);
+      left: 14px;
+      right: 14px;
+      max-width: 430px;
+      margin: 0 auto;
       z-index: 45;
-      display: flex; align-items: center; gap: 4px;
-      padding: 6px 10px; border-radius: 999px;
-      background: rgba(255, 255, 255, 0.88);
-      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 4px;
+      padding: 6px;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.90);
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
       border: 1px solid var(--border);
-      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.14), inset 0 1px 0 #fff;
-      max-width: 96vw;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.13), inset 0 1px 0 #fff;
     }
     .dock-btn {
-      border: none; background: transparent; border-radius: 999px;
-      padding: 7px 12px; font-size: 12px; font-weight: 700; color: var(--muted);
-      display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
-      transition: all 0.15s ease;
+      position: relative;
+      border: none; background: transparent; border-radius: 16px;
+      padding: 6px 2px; font-size: 11px; font-weight: 700; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+      min-width: 0; overflow: hidden;
+      transition: background 0.15s ease, color 0.15s ease, transform 0.12s ease;
     }
+    .dock-btn:active { transform: scale(0.96); }
+    .dock-icon { font-size: 17px; line-height: 1.1; }
+    .dock-label { width: 100%; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .dock-btn.active { background: var(--primary-soft); color: var(--primary); }
 
-    /* Slide-out Drawer */
+    /* Slide-out Drawer (Safe-Area Aware) */
     .drawer-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.35); backdrop-filter: blur(3px); z-index: 60; }
     .drawer {
       position: fixed; top: 0; bottom: 0; inset-inline-start: 0; width: 295px; max-width: 86vw;
-      background: var(--surface-solid); z-index: 65; padding: 18px;
+      background: var(--surface-solid); z-index: 65;
+      padding: calc(var(--safe-top) + 16px) 18px calc(var(--safe-bottom) + 18px);
       display: flex; flex-direction: column; gap: 12px; overflow-y: auto;
       box-shadow: 0 0 36px rgba(0,0,0,0.18);
       transform: translateX(100%); transition: transform 0.22s ease;
@@ -298,7 +345,7 @@
     .input:focus { border-color: var(--primary); }
 
     .toast {
-      position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%);
+      position: fixed; bottom: calc(var(--safe-bottom) + 84px); left: 50%; transform: translateX(-50%);
       z-index: 100; background: #0f172a; color: #fff;
       padding: 9px 18px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
       box-shadow: 0 8px 24px rgba(0,0,0,0.22); max-width: 92vw; text-align: center;
@@ -365,7 +412,7 @@
     <div style="display:flex; align-items:center; justify-content:space-between;">
       <div>
         <strong style="font-size:16px;">⚡ <span data-i18n="brand">فَهْرَس AI</span></strong>
-        <div style="font-size:11px; color:var(--muted);" class="mono">v4.1 · Offline + Online</div>
+        <div style="font-size:11px; color:var(--muted);" class="mono">v4.2 · Offline + Online</div>
       </div>
       <button id="closeDrawerBtn" class="icon-btn">✕</button>
     </div>
@@ -403,7 +450,7 @@
     <button id="langToggleBtn" class="btn" style="margin-top:auto;">🌐 العربية / English</button>
   </aside>
 
-  <!-- Sticky Top Pill Search Bar -->
+  <!-- Harmonized Safe-Area Top Search Header -->
   <header class="top-bar">
     <div class="search-pill">
       <button id="openDrawerBtn" class="icon-btn" aria-label="القائمة">☰</button>
@@ -411,9 +458,13 @@
       <button id="clearSearchBtn" class="icon-btn hidden" style="font-size:15px;">✕</button>
       <button id="voiceSearchBtn" class="mic-pill" title="بحث صوتي">🎤</button>
     </div>
+    <div id="smartStrip" class="smart-strip" aria-label="الفلاتر والاقتراحات الذكية"></div>
     <div class="status-strip">
       <span id="netStatusPill" class="status-pill"><span id="netDot" class="dot dot-online"></span><span id="netText">يعمل أوفلاين وأونلاين</span></span>
-      <span id="bgJobText" class="truncate" style="color:var(--primary); font-weight:700;"></span>
+      <div style="display:flex; align-items:center; gap:6px; min-width:0;">
+        <span id="speedBadge" class="status-pill mono hidden" style="color:var(--primary); border-color:rgba(37,99,235,0.28);"></span>
+        <span id="bgJobText" class="truncate" style="color:var(--primary); font-weight:700;"></span>
+      </div>
     </div>
   </header>
 
@@ -441,13 +492,12 @@
   <!-- Main Content -->
   <main id="mainContent" class="wrap"></main>
 
-  <!-- Clean Floating Bottom Glass Dock -->
-  <nav class="bottom-dock">
-    <button class="dock-btn active" data-dock="home">🏠 <span data-i18n="dockHome">الرئيسية</span></button>
-    <button class="dock-btn" data-dock="scan">📱 <span data-i18n="dockScan">فحص الهاتف</span></button>
-    <button class="dock-btn" data-dock="import">＋ <span data-i18n="dockAdd">إضافة</span></button>
-    <button class="dock-btn" data-dock="ocr">🔍 <span>OCR</span></button>
-    <button class="dock-btn" data-dock="update" style="position:relative;">🔄 <span data-i18n="dockUpdate">تحديث</span><span id="dockUpdateDot" class="notif-dot hidden"></span></button>
+  <!-- Symmetrical 4-Column Stacked Glass Bottom Dock -->
+  <nav class="bottom-dock" aria-label="التنقل السفلي">
+    <button class="dock-btn active" data-dock="home"><span class="dock-icon">🏠</span><span class="dock-label" data-i18n="dockHome">الرئيسية</span></button>
+    <button class="dock-btn" data-dock="scan"><span class="dock-icon">📱</span><span class="dock-label" data-i18n="dockScan">فحص الهاتف</span></button>
+    <button class="dock-btn" data-dock="import"><span class="dock-icon">＋</span><span class="dock-label" data-i18n="dockAdd">إضافة</span></button>
+    <button class="dock-btn" data-dock="update"><span class="dock-icon">🔄</span><span class="dock-label" data-i18n="dockUpdate">تحديث</span><span id="dockUpdateDot" class="notif-dot hidden" style="position:absolute; top:5px; inset-inline-end:18%;"></span></button>
   </nav>
 
   <!-- 1-Tap Lightbox & File Viewer -->
@@ -571,12 +621,15 @@
 (() => {
   'use strict';
 
-  const APP_VERSION = '4.1.0';
+  const APP_VERSION = '4.2.0';
   const GITHUB_VERSION_URL = 'https://raw.githubusercontent.com/alshariah-crypto/fahras-ai/main/version.json';
   const GITHUB_INDEX_URL = 'https://raw.githubusercontent.com/alshariah-crypto/fahras-ai/main/index.html';
   const GITHUB_APK_URL = 'https://raw.githubusercontent.com/alshariah-crypto/fahras-ai/main/Fahras_AI.apk';
   const DB_NAME = 'FahrasAI_DB_v4';
   const isNativeApk = typeof window.AndroidBridge !== 'undefined';
+  if (isNativeApk && (!window.AndroidBridge.getApkBuild || window.AndroidBridge.getApkBuild() < 42)) {
+    document.documentElement.classList.add('legacy-edge-apk');
+  }
 
   // Configure local offline PDF.js worker
   if (window.pdfjsLib) {
@@ -687,7 +740,7 @@
     }
   };
 
-  // ---------------- Comprehensive 50+ Domain Bilingual Semantic Dictionary (AR <-> EN) ----------------
+  // ---------------- Comprehensive 60+ Domain Bilingual Semantic & Phonetic Dictionary (AR <-> EN) ----------------
   const CONCEPT_GROUPS = [
     ['تقرير طبي','تقرير','طبي','طبيه','صحه','صحي','مستشفي','عياده','طبيب','دكتور','تشخيص','علاج','مريض','تحليل','تحاليل','دم','مختبر','فحص','فحوصات','فيتامين','سكر','كلسترول','اشعه','رنين','سونار','روشته','وصفه','دواء','صيدليه','medical','report','health','hospital','clinic','doctor','diagnosis','treatment','patient','lab','laboratory','blood','test','cbc','result','results','vitamin','glucose','hemoglobin','radiology','mri','xray','x-ray','ct','scan','ultrasound','prescription','rx','medicine','pharmacy'],
     ['فاتوره','فواتير','ايصال','سند','قبض','دفع','مدفوعات','مشتريات','المبلغ','الاجمالي','invoice','invoices','receipt','receipts','bill','bills','payment','paid','purchase','total','amount'],
@@ -714,6 +767,9 @@
     ['فيديو','مقطع','فيلم','تصوير','مونتاج','video','videos','movie','clip','footage','4k','mp4','reels'],
     ['صوت','صوتيات','تسجيل','مذكره صوتيه','اغنيه','موسيقي','قران','بودكاست','audio','voice','recording','memo','music','song','quran','podcast','mp3','m4a'],
     ['تطبيق','برنامج','تثبيت','اندرويد','ارشيف','مضغوط','نسخه احتياطيه','app','apk','android','installer','archive','zip','rar','backup'],
+    ['واتس','واتساب','whatsapp','wa'], ['تلقرام','تيليجرام','telegram','tg'], ['انستقرام','انستا','instagram','insta'], ['سناب','سناب شات','snapchat','snap'], ['تيك توك','tiktok'],
+    ['كاميرا','تصويري','camera','dcim'], ['تنزيلات','تحميلات','التنزيلات','download','downloads'], ['بلوتوث','bluetooth'],
+    ['محمد','mohammed','muhammad','mohamed','mohd','mh'], ['احمد','ahmed','ahmad'], ['عبدالله','abdullah','abdallah'], ['خالد','khaled','khalid'], ['علي','ali'], ['ساره','sara','sarah'], ['فاطمه','fatima','fatma'],
     ['ازرق','blue'], ['ذهبي','اصفر','gold','yellow','warm'], ['احمر','برتقالي','red','orange'], ['داكن','اسود','dark','black'], ['ابيض','فاتح','white','light']
   ];
 
@@ -942,7 +998,11 @@
     ];
   }
 
-  // ---------------- Morphological Bilingual Search & O(1) Inverted Index ----------------
+  // ---------------- Ultra-Fast O(1) Pre-Computed Index + AI Natural Intent Search ----------------
+  let vocabArray = [];
+  let folderSet = new Set();
+  const searchCache = new Map();
+
   function normText(s) {
     return String(s || '').toLowerCase()
       .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
@@ -969,19 +1029,50 @@
     return s;
   }
 
+  function isSubseq(needle, hay) {
+    if (!needle || !hay || needle.length > hay.length) return false;
+    let i = 0;
+    for (let j = 0; j < hay.length && i < needle.length; j++) {
+      if (hay[j] === needle[i]) i++;
+    }
+    return i === needle.length;
+  }
+
   function rebuildInvertedIndex() {
     invertedIndex = new Map();
+    folderSet = new Set();
+    searchCache.clear();
     for (const f of files) {
       if (f.trashed) continue;
       if (f.vault && !activeVaultCryptoKey) continue;
+      const nName = normText(f.name);
+      const nFolder = normText(f.folder);
+      const nOcr = normText(f.ocrText);
       const full = normText(`${f.name} ${f.description} ${f.ocrText} ${f.location} ${(f.objects||[]).join(' ')} ${f.folder} ${f.ext}`);
       const toks = full.split(/[\s._/-]+/).filter(Boolean);
+      const nameToks = normText(`${f.name} ${f.description || ''}`).split(/[\s._/-]+/).filter(Boolean);
+
+      f._nName = nName;
+      f._nNameCompact = nName.replace(/[\s._-]+/g, '');
+      f._nFolder = nFolder;
+      f._nOcr = nOcr;
       f._normFull = full;
+      f._initials = nameToks.map(tk => tk[0]).join('');
+      const dt = new Date(f.date);
+      f._ts = dt.getTime() || 0;
+      f._year = dt.getFullYear() || 0;
+      f._month = (dt.getMonth() + 1) || 0;
+      if (f.folder && f.folder !== 'Vault') {
+        const seg = String(f.folder).split('/').filter(Boolean).pop();
+        if (seg && seg.length >= 2) folderSet.add(seg);
+      }
+
       f._tokSet = new Set();
+      f._tokArr = [];
       for (const tk of toks) {
         const st = stemWord(tk);
-        f._tokSet.add(tk);
-        if (st) f._tokSet.add(st);
+        if (!f._tokSet.has(tk)) { f._tokSet.add(tk); f._tokArr.push(tk); }
+        if (st && !f._tokSet.has(st)) { f._tokSet.add(st); f._tokArr.push(st); }
         if (!invertedIndex.has(tk)) invertedIndex.set(tk, new Set());
         invertedIndex.get(tk).add(f.id);
         if (st && st !== tk) {
@@ -990,6 +1081,7 @@
         }
       }
     }
+    vocabArray = Array.from(invertedIndex.keys());
   }
 
   function expandSemanticToken(tok) {
@@ -1024,15 +1116,43 @@
     'يوليو':7,'july':7,'jul':7, 'اغسطس':8,'august':8,'aug':8, 'سبتمبر':9,'september':9,'sep':9,
     'اكتوبر':10,'october':10,'oct':10, 'نوفمبر':11,'november':11,'nov':11, 'ديسمبر':12,'december':12,'dec':12
   };
-  const STOP = new Set(['في','من','على','الى','عن','مع','او','و','كل','اي','ملف','ملفات','ابحث','اظهر','لي','in','of','the','a','an','to','for','with','and','or','file','files']);
+  const TYPE_INTENTS = {
+    'صور': { type: 'photo' }, 'صوره': { type: 'photo' }, 'الصور': { type: 'photo' }, 'الصوره': { type: 'photo' },
+    'photo': { type: 'photo' }, 'photos': { type: 'photo' }, 'image': { type: 'photo' }, 'images': { type: 'photo' }, 'pic': { type: 'photo' }, 'pics': { type: 'photo' }, 'pictures': { type: 'photo' },
+    'فيديو': { type: 'video' }, 'فيديوهات': { type: 'video' }, 'الفيديو': { type: 'video' }, 'الفيديوهات': { type: 'video' }, 'مقاطع': { type: 'video' }, 'مقطع': { type: 'video' },
+    'video': { type: 'video' }, 'videos': { type: 'video' }, 'clips': { type: 'video' },
+    'مستند': { type: 'doc' }, 'مستندات': { type: 'doc' }, 'المستندات': { type: 'doc' },
+    'doc': { type: 'doc' }, 'docs': { type: 'doc' }, 'documents': { type: 'doc' },
+    'صوت': { type: 'audio' }, 'صوتيات': { type: 'audio' }, 'الصوتيات': { type: 'audio' }, 'تسجيلات': { type: 'audio' },
+    'audio': { type: 'audio' }, 'audios': { type: 'audio' }, 'recordings': { type: 'audio' },
+    'تطبيقات': { type: 'apk' }, 'برامج': { type: 'apk' }, 'apk': { type: 'apk' }, 'apks': { type: 'apk' }, 'apps': { type: 'apk' },
+    'pdf': { ext: 'PDF' }, 'pdfs': { ext: 'PDF' }
+  };
+  const STOP = new Set(['في','من','على','الى','عن','مع','او','و','كل','اي','ملف','ملفات','ابحث','اظهر','لي','هات','اعرض','in','of','the','a','an','to','for','with','and','or','file','files','show','find']);
 
   function runGlobalSearch(rawQuery) {
+    const t0 = (typeof performance !== 'undefined' ? performance.now() : Date.now());
     const active = files.filter(f => !f.trashed && (!f.vault || !!activeVaultCryptoKey));
     const q = normText(rawQuery);
-    if (!q) return { items: active.map(f => ({ file: f, score: 1 })), keywords: [] };
+    if (!q) return { items: active.map(f => ({ file: f, score: 1 })), keywords: [], elapsedMs: 0, isFallback: false };
+
+    const cacheKey = q + '|' + active.length + '|' + (activeVaultCryptoKey ? '1' : '0');
+    if (searchCache.has(cacheKey)) {
+      const cached = searchCache.get(cacheKey);
+      const t1 = (typeof performance !== 'undefined' ? performance.now() : Date.now());
+      return { ...cached, elapsedMs: Math.max(0.05, +(t1 - t0).toFixed(2)) };
+    }
 
     let rem = ' ' + q + ' ';
-    let year = null, month = null, minMB = null;
+    let year = null, month = null, minMB = null, maxMB = null, minTs = null, typeFilter = null, extFilter = null;
+
+    // Multi-word phrase intents
+    if (rem.includes(' بي دي اف ')) { extFilter = 'PDF'; rem = rem.replace(' بي دي اف ', ' '); }
+    const now = Date.now();
+    if (/(?:\s)(اليوم|today)(?:\s)/.test(rem)) { minTs = now - 86400000 * 1.5; rem = rem.replace(/(?:\s)(اليوم|today)(?:\s)/, ' '); }
+    else if (/(?:\s)(امس|الامس|yesterday)(?:\s)/.test(rem)) { minTs = now - 86400000 * 3; rem = rem.replace(/(?:\s)(امس|الامس|yesterday)(?:\s)/, ' '); }
+    else if (/(?:\s)(هذا الاسبوع|الاسبوع|this week)(?:\s)/.test(rem)) { minTs = now - 86400000 * 7; rem = rem.replace(/(?:\s)(هذا الاسبوع|الاسبوع|this week)(?:\s)/, ' '); }
+
     const ym = rem.match(/\b(20[12][0-9]|2030)\b/);
     if (ym) { year = +ym[1]; rem = rem.replace(ym[0], ' '); }
     for (const [mn, mnum] of Object.entries(MONTHS)) {
@@ -1040,51 +1160,181 @@
     }
     const gt = rem.match(/(?:اكبر من|larger than|over|>)\s*(\d+(?:\.\d+)?)\s*(?:ميجا|mb)?/);
     if (gt) { minMB = parseFloat(gt[1]); rem = rem.replace(gt[0], ' '); }
+    const lt = rem.match(/(?:اصغر من|اقل من|smaller than|under|<)\s*(\d+(?:\.\d+)?)\s*(?:ميجا|mb)?/);
+    if (lt) { maxMB = parseFloat(lt[1]); rem = rem.replace(lt[0], ' '); }
 
-    const keywords = rem.trim().split(/\s+/).filter(w => w && !STOP.has(w));
-    const indexVocabulary = Array.from(invertedIndex.keys());
-    const scored = [];
-
-    for (const f of active) {
-      const dt = new Date(f.date);
-      if (year !== null && dt.getFullYear() !== year) continue;
-      if (month !== null && (dt.getMonth() + 1) !== month) continue;
-      if (minMB !== null && (f.size / 1048576) < minMB) continue;
-
-      const hay = f._normFull || normText(`${f.name} ${f.description} ${f.ocrText} ${(f.objects||[]).join(' ')} ${f.folder}`);
-      const tokSet = f._tokSet || new Set(hay.split(/\s+/));
-      const nName = normText(f.name);
-      const nOcr = normText(f.ocrText);
-      let score = 10;
-      let allMatched = true;
-
-      for (const kw of keywords) {
-        const kwStem = stemWord(kw);
-        let hit = false;
-        if (nName.includes(kw) || (kwStem.length >= 3 && nName.includes(kwStem))) { score += 45; hit = true; }
-        else if (nOcr.includes(kw) || (kwStem.length >= 3 && nOcr.includes(kwStem))) { score += 38; hit = true; }
-        else if (tokSet.has(kw) || (kwStem.length >= 3 && tokSet.has(kwStem)) || (kw.length >= 4 && hay.includes(kw))) { score += 28; hit = true; }
-        else {
-          const expanded = expandSemanticToken(kw);
-          for (const ex of expanded) {
-            const match = (ex.length <= 3 || (/^[a-z]+$/.test(ex) && ex.length <= 4)) ? tokSet.has(ex) : (tokSet.has(ex) || hay.includes(ex));
-            if (match) { score += 24; hit = true; break; }
-          }
-        }
-        if (!hit && kw.length >= 4) {
-          for (const vocab of indexVocabulary) {
-            if (vocab.length >= 4 && invertedIndex.get(vocab)?.has(f.id) && levenshtein(kw, vocab) <= 1) {
-              score += 14; hit = true; break;
-            }
-          }
-        }
-        if (!hit) { allMatched = false; break; }
+    const rawTokens = rem.trim().split(/\s+/).filter(w => w && !STOP.has(w));
+    const keywords = [];
+    for (const tk of rawTokens) {
+      const intent = TYPE_INTENTS[tk];
+      if (intent && !typeFilter && !extFilter) {
+        if (intent.type) typeFilter = intent.type;
+        if (intent.ext) extFilter = intent.ext;
+      } else {
+        keywords.push(tk);
       }
-      if (allMatched) scored.push({ file: f, score });
     }
 
-    scored.sort((a, b) => b.score - a.score || (new Date(b.file.date) - new Date(a.file.date)));
-    return { items: scored, keywords };
+    // Pre-expand semantic keywords AND fuzzy typo sets ONCE per query (100x speedup: O(V) instead of O(N*V)!)
+    const kwPlans = keywords.map(kw => {
+      const fuzzyIds = new Set();
+      if (kw.length >= 4) {
+        const maxDist = kw.length >= 7 ? 2 : 1;
+        for (const vocab of vocabArray) {
+          if (vocab.length >= 4 && Math.abs(kw.length - vocab.length) <= maxDist && levenshtein(kw, vocab) <= maxDist) {
+            const ids = invertedIndex.get(vocab);
+            if (ids) for (const fid of ids) fuzzyIds.add(fid);
+          }
+        }
+      }
+      return {
+        kw,
+        stem: stemWord(kw),
+        expanded: expandSemanticToken(kw),
+        fuzzyIds
+      };
+    });
+
+    const pool = [];
+    for (const f of active) {
+      if (typeFilter && f.type !== typeFilter) continue;
+      if (extFilter && f.ext !== extFilter) continue;
+      const fYear = f._year || new Date(f.date).getFullYear();
+      const fMonth = f._month || (new Date(f.date).getMonth() + 1);
+      const fTs = f._ts || new Date(f.date).getTime();
+      if (year !== null && fYear !== year) continue;
+      if (month !== null && fMonth !== month) continue;
+      if (minTs !== null && fTs < minTs) continue;
+      if (minMB !== null && (f.size / 1048576) < minMB) continue;
+      if (maxMB !== null && (f.size / 1048576) > maxMB) continue;
+      pool.push(f);
+    }
+
+    if (!kwPlans.length) {
+      const sortedPool = pool.sort((a, b) => (b._ts || 0) - (a._ts || 0)).map(f => ({ file: f, score: 30 }));
+      const t1 = (typeof performance !== 'undefined' ? performance.now() : Date.now());
+      const res = { items: sortedPool, keywords: rawTokens, elapsedMs: +(t1 - t0).toFixed(2), isFallback: false, typeFilter };
+      if (searchCache.size > 64) searchCache.delete(searchCache.keys().next().value);
+      searchCache.set(cacheKey, res);
+      return res;
+    }
+
+    const scored = [];
+    const nearScored = [];
+
+    for (const f of pool) {
+      const hay = f._normFull || normText(`${f.name} ${f.description} ${f.ocrText} ${(f.objects||[]).join(' ')} ${f.folder}`);
+      const tokSet = f._tokSet || new Set(hay.split(/\s+/));
+      const tokArr = f._tokArr || Array.from(tokSet);
+      const nName = f._nName !== undefined ? f._nName : normText(f.name);
+      const nNameCompact = f._nNameCompact !== undefined ? f._nNameCompact : nName.replace(/[\s._-]+/g, '');
+      const nFolder = f._nFolder !== undefined ? f._nFolder : normText(f.folder);
+      const nOcr = f._nOcr !== undefined ? f._nOcr : normText(f.ocrText);
+      const initials = f._initials || '';
+
+      let score = 10;
+      let matchedCount = 0;
+      let softScore = 0;
+
+      for (const plan of kwPlans) {
+        const { kw, stem: kwStem, expanded, fuzzyIds } = plan;
+        let hit = false;
+        if (nName.includes(kw) || nNameCompact.includes(kw) || (kwStem.length >= 3 && nName.includes(kwStem))) {
+          score += 50; hit = true;
+        } else if (kw.length >= 2 && tokArr.some(tk => tk.startsWith(kw))) {
+          score += 42; hit = true;
+        } else if (nOcr.includes(kw) || (kwStem.length >= 3 && nOcr.includes(kwStem))) {
+          score += 39; hit = true;
+        } else if (nFolder.includes(kw)) {
+          score += 35; hit = true;
+        } else if (kw.length >= 2 && kw.length <= 5 && initials.includes(kw)) {
+          score += 33; hit = true;
+        } else if (tokSet.has(kw) || (kwStem.length >= 3 && tokSet.has(kwStem)) || (kw.length >= 3 && hay.includes(kw))) {
+          score += 29; hit = true;
+        } else {
+          for (const ex of expanded) {
+            const match = (ex.length <= 3 || (/^[a-z]+$/.test(ex) && ex.length <= 4)) ? tokSet.has(ex) : (tokSet.has(ex) || hay.includes(ex));
+            if (match) { score += 25; hit = true; break; }
+          }
+        }
+        if (!hit && fuzzyIds.has(f.id)) {
+          score += 15; hit = true;
+        }
+        if (hit) {
+          matchedCount++;
+          softScore += 30;
+        } else if (kw.length >= 2 && kw.length <= 6 && isSubseq(kw, nNameCompact)) {
+          softScore += 14;
+        }
+      }
+
+      if (matchedCount === kwPlans.length) {
+        scored.push({ file: f, score });
+      } else if (matchedCount > 0 || softScore > 0 || typeFilter || extFilter) {
+        nearScored.push({ file: f, score: softScore + (typeFilter || extFilter ? 10 : 0) });
+      }
+    }
+
+    scored.sort((a, b) => b.score - a.score || ((b.file._ts || 0) - (a.file._ts || 0)));
+
+    let finalItems = scored;
+    let isFallback = false;
+    if (!finalItems.length && nearScored.length) {
+      nearScored.sort((a, b) => b.score - a.score || ((b.file._ts || 0) - (a.file._ts || 0)));
+      const positiveNear = nearScored.filter(x => x.score > 0);
+      if (positiveNear.length) {
+        finalItems = positiveNear.slice(0, 24);
+        isFallback = true;
+      }
+    }
+
+    const t1 = (typeof performance !== 'undefined' ? performance.now() : Date.now());
+    const res = { items: finalItems, keywords: keywords.length ? keywords : rawTokens, elapsedMs: Math.max(0.08, +(t1 - t0).toFixed(2)), isFallback, typeFilter };
+    if (searchCache.size > 64) searchCache.delete(searchCache.keys().next().value);
+    searchCache.set(cacheKey, res);
+    return res;
+  }
+
+  function getAiSuggestions(rawQuery) {
+    const q = normText(rawQuery);
+    if (!q) return [];
+    const lastTok = q.split(/\s+/).pop() || '';
+    const out = [];
+    const seen = new Set([q]);
+    const pushSug = (label, queryVal) => {
+      const k = normText(queryVal);
+      if (!k || seen.has(k) || out.length >= 6) return;
+      seen.add(k);
+      out.push({ label, query: queryVal });
+    };
+
+    // 1. Folder combinations (e.g. "صور" -> "صور WhatsApp", "صور Camera")
+    for (const fld of folderSet) {
+      if (!q.includes(normText(fld))) {
+        if (TYPE_INTENTS[q]) pushSug(`📁 ${rawQuery.trim()} ${fld}`, `${rawQuery.trim()} ${fld}`);
+        else if (lastTok.length >= 2 && normText(fld).includes(lastTok)) pushSug(`📁 ${fld}`, fld);
+      }
+    }
+    // 2. Prefix autocomplete from real indexed file vocabulary
+    if (lastTok.length >= 2) {
+      for (const v of vocabArray) {
+        if (v.length >= 3 && v !== lastTok && v.startsWith(lastTok)) {
+          const prefixBase = rawQuery.trim().split(/\s+/).slice(0, -1).join(' ');
+          const fullSug = prefixBase ? `${prefixBase} ${v}` : v;
+          pushSug(`✨ ${fullSug}`, fullSug);
+          if (out.length >= 5) break;
+        }
+      }
+    }
+    // 3. Semantic related concept suggestions
+    const expanded = expandSemanticToken(lastTok);
+    for (const ex of expanded) {
+      if (ex.length >= 3 && ex !== lastTok && invertedIndex.has(ex)) {
+        pushSug(`🧠 ${ex}`, ex);
+        if (out.length >= 6) break;
+      }
+    }
+    return out;
   }
 
   // ---------------- Offline Visual Pixel AI + Offline PDF.js + Offline Tesseract OCR ----------------
@@ -1245,8 +1495,10 @@
   }
 
   function stripRuntimeProps(f) {
-    const copy = { ...f };
-    delete copy._normFull; delete copy._tokSet; delete copy._decrypted;
+    const copy = {};
+    for (const k of Object.keys(f)) {
+      if (!k.startsWith('_')) copy[k] = f[k];
+    }
     return copy;
   }
 
@@ -1547,6 +1799,54 @@
     return extras;
   }
 
+  const PAGE_SIZE = 48;
+  let visibleLimit = PAGE_SIZE;
+  let scrollObserver = null;
+
+  function renderSmartStrip() {
+    const strip = document.getElementById('smartStrip');
+    if (!strip) return;
+    const isAr = settings.lang === 'ar';
+    if (searchQuery.trim()) {
+      const sugs = getAiSuggestions(searchQuery);
+      if (!sugs.length) {
+        strip.innerHTML = `<button class="q-chip" data-qreset="1">${isAr ? '✕ مسح البحث' : '✕ Clear'}</button>`;
+        return;
+      }
+      strip.innerHTML = sugs.map(s =>
+        `<button class="q-chip q-chip-ai" data-qsug="${esc(s.query)}">${esc(s.label)}</button>`
+      ).join('');
+      return;
+    }
+
+    const pills = [
+      { id: 'home', label: isAr ? '✨ الكل' : '✨ All', active: viewSection === 'home' },
+      { id: 'cat:photos', label: isAr ? '🖼️ صور' : '🖼️ Photos', active: viewSection === 'cat:photos' },
+      { id: 'cat:videos', label: isAr ? '🎬 فيديو' : '🎬 Video', active: viewSection === 'cat:videos' },
+      { id: 'cat:docs', label: isAr ? '📄 PDF ومستندات' : '📄 Docs & PDF', active: viewSection === 'cat:docs' },
+      { id: 'cat:medical', label: isAr ? '🩺 طبي' : '🩺 Medical', active: viewSection === 'cat:medical' },
+      { id: 'act:ocr', label: isAr ? '🔍 فحص OCR' : '🔍 Scan OCR', active: false },
+      { id: 'cat:favorites', label: isAr ? '⭐ المفضلة' : '⭐ Starred', active: viewSection === 'cat:favorites' }
+    ];
+    strip.innerHTML = pills.map(p =>
+      `<button class="q-chip ${p.active ? 'active' : ''}" data-qpill="${p.id}">${p.label}</button>`
+    ).join('');
+  }
+
+  function attachScrollSentinel(totalLen) {
+    if (scrollObserver) { scrollObserver.disconnect(); scrollObserver = null; }
+    if (totalLen <= visibleLimit || !('IntersectionObserver' in window)) return;
+    const sen = document.getElementById('scrollSentinel');
+    if (!sen) return;
+    scrollObserver = new IntersectionObserver((entries) => {
+      if (entries.some(e => e.isIntersecting)) {
+        visibleLimit += PAGE_SIZE;
+        render();
+      }
+    }, { rootMargin: '220px' });
+    scrollObserver.observe(sen);
+  }
+
   function renderResultsGrid(entries, kws) {
     if (!entries.length) {
       return `<div class="storage-card" style="justify-content:center; padding:32px; text-align:center; flex-direction:column;">
@@ -1554,7 +1854,9 @@
         <strong>${t('noResults')}</strong>
       </div>`;
     }
-    return `<div class="results-grid">${entries.map(e => {
+    const slice = entries.slice(0, visibleLimit);
+    const hasMore = entries.length > visibleLimit;
+    return `<div class="results-grid">${slice.map(e => {
       const f = e.file || e;
       return `
         <article class="res-card" data-open-id="${f.id}">
@@ -1572,23 +1874,36 @@
             </div>
           </div>
         </article>`;
-    }).join('')}</div>`;
+    }).join('')}</div>${hasMore ? `<div id="scrollSentinel" style="text-align:center; padding:14px 0;"><button id="loadMoreGridBtn" class="btn btn-sm">${settings.lang==='ar'?`عرض المزيد (${entries.length - visibleLimit})`:`Show more (${entries.length - visibleLimit})`}</button></div>` : ''}`;
   }
 
   function render() {
     document.getElementById('clearSearchBtn').classList.toggle('hidden', !searchQuery);
+    const speedEl = document.getElementById('speedBadge');
+    renderSmartStrip();
     const main = document.getElementById('mainContent');
 
     if (searchQuery.trim()) {
-      const { items, keywords } = runGlobalSearch(searchQuery);
+      const { items, keywords, elapsedMs, isFallback } = runGlobalSearch(searchQuery);
+      if (speedEl) {
+        speedEl.textContent = `⚡ ${elapsedMs} ms`;
+        speedEl.classList.remove('hidden');
+      }
+      const fallbackNote = isFallback
+        ? `<div style="margin:2px 0 10px; padding:9px 13px; border-radius:14px; background:rgba(37,99,235,0.08); border:1px solid rgba(37,99,235,0.24); font-size:12px; color:var(--primary); font-weight:600;">${settings.lang==='ar' ? `💡 لم نجد تطابقاً حرفياً تاماً لـ «${esc(searchQuery.trim())}» — إليك أقرب النتائج الذكية (AI):` : `💡 No exact match for “${esc(searchQuery.trim())}” — showing closest AI matches:`}</div>`
+        : '';
       main.innerHTML = `
         <div class="sec-head">
           <h1 class="sec-title">${t('allResults')} (${items.length})</h1>
           <button id="clearSearchTopBtn" class="sec-link">${t('backHome')}</button>
         </div>
+        ${fallbackNote}
         ${renderResultsGrid(items, keywords)}`;
+      attachScrollSentinel(items.length);
       return;
     }
+
+    if (speedEl) speedEl.classList.add('hidden');
 
     if (viewSection !== 'home') {
       const cat = viewSection.replace('cat:', '');
@@ -1610,12 +1925,13 @@
           <button id="backHomeBtn" class="sec-link">${t('backHome')}</button>
         </div>
         ${renderResultsGrid(list, [])}`;
+      attachScrollSentinel(list.length);
       return;
     }
 
     const active = files.filter(f => !f.trashed && (!f.vault || !!activeVaultCryptoKey));
     const hasRealFiles = active.some(f => !f.isSample);
-    const recent = [...active].sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 10);
+    const recent = [...active].sort((a, b) => (b._ts || new Date(b.date).getTime()) - (a._ts || new Date(a.date).getTime())).slice(0, 10);
     const totalBytes = active.reduce((s, f) => s + f.size, 0);
     const dupExtras = getDupExtras();
 
@@ -2048,8 +2364,8 @@
   document.getElementById('closeDrawerBtn').onclick = closeDrawer;
   document.getElementById('drawerBackdrop').onclick = closeDrawer;
 
-  document.getElementById('searchInput').oninput = (e) => { searchQuery = e.target.value; render(); };
-  document.getElementById('clearSearchBtn').onclick = () => { searchQuery = ''; document.getElementById('searchInput').value = ''; render(); };
+  document.getElementById('searchInput').oninput = (e) => { visibleLimit = PAGE_SIZE; searchQuery = e.target.value; render(); };
+  document.getElementById('clearSearchBtn').onclick = () => { visibleLimit = PAGE_SIZE; searchQuery = ''; document.getElementById('searchInput').value = ''; render(); };
 
   function openPhoneScanDialog() {
     closeDrawer();
@@ -2065,26 +2381,53 @@
 
   document.addEventListener('click', (e) => {
     const el = e.target;
+    const qp = el.closest('[data-qpill]');
+    if (qp) {
+      const pid = qp.dataset.qpill;
+      if (pid === 'act:ocr') { processOcrBackgroundQueue(true); return; }
+      visibleLimit = PAGE_SIZE;
+      searchQuery = '';
+      document.getElementById('searchInput').value = '';
+      viewSection = pid;
+      render();
+      return;
+    }
+    const qs = el.closest('[data-qsug]');
+    if (qs) {
+      visibleLimit = PAGE_SIZE;
+      searchQuery = qs.dataset.qsug;
+      document.getElementById('searchInput').value = searchQuery;
+      render();
+      return;
+    }
+    if (el.closest('[data-qreset]')) {
+      visibleLimit = PAGE_SIZE;
+      searchQuery = '';
+      document.getElementById('searchInput').value = '';
+      render();
+      return;
+    }
     const cat = el.closest('[data-open-cat]');
-    if (cat) { viewSection = 'cat:' + cat.dataset.openCat; render(); return; }
+    if (cat) { visibleLimit = PAGE_SIZE; viewSection = 'cat:' + cat.dataset.openCat; render(); return; }
     const card = el.closest('[data-open-id]');
     if (card) { openLightbox(card.dataset.openId); return; }
     const vp = el.closest('[data-vpreset]');
-    if (vp) { applyVoice(vp.dataset.vpreset); return; }
+    if (vp) { visibleLimit = PAGE_SIZE; applyVoice(vp.dataset.vpreset); return; }
     const dk = el.closest('[data-dock]');
     if (dk) {
       const d = dk.dataset.dock;
       document.querySelectorAll('.dock-btn').forEach(b => b.classList.toggle('active', b === dk));
-      if (d === 'home') { searchQuery = ''; document.getElementById('searchInput').value = ''; viewSection = 'home'; render(); }
+      if (d === 'home') { visibleLimit = PAGE_SIZE; searchQuery = ''; document.getElementById('searchInput').value = ''; viewSection = 'home'; render(); }
       else if (d === 'scan') openPhoneScanDialog();
       else if (d === 'import') document.getElementById('fileInput').click();
       else if (d === 'ocr') processOcrBackgroundQueue(true);
       else if (d === 'update') { document.getElementById('updateModal').classList.remove('hidden'); checkAndUpdateApp(false); }
       return;
     }
+    if (el.id === 'loadMoreGridBtn') { visibleLimit += PAGE_SIZE; render(); return; }
     if (el.id === 'heroScanBtn') openPhoneScanDialog();
     if (el.id === 'heroAddFilesBtn') document.getElementById('fileInput').click();
-    if (el.id === 'backHomeBtn' || el.id === 'clearSearchTopBtn') { searchQuery = ''; document.getElementById('searchInput').value = ''; viewSection = 'home'; render(); }
+    if (el.id === 'backHomeBtn' || el.id === 'clearSearchTopBtn') { visibleLimit = PAGE_SIZE; searchQuery = ''; document.getElementById('searchInput').value = ''; viewSection = 'home'; render(); }
     if (el.id === 'cleanDupsBtn') {
       const dups = getDupExtras();
       Promise.all(dups.map(d => dbDelete('files', d.id))).then(() => {
