@@ -1,10 +1,14 @@
-const CACHE_NAME = 'fahras-ai-v2.2.0';
+const CACHE_NAME = 'fahras-ai-v2.3.0';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './icon.svg',
-  './version.json'
+  './version.json',
+  './assets/beach_dubai.jpg',
+  './assets/liwa_desert.jpg',
+  './assets/alps_mountains.jpg',
+  './assets/dubai_skyline.jpg'
 ];
 
 self.addEventListener('install', (event) => {
@@ -32,7 +36,6 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   if (url.origin !== location.origin) return;
 
-  // Network-first for HTML & version.json so auto-updates arrive immediately
   if (event.request.mode === 'navigate' || url.pathname.endsWith('index.html') || url.pathname.endsWith('version.json')) {
     event.respondWith(
       fetch(event.request)
