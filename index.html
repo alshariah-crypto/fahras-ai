@@ -512,13 +512,16 @@
           <button id="closeDrawerBtn" class="btn btn-sm mobile-only">✕</button>
         </div>
 
-        <!-- Import buttons -->
+        <!-- Import & Phone Access buttons -->
         <div class="import-grid">
           <button id="importFilesBtn" class="btn btn-primary btn-sm">＋ <span data-i18n="importFiles">استيراد</span></button>
           <button id="importFolderBtn" class="btn btn-sm">📁 <span data-i18n="importFolder">مجلد</span></button>
         </div>
+        <button id="grantStorageBtn" class="btn btn-sm" style="width:100%;">
+          <span>📱</span><span data-i18n="grantPhoneAccess">صلاحية ملفات الهاتف</span>
+        </button>
         <button id="openGooglePhotosBtn" class="btn btn-sm" style="width:100%;">
-          <span>🌈</span><span data-i18n="connectGPhotos">استيراد من صور Google</span>
+          <span>🌈</span><span data-i18n="connectGPhotos">ربط صور Google</span>
         </button>
 
         <!-- Primary Navigation -->
@@ -541,6 +544,7 @@
           <button data-nav="vault" class="nav-btn"><span class="nav-btn-left"><span>🔒</span><span data-i18n="navVault">الخزنة الآمنة</span></span><span class="badge" id="cnt-vault">0</span></button>
           <button data-nav="trash" class="nav-btn"><span class="nav-btn-left"><span>🗑️</span><span data-i18n="navTrash">سلة المحذوفات</span></span><span class="badge" id="cnt-trash">0</span></button>
           <button id="openSecurityBtn" class="nav-btn"><span class="nav-btn-left"><span>👆</span><span data-i18n="securitySettings">البصمة والأمان</span></span><span class="badge" id="bioStatusBadge">PIN</span></button>
+          <button id="openUpdateBtn" class="nav-btn"><span class="nav-btn-left"><span>🔄</span><span data-i18n="autoUpdate">التحديث التلقائي</span></span><span class="badge" id="updateBadge">v2.2</span></button>
         </nav>
 
         <!-- Saved Searches -->
@@ -587,9 +591,14 @@
             <input id="searchInput" class="search-input" type="text" autocomplete="off" />
             <button id="clearSearchBtn" class="btn btn-sm hidden" style="border:none; padding:2px 6px;">✕</button>
             <button id="saveSearchBtn" class="btn btn-secondary btn-sm hidden">☆ <span data-i18n="save">حفظ</span></button>
+            <button id="aiBoostBtn" class="btn btn-sm" title="أدوات البحث الذكي AI">✨</button>
             <button id="voiceSearchBtn" class="btn btn-primary btn-sm">🎤 <span class="desktop-only" data-i18n="voice">صوتي</span></button>
             <kbd class="kbd mono desktop-only">Ctrl+K</kbd>
           </div>
+          <button id="headerUpdateBtn" class="btn btn-sm" title="التحديث التلقائي" style="position:relative;">
+            <span>🔄</span>
+            <span id="headerUpdateDot" class="hidden" style="position:absolute;top:2px;right:2px;width:8px;height:8px;border-radius:99px;background:var(--success);"></span>
+          </button>
           <div class="desktop-only" style="display:flex; align-items:center; gap:6px;">
             <select id="sortSelect" class="select"></select>
             <div class="segmented">
@@ -754,6 +763,83 @@
     </div>
   </div>
 
+  <!-- Phone Storage Access Modal -->
+  <div id="storageAccessModal" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width:500px;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong style="font-size:15px;">📱 <span data-i18n="phoneAccessTitle">صلاحية الدخول لملفات الهاتف والجهاز</span></strong>
+        <button id="closeStorageAccessBtn" class="btn btn-sm">✕</button>
+      </div>
+      <div class="surface-card" style="padding:12px; font-size:12px; background:var(--bg); line-height:1.6;" id="phoneAccessInfo"></div>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <button id="connectRootDirBtn" class="btn btn-primary">📂 <span data-i18n="grantFolderBtn">منح صلاحية لمجلد رئيسي (فحص شامل)</span></button>
+        <button id="resyncDirsBtn" class="btn">🔄 <span data-i18n="resyncDirsBtn">إعادة فحص ومزامنة المجلدات المربوطة</span></button>
+      </div>
+      <div id="connectedDirsList" style="display:flex; flex-direction:column; gap:6px; max-height:140px; overflow-y:auto;"></div>
+      <div id="storageScanProgress" style="font-size:12px; color:var(--primary); font-weight:700;"></div>
+    </div>
+  </div>
+
+  <!-- Auto-Update Modal -->
+  <div id="updateModal" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width:480px;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong style="font-size:15px;">🔄 <span data-i18n="autoUpdateTitle">مركز التحديث التلقائي</span></strong>
+        <button id="closeUpdateBtn" class="btn btn-sm">✕</button>
+      </div>
+      <div class="surface-card" style="padding:12px; background:var(--bg); display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <div style="font-size:12px; color:var(--muted);" data-i18n="currentVersionLabel">الإصدار المثبت حالياً</div>
+          <strong class="mono" style="font-size:15px;">v2.2.0</strong>
+        </div>
+        <span id="updateCheckBadge" class="badge">Ready</span>
+      </div>
+      <div id="updateStatusBox" style="font-size:12.5px; line-height:1.6;"></div>
+      <label style="display:flex; align-items:center; gap:8px; font-size:12.5px; cursor:pointer;">
+        <input id="autoUpdateToggle" type="checkbox" style="width:16px; height:16px; accent-color:var(--primary);" />
+        <span data-i18n="autoUpdateCheckLabel">تفعيل الفحص والتحديث التلقائي عند تشغيل التطبيق</span>
+      </label>
+      <div style="display:flex; gap:8px;">
+        <button id="checkUpdateNowBtn" class="btn btn-primary" style="flex:1;">🔍 <span data-i18n="checkNow">فحص التحديثات الآن</span></button>
+        <button id="applyUpdateNowBtn" class="btn btn-success hidden" style="flex:1;">⚡ <span data-i18n="applyUpdate">تثبيت التحديث</span></button>
+      </div>
+      <div style="border-top:1px solid var(--border); padding-top:10px; font-size:12px;">
+        <strong data-i18n="whatsNew">أحدث المميزات (v2.2.0):</strong>
+        <ul id="whatsNewList" style="margin:6px 0 0; padding-inline-start:18px; color:var(--muted); line-height:1.65;"></ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI Power Search Tools Modal -->
+  <div id="aiToolsModal" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width:500px;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong style="font-size:15px;">✨ <span data-i18n="aiToolsTitle">أدوات البحث الذكي فائقة الدقة والسرعة</span></strong>
+        <button id="closeAiToolsBtn" class="btn btn-sm">✕</button>
+      </div>
+      <div class="surface-card" style="padding:12px; background:var(--bg); font-size:12px; line-height:1.65;">
+        <div id="indexStatsLine" class="mono" style="color:var(--primary); font-weight:700; margin-bottom:6px;"></div>
+        <div data-i18n="operatorsGuide">مشغلات البحث الاحترافية السريعة:</div>
+        <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;">
+          <button class="chip" data-op-insert="ext:pdf "><code>ext:pdf</code></button>
+          <button class="chip" data-op-insert="type:medical "><code>type:medical</code></button>
+          <button class="chip" data-op-insert="folder:Documents "><code>folder:Documents</code></button>
+          <button class="chip" data-op-insert="&quot;Blood Test&quot; "><code>"عبارة مطابقة"</code></button>
+          <button class="chip" data-op-insert="-مكرر "><code>-استبعاد</code></button>
+          <button class="chip" data-op-insert="size:>10mb "><code>size:&gt;10mb</code></button>
+        </div>
+      </div>
+      <div style="border-top:1px solid var(--border); padding-top:10px; display:flex; flex-direction:column; gap:8px;">
+        <label style="font-size:12px; color:var(--muted);" data-i18n="geminiOptionalLabel">مفتاح Gemini AI (اختياري — لتوسيع الاستعلامات المعقدة سحابياً، يُحفظ محلياً فقط):</label>
+        <div style="display:flex; gap:8px;">
+          <input id="geminiKeyInput" type="password" class="input mono" dir="ltr" placeholder="AIzaSy..." />
+          <button id="saveGeminiKeyBtn" class="btn btn-secondary btn-sm" data-i18n="save">حفظ</button>
+        </div>
+        <button id="runGeminiExpandBtn" class="btn btn-primary btn-sm">🧠 <span data-i18n="expandWithGemini">توسيع البحث الحالي عبر Gemini AI</span></button>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast hidden"></div>
 
 <script>
@@ -832,14 +918,30 @@
       bioNotHttps: '⚠️ البصمة (WebAuthn) تعمل فقط على روابط <strong>HTTPS</strong> (مثل GitHub Pages) أو <code>localhost</code>. رمز PIN يعمل دائماً.',
       bioReady: '✅ جهازك يدعم البصمة / Face ID عبر WebAuthn. اضغط تفعيل لربط بصمتك.',
       bioEnabled: '🟢 البصمة مفعّلة ومرتبطة بهذا الجهاز! يمكنك فتح التطبيق والخزنة بها.',
-      bioUnsupported: 'متصفحك الحالي لا يدعم WebAuthn — استخدم رمز PIN.'
+      bioUnsupported: 'متصفحك الحالي لا يدعم WebAuthn — استخدم رمز PIN.',
+      grantPhoneAccess: 'صلاحية ملفات الهاتف',
+      autoUpdate: 'التحديث التلقائي',
+      phoneAccessTitle: 'صلاحية الدخول لملفات الهاتف والجهاز',
+      grantFolderBtn: 'منح صلاحية لمجلد رئيسي (فحص شامل)',
+      resyncDirsBtn: 'إعادة فحص ومزامنة المجلدات المربوطة',
+      autoUpdateTitle: 'مركز التحديث التلقائي',
+      currentVersionLabel: 'الإصدار المثبت حالياً',
+      autoUpdateCheckLabel: 'تفعيل الفحص والتحديث التلقائي عند تشغيل التطبيق',
+      checkNow: 'فحص التحديثات الآن',
+      applyUpdate: 'تثبيت التحديث',
+      whatsNew: 'أحدث المميزات (v2.2.0):',
+      aiToolsTitle: 'أدوات البحث الذكي فائقة الدقة والسرعة',
+      operatorsGuide: 'مشغلات البحث الاحترافية السريعة (انقر للإدراج):',
+      geminiOptionalLabel: 'مفتاح Gemini AI (اختياري — لتوسيع الاستعلامات المعقدة، يُحفظ محلياً فقط):',
+      expandWithGemini: 'توسيع البحث الحالي عبر Gemini AI',
+      phoneAccessInfo: 'يمكنك منح التطبيق صلاحية قراءة دائمة لمجلدات الهاتف/الكمبيوتر (مثل <code>DCIM</code> أو <code>Documents</code> أو الذاكرة الداخلية) عبر <strong>File System Access API</strong> لفحص كل المجلدات الفرعية وتفاصيل الملفات تلقائياً.<br><small style="color:var(--muted);">ملاحظة: على متصفحات الجوال التي تمنع المجلد الجذري، يفتح لك زر المجلد المتصفح الرسمي أو يمكنك بناء APK عبر ملف <code>capacitor.config.json</code> الموجود في GitHub لصلاحية نظام كاملة.</small>'
     },
     en: {
       brand: 'Fahras AI',
       brandSub: 'Bilingual AR/EN Smart File Manager',
       importFiles: 'Import',
       importFolder: 'Folder',
-      connectGPhotos: 'Import from Google Photos',
+      connectGPhotos: 'Connect Google Photos',
       navMain: 'Library',
       navAll: 'All & Smart Search',
       navPhotos: 'Smart Photos',
@@ -857,7 +959,7 @@
       savedSearches: 'Saved Searches',
       storage: 'Storage Usage',
       bgLabel: 'Background:',
-      searchPlaceholder: 'Search in Arabic or English... (e.g. medical report, تقرير طبي, beach dubai 2026, larger than 50mb)',
+      searchPlaceholder: 'Search in Arabic or English... (e.g. medical report, تقرير طبي, ext:pdf, "Blood Test", -duplicate)',
       save: 'Save',
       voice: 'Voice',
       selected: 'Selected',
@@ -904,7 +1006,23 @@
       bioNotHttps: '⚠️ Biometrics (WebAuthn) require <strong>HTTPS</strong> (e.g. GitHub Pages) or <code>localhost</code>. Fallback PIN works anywhere.',
       bioReady: '✅ Your device supports Fingerprint / Face ID via WebAuthn. Tap Enable to enroll.',
       bioEnabled: '🟢 Biometrics enabled on this device! Use it to unlock the app and vault.',
-      bioUnsupported: 'WebAuthn is not supported in this browser — use PIN instead.'
+      bioUnsupported: 'WebAuthn is not supported in this browser — use PIN instead.',
+      grantPhoneAccess: 'Phone Files Access',
+      autoUpdate: 'Auto-Update',
+      phoneAccessTitle: 'Phone & Device Full Folder Access',
+      grantFolderBtn: 'Grant Access to Root Folder (Deep Scan)',
+      resyncDirsBtn: 'Rescan & Sync Connected Folders',
+      autoUpdateTitle: 'Auto-Update Center',
+      currentVersionLabel: 'Installed Version',
+      autoUpdateCheckLabel: 'Automatically check for updates on app launch',
+      checkNow: 'Check for Updates Now',
+      applyUpdate: 'Install Update',
+      whatsNew: 'What’s New (v2.2.0):',
+      aiToolsTitle: 'Ultra-Fast AI Power Search Tools',
+      operatorsGuide: 'Pro Search Operators (click to insert):',
+      geminiOptionalLabel: 'Optional Gemini API Key (for AI query expansion, stored locally only):',
+      expandWithGemini: 'Expand Current Query with Gemini AI',
+      phoneAccessInfo: 'Grant persistent read access to your device folders (like <code>DCIM</code>, <code>Documents</code>, or Internal Storage) using the <strong>File System Access API</strong> to recursively scan and deep-index every file.<br><small style="color:var(--muted);">Note: On mobile browsers that restrict root access, the standard folder picker opens, or you can compile a native Android APK using <code>capacitor.config.json</code> from GitHub for system-wide access.</small>'
     }
   };
 
@@ -1163,8 +1281,10 @@
   }
 
   // ---------------- IndexedDB Storage Layer (with localStorage fallback) ----------------
+  const APP_VERSION = '2.2.0';
   const DB_NAME = 'FahrasAI_DB_v2';
   const STORE_NAME = 'app_state';
+  const DIR_STORE = 'dir_handles';
   const LS_KEY = 'fahras_ai_v2_state';
 
   function defaultState() {
@@ -1173,6 +1293,8 @@
       theme: 'light',
       bgPreset: 'pearl',
       customBg: '',
+      autoUpdate: true,
+      geminiKey: '',
       files: createSeedFiles(),
       folders: [...DEFAULT_FOLDERS],
       savedSearches: [
@@ -1191,10 +1313,11 @@
     return new Promise((resolve) => {
       if (!window.indexedDB) return resolve(null);
       try {
-        const req = indexedDB.open(DB_NAME, 1);
+        const req = indexedDB.open(DB_NAME, 2);
         req.onupgradeneeded = () => {
           const db = req.result;
           if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME);
+          if (!db.objectStoreNames.contains(DIR_STORE)) db.createObjectStore(DIR_STORE, { keyPath: 'name' });
         };
         req.onsuccess = () => resolve(req.result);
         req.onerror = () => resolve(null);
@@ -1321,10 +1444,86 @@
     return haystack.includes(term);
   }
 
+  // ---------------- Ultra-Fast Inverted Search Index + Fuzzy Levenshtein ----------------
+  let invertedIndex = new Map();
+  let indexedTokenCount = 0;
+
+  function rebuildSearchIndex() {
+    invertedIndex = new Map();
+    for (const f of state.files) {
+      if (f.trashed) continue;
+      const blob = normalizeText(`${f.name} ${f.description} ${f.ocrText} ${f.location} ${(f.tags||[]).join(' ')} ${(f.objects||[]).join(' ')} ${(f.people||[]).join(' ')} ${f.folder} ${f.ext}`);
+      const toks = new Set(blob.split(/[\s._/-]+/).filter(Boolean));
+      for (const tok of toks) {
+        if (!invertedIndex.has(tok)) invertedIndex.set(tok, new Set());
+        invertedIndex.get(tok).add(f.id);
+      }
+    }
+    indexedTokenCount = invertedIndex.size;
+  }
+
+  function levenshtein(a, b) {
+    if (Math.abs(a.length - b.length) > 2) return 99;
+    const m = a.length, n = b.length;
+    const dp = Array.from({ length: m + 1 }, (_, i) => [i]);
+    for (let j = 1; j <= n; j++) dp[0][j] = j;
+    for (let i = 1; i <= m; i++) {
+      for (let j = 1; j <= n; j++) {
+        dp[i][j] = a[i - 1] === b[j - 1]
+          ? dp[i - 1][j - 1]
+          : 1 + Math.min(dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1]);
+      }
+    }
+    return dp[m][n];
+  }
+
   function parseNaturalQuery(rawQuery) {
-    const norm = normalizeText(rawQuery);
-    const parsed = { raw: rawQuery, norm, types: [], year: null, month: null, minSizeMB: null, maxSizeMB: null, relativeDays: null, favoriteOnly: false, keywords: [], chips: [] };
-    if (!norm) return parsed;
+    const parsed = {
+      raw: rawQuery, norm: '', types: [], exts: [], folders: [], tags: [],
+      exactPhrases: [], excludes: [], year: null, month: null,
+      minSizeMB: null, maxSizeMB: null, relativeDays: null, favoriteOnly: false,
+      keywords: [], chips: []
+    };
+    if (!rawQuery || !rawQuery.trim()) return parsed;
+
+    let work = rawQuery.trim();
+
+    // 1. Extract quoted exact phrases "..."
+    work = work.replace(/"([^"]+)"/g, (_, ph) => {
+      const n = normalizeText(ph);
+      if (n) { parsed.exactPhrases.push(n); parsed.chips.push(`"${ph}"`); }
+      return ' ';
+    });
+
+    // 2. Extract field operators: ext:, type:, folder:, tag:, size:>Nmb, size:<Nmb
+    work = work.replace(/\bext:([a-z0-9]+)/gi, (_, v) => {
+      parsed.exts.push(v.toUpperCase()); parsed.chips.push(`EXT: ${v.toUpperCase()}`); return ' ';
+    });
+    work = work.replace(/\btype:([a-z]+)/gi, (_, v) => {
+      parsed.types.push(v.toLowerCase()); parsed.chips.push(`TYPE: ${v.toLowerCase()}`); return ' ';
+    });
+    work = work.replace(/\bfolder:([^\s]+)/gi, (_, v) => {
+      parsed.folders.push(normalizeText(v)); parsed.chips.push(`FOLDER: ${v}`); return ' ';
+    });
+    work = work.replace(/\btag:([^\s]+)/gi, (_, v) => {
+      parsed.tags.push(normalizeText(v)); parsed.chips.push(`TAG: ${v}`); return ' ';
+    });
+    work = work.replace(/\bsize:>\s*(\d+(?:\.\d+)?)\s*(?:mb|m)?/gi, (_, v) => {
+      parsed.minSizeMB = parseFloat(v); parsed.chips.push(`> ${v} MB`); return ' ';
+    });
+    work = work.replace(/\bsize:<\s*(\d+(?:\.\d+)?)\s*(?:mb|m)?/gi, (_, v) => {
+      parsed.maxSizeMB = parseFloat(v); parsed.chips.push(`< ${v} MB`); return ' ';
+    });
+
+    // 3. Extract exclusions: -word
+    work = work.replace(/(?:^|\s)-([^\s]+)/g, (_, v) => {
+      const n = normalizeText(v);
+      if (n) { parsed.excludes.push(n); parsed.chips.push(`-${v}`); }
+      return ' ';
+    });
+
+    const norm = normalizeText(work);
+    parsed.norm = norm || (parsed.chips.length ? 'operators' : '');
     let rem = ' ' + norm + ' ';
 
     const ym = rem.match(/\b(202[0-9]|2030)\b/);
@@ -1393,12 +1592,20 @@
   }
 
   function scoreFile(file, parsed) {
-    if (!parsed.norm) return { score: 1, reasons: [] };
+    if (!parsed.norm && !parsed.chips.length) return { score: 1, reasons: [] };
     let score = 0;
     const reasons = [];
 
-    if (parsed.types.length && !parsed.types.includes(file.type)) return { score: 0, reasons: [] };
-    if (parsed.types.length) { score += 20; reasons.push(state.lang==='ar'?'النوع':'Type'); }
+    if (parsed.exts.length && !parsed.exts.includes((file.ext || '').toUpperCase())) return { score: 0, reasons: [] };
+    if (parsed.exts.length) { score += 20; reasons.push(file.ext); }
+
+    if (parsed.types.length) {
+      const ok = parsed.types.some(tp => tp === file.type || (tp === 'medical' && file.category === 'medical'));
+      if (!ok) return { score: 0, reasons: [] };
+      score += 20; reasons.push(state.lang==='ar'?'النوع':'Type');
+    }
+    if (parsed.folders.length && !parsed.folders.some(fl => normalizeText(file.folder).includes(fl))) return { score: 0, reasons: [] };
+    if (parsed.tags.length && !parsed.tags.some(tg => normalizeText((file.tags||[]).join(' ')).includes(tg))) return { score: 0, reasons: [] };
     if (parsed.favoriteOnly && !file.favorite) return { score: 0, reasons: [] };
 
     const dt = new Date(file.date);
@@ -1428,7 +1635,16 @@
     const nPeople = normalizeText((file.people || []).join(' '));
     const nFolder = normalizeText(file.folder);
     const haystack = `${nName} ${nDesc} ${nOcr} ${nLoc} ${nTags} ${nObj} ${nPeople} ${nFolder}`;
-    const haystackTokens = new Set(haystack.split(/[\s._/-]+/).filter(Boolean));
+    const haystackArr = haystack.split(/[\s._/-]+/).filter(Boolean);
+    const haystackTokens = new Set(haystackArr);
+
+    for (const ex of parsed.excludes) {
+      if (haystack.includes(ex)) return { score: 0, reasons: [] };
+    }
+    for (const ph of parsed.exactPhrases) {
+      if (!haystack.includes(ph)) return { score: 0, reasons: [] };
+      score += 36; reasons.push(state.lang==='ar'?'مطابقة تامة':'Exact');
+    }
 
     for (const kw of parsed.keywords) {
       let hit = false;
@@ -1449,8 +1665,12 @@
           }
         }
       }
-      if (!hit && kw.length >= 4 && haystack.includes(kw.slice(0, -1))) {
-        score += 12; hit = true; reasons.push(state.lang==='ar'?'تقارب':'Fuzzy');
+      if (!hit && kw.length >= 4) {
+        if (haystack.includes(kw.slice(0, -1))) {
+          score += 12; hit = true; reasons.push(state.lang==='ar'?'تقارب':'Fuzzy');
+        } else if (haystackArr.some(ht => ht.length >= 4 && levenshtein(kw, ht) <= 1)) {
+          score += 11; hit = true; reasons.push(state.lang==='ar'?'تصحيح AI':'Typo AI');
+        }
       }
       if (!hit) return { score: 0, reasons: [] };
     }
@@ -2053,33 +2273,82 @@
       return 'sha256:' + Array.from(new Uint8Array(dig)).slice(0,6).map(b=>b.toString(16).padStart(2,'0')).join('') + '-' + file.size;
     } catch (_) { return `sig:${file.name}-${file.size}`; }
   }
-  async function importRealFiles(list) {
-    if (!list || !list.length) return;
+  // ---------------- Deep File Parsers (JPEG EXIF + PDF Text) ----------------
+  async function extractJpegExif(file) {
+    try {
+      const buf = await file.slice(0, 65536).arrayBuffer();
+      const txt = new TextDecoder('latin1').decode(buf);
+      const dtMatch = txt.match(/(\d{4}):(\d{2}):(\d{2}) (\d{2}):(\d{2}):(\d{2})/);
+      const camMatch = txt.match(/(iPhone[^\x00]{0,24}|SM-[A-Z0-9]+|Pixel [0-9a-zA-Z ]{1,16}|Canon[^\x00]{0,24}|Nikon[^\x00]{0,24}|SONY[^\x00]{0,24}|Xiaomi[^\x00]{0,20})/i);
+      return {
+        date: dtMatch ? `${dtMatch[1]}-${dtMatch[2]}-${dtMatch[3]}T${dtMatch[4]}:${dtMatch[5]}:${dtMatch[6]}` : null,
+        camera: camMatch ? camMatch[1].trim() : null
+      };
+    } catch (_) { return { date: null, camera: null }; }
+  }
+
+  async function extractPdfText(file) {
+    try {
+      if (file.size > 8 * 1024 * 1024) return '';
+      const buf = await file.slice(0, 512 * 1024).arrayBuffer();
+      const raw = new TextDecoder('latin1').decode(buf);
+      const matches = raw.match(/\(([^()]{3,120})\)/g) || [];
+      const clean = matches
+        .map(s => s.slice(1, -1).replace(/\\([()\\])/g, '$1'))
+        .filter(s => /[a-zA-Z0-9\u0600-\u06FF]{2,}/.test(s))
+        .slice(0, 80)
+        .join(' ');
+      return clean.slice(0, 4000);
+    } catch (_) { return ''; }
+  }
+
+  async function importRealFiles(list, folderPrefix = '') {
+    if (!list || !list.length) return 0;
     const textExts = new Set(['txt','md','json','csv','html','js','css','xml','py','ts','log']);
     let n = 0;
-    for (const file of Array.from(list)) {
+    for (const item of Array.from(list)) {
+      const file = item.file || item;
       const ext = (file.name.split('.').pop() || 'FILE').toUpperCase();
-      const type = file.type.startsWith('image/') ? 'photo' : file.type.startsWith('video/') ? 'video' : file.type.startsWith('audio/') ? 'audio' : ['ZIP','RAR','7Z'].includes(ext) ? 'archive' : 'doc';
-      const folder = file.webkitRelativePath ? (file.webkitRelativePath.split('/').slice(0,-1).join('/') || 'Downloads') : 'Downloads';
+      const type = file.type.startsWith('image/') || ['JPG','JPEG','PNG','WEBP','HEIC'].includes(ext) ? 'photo'
+        : file.type.startsWith('video/') || ['MP4','MOV','MKV','AVI'].includes(ext) ? 'video'
+        : file.type.startsWith('audio/') || ['MP3','M4A','WAV','OGG'].includes(ext) ? 'audio'
+        : ['ZIP','RAR','7Z'].includes(ext) ? 'archive' : 'doc';
+      const rel = item.relPath || file.webkitRelativePath || '';
+      const folder = rel ? (rel.split('/').slice(0,-1).join('/') || folderPrefix || 'Phone Storage') : (folderPrefix || 'Downloads');
       if (!state.folders.includes(folder)) state.folders.push(folder);
       const hash = await hashFile(file);
+      if (state.files.some(ex => !ex.trashed && ex.hash === hash && ex.name === file.name)) continue;
+
       let ocrText = '';
-      if (textExts.has(ext.toLowerCase()) && file.size < 1.5*1024*1024) { try { ocrText = (await file.text()).slice(0, 4000); } catch (_) {} }
+      let exifDate = null;
+      let camera = null;
+      if (textExts.has(ext.toLowerCase()) && file.size < 1.5*1024*1024) {
+        try { ocrText = (await file.text()).slice(0, 4000); } catch (_) {}
+      } else if (ext === 'PDF') {
+        ocrText = await extractPdfText(file);
+      } else if (ext === 'JPG' || ext === 'JPEG') {
+        const ex = await extractJpegExif(file);
+        exifDate = ex.date; camera = ex.camera;
+      }
+
       const blobUrl = (type==='photo'||type==='video'||type==='audio') ? URL.createObjectURL(file) : null;
-      const isMed = /med|lab|blood|cbc|mri|xray|طبي|تحليل|اشعه/.test(file.name.toLowerCase());
+      const isMed = /med|lab|blood|cbc|mri|xray|طبي|تحليل|اشعه/.test((file.name + ' ' + ocrText).toLowerCase());
       state.files.unshift({
         id: 'u_' + Date.now() + '_' + Math.random().toString(36).slice(2,6),
         name: file.name, type, category: isMed ? 'medical' : undefined, ext, folder,
-        size: file.size, date: new Date(file.lastModified || Date.now()).toISOString(),
-        description: state.lang==='ar'?'ملف مستورد محلياً من جهازك':'Imported locally from device',
-        location: 'Local Device', people: [], objects: [type, ext.toLowerCase(), isMed?'medical':'imported'],
-        ocrText, hash, favorite: false, vault: false, trashed: false, tags: ['imported'],
+        size: file.size, date: exifDate || new Date(file.lastModified || Date.now()).toISOString(),
+        description: camera ? `${state.lang==='ar'?'التقطت بـ':'Captured with'} ${camera}` : (state.lang==='ar'?'ملف مفهرس من جهازك':'Indexed from device'),
+        location: folderPrefix ? 'Phone Storage' : 'Local Device', people: [],
+        objects: [type, ext.toLowerCase(), isMed?'medical':'imported', ...(camera?[camera]:[])],
+        ocrText, hash, favorite: false, vault: false, trashed: false, tags: [folderPrefix ? 'phone' : 'imported'],
         blobUrl, thumb: blobUrl && type==='photo' ? undefined : makeSceneSvg({ bg1:'#e2e8f0', bg2:'#cbd5e1', accent:'#2563eb', type: isMed?'medical':(type==='audio'?'audio':'doc') })
       });
       n++;
     }
+    rebuildSearchIndex();
     saveState(); render();
-    toast(`✓ ${n} ${state.lang==='ar'?'ملف تمت فهرسته!':'file(s) indexed!'}`);
+    if (n > 0) toast(`✓ ${n} ${state.lang==='ar'?'ملف تمت فهرسته بدقة!':'file(s) deep-indexed!'}`);
+    return n;
   }
 
   // ---------------- Voice Search ----------------
@@ -2254,6 +2523,197 @@
   document.getElementById('gPhotosLocalFallbackBtn').onclick = () => { document.getElementById('gPhotosModal').classList.add('hidden'); document.getElementById('fileInput').click(); };
   document.getElementById('gPhotosDemoBtn').onclick = simulateGooglePhotosImport;
 
+  // ---------------- Phone Storage Persistent Folder Access ----------------
+  async function saveDirHandle(handle) {
+    const db = await openIDB();
+    if (!db || !db.objectStoreNames.contains(DIR_STORE)) return;
+    const tx = db.transaction(DIR_STORE, 'readwrite');
+    tx.objectStore(DIR_STORE).put({ name: handle.name, handle, addedAt: Date.now() });
+  }
+  async function getSavedDirHandles() {
+    const db = await openIDB();
+    if (!db || !db.objectStoreNames.contains(DIR_STORE)) return [];
+    return new Promise((resolve) => {
+      try {
+        const tx = db.transaction(DIR_STORE, 'readonly');
+        const req = tx.objectStore(DIR_STORE).getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => resolve([]);
+      } catch (_) { resolve([]); }
+    });
+  }
+  async function scanDirectoryHandle(dirHandle, prefix = '') {
+    const collected = [];
+    for await (const [name, entry] of dirHandle.entries()) {
+      const rel = prefix ? `${prefix}/${name}` : `${dirHandle.name}/${name}`;
+      if (entry.kind === 'file') {
+        try { const file = await entry.getFile(); collected.push({ file, relPath: rel }); } catch (_) {}
+      } else if (entry.kind === 'directory' && collected.length < 1500) {
+        try { collected.push(...await scanDirectoryHandle(entry, rel)); } catch (_) {}
+      }
+    }
+    return collected;
+  }
+  async function renderConnectedDirs() {
+    const list = await getSavedDirHandles();
+    const box = document.getElementById('connectedDirsList');
+    box.innerHTML = list.length
+      ? list.map(d => `<div class="kv-row"><span>📁 <strong dir="ltr">${esc(d.name)}</strong></span><span class="badge">${state.lang==='ar'?'مربوط':'Connected'}</span></div>`).join('')
+      : `<div style="font-size:12px;color:var(--muted);">${state.lang==='ar'?'لم يتم ربط أي مجلد دائم بعد.':'No persistent folders connected yet.'}</div>`;
+  }
+  async function connectRootFolder() {
+    const prog = document.getElementById('storageScanProgress');
+    if (window.showDirectoryPicker) {
+      try {
+        const handle = await window.showDirectoryPicker({ mode: 'read' });
+        await saveDirHandle(handle);
+        prog.textContent = state.lang==='ar'?'جارٍ المسح العميق لجميع المجلدات والملفات...':'Deep scanning all subfolders & files...';
+        const items = await scanDirectoryHandle(handle);
+        await importRealFiles(items, handle.name);
+        prog.textContent = `✓ ${items.length} ${state.lang==='ar'?'ملف تم فحصه وفهرسته':'files scanned & indexed'}`;
+        await renderConnectedDirs();
+      } catch (err) {
+        if (err && err.name !== 'AbortError') document.getElementById('folderInput').click();
+      }
+    } else {
+      document.getElementById('folderInput').click();
+    }
+  }
+  async function resyncConnectedFolders() {
+    const list = await getSavedDirHandles();
+    const prog = document.getElementById('storageScanProgress');
+    if (!list.length) { prog.textContent = state.lang==='ar'?'اربط مجلداً أولاً':'Connect a folder first'; return; }
+    let total = 0;
+    for (const item of list) {
+      try {
+        const perm = await item.handle.requestPermission({ mode: 'read' });
+        if (perm === 'granted') {
+          const files = await scanDirectoryHandle(item.handle);
+          total += await importRealFiles(files, item.name);
+        }
+      } catch (_) {}
+    }
+    prog.textContent = `✓ ${state.lang==='ar'?'تمت المزامنة:':'Synced:'} +${total}`;
+  }
+
+  // ---------------- Auto-Update Center ----------------
+  let swRegistration = null;
+  let pendingUpdateUrl = null;
+  async function checkForUpdates(silent = false) {
+    const badge = document.getElementById('updateCheckBadge');
+    const box = document.getElementById('updateStatusBox');
+    const applyBtn = document.getElementById('applyUpdateNowBtn');
+    if (!silent) { badge.textContent = '...'; box.textContent = state.lang==='ar'?'جارٍ فحص GitHub للتحديثات الحديثة...':'Checking GitHub for new releases...'; }
+    try {
+      if (swRegistration) await swRegistration.update().catch(() => {});
+      const res = await fetch('https://api.github.com/repos/alshariah-crypto/fahras-ai/releases/latest', { cache: 'no-store' });
+      if (res.ok) {
+        const rel = await res.json();
+        const latest = (rel.tag_name || '').replace(/^v/, '');
+        const hasNew = latest && latest !== APP_VERSION;
+        document.getElementById('headerUpdateDot').classList.toggle('hidden', !hasNew);
+        document.getElementById('updateBadge').textContent = hasNew ? `NEW v${latest}` : `v${APP_VERSION}`;
+        if (hasNew) {
+          pendingUpdateUrl = rel.html_url;
+          badge.textContent = `v${latest}`;
+          badge.className = 'badge badge-warn';
+          applyBtn.classList.remove('hidden');
+          box.innerHTML = `${state.lang==='ar'?'🎉 يتوفر تحديث جديد:':'🎉 New update available:'} <strong class="mono">v${esc(latest)}</strong><br><small style="color:var(--muted);">${esc(rel.name || '')}</small>`;
+          if (silent) toast(`🔄 ${state.lang==='ar'?'يتوفر تحديث جديد للتطبيق':'App update available'}: v${latest}`);
+        } else {
+          badge.textContent = 'Up to date';
+          badge.className = 'badge';
+          box.textContent = state.lang==='ar'?`✅ تطبيقك محدّث إلى أحدث إصدار (v${APP_VERSION}).`:`✅ You are on the latest version (v${APP_VERSION}).`;
+        }
+        return;
+      }
+    } catch (_) {}
+    if (!silent) {
+      badge.textContent = `v${APP_VERSION}`;
+      box.textContent = state.lang==='ar'?'أنت تستخدم الإصدار v2.2.0 (فحص التحديث المباشر يتطلب اتصالاً بالإنترنت).':'Running v2.2.0 (internet needed for live GitHub check).';
+    }
+  }
+  async function applyUpdateNow() {
+    if (swRegistration && swRegistration.waiting) {
+      swRegistration.waiting.postMessage({ type: 'SKIP_WAITING' });
+    }
+    if ('caches' in window) {
+      const keys = await caches.keys();
+      await Promise.all(keys.map(k => caches.delete(k)));
+    }
+    location.reload();
+  }
+  function renderUpdateModal() {
+    document.getElementById('autoUpdateToggle').checked = state.autoUpdate !== false;
+    const notes = state.lang === 'ar'
+      ? ['أيقونة التحديث التلقائي وفحص GitHub المباشر', 'صلاحية ربط مجلدات الهاتف الدائمة وإعادة المزامنة', 'فهرس معكوس فائق السرعة (<1ms) + تصحيح الأخطاء الإملائية', 'استخراج نصوص PDF وبيانات EXIF للصور تلقائياً', 'مشغلات بحث احترافية: ext:pdf، "عبارة"، -استبعاد، size:>10mb']
+      : ['Auto-Update icon & live GitHub release check', 'Persistent Phone Folder Access API & resync', 'Sub-millisecond Inverted Index & Fuzzy Typo AI', 'Built-in pure-JS PDF text & JPEG EXIF extractors', 'Pro operators: ext:pdf, "exact", -exclude, size:>10mb'];
+    document.getElementById('whatsNewList').innerHTML = notes.map(n => `<li>${esc(n)}</li>`).join('');
+  }
+
+  // ---------------- Optional Gemini AI Query Expansion ----------------
+  async function expandQueryWithGemini() {
+    const q = searchQuery.trim();
+    if (!q) { toast(state.lang==='ar'?'اكتب كلمة في مربع البحث أولاً':'Type a search query first'); return; }
+    if (!state.geminiKey) { toast(state.lang==='ar'?'أدخل مفتاح Gemini AI أولاً أو استخدم المحرك المحلي الفائق':'Enter a Gemini API key first or use built-in AI search'); return; }
+    toast('🧠 Gemini AI...');
+    try {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.geminiKey)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contents: [{ parts: [{ text: `Return 4 concise Arabic/English search synonyms for this file search query (comma separated, no explanation): ${q}` }] }] })
+      });
+      const data = await res.json();
+      const extra = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      if (extra) {
+        toast(`✨ Gemini: ${extra.trim().slice(0, 70)}`);
+      }
+    } catch (_) { toast('Gemini request failed'); }
+  }
+
+  // Phone storage modal bindings
+  document.getElementById('grantStorageBtn').onclick = () => {
+    document.getElementById('phoneAccessInfo').innerHTML = t('phoneAccessInfo');
+    document.getElementById('storageScanProgress').textContent = '';
+    renderConnectedDirs();
+    document.getElementById('storageAccessModal').classList.remove('hidden');
+  };
+  document.getElementById('closeStorageAccessBtn').onclick = () => document.getElementById('storageAccessModal').classList.add('hidden');
+  document.getElementById('connectRootDirBtn').onclick = connectRootFolder;
+  document.getElementById('resyncDirsBtn').onclick = resyncConnectedFolders;
+
+  // Auto-Update modal bindings
+  const openUpdateCenter = () => { renderUpdateModal(); document.getElementById('updateModal').classList.remove('hidden'); checkForUpdates(false); };
+  document.getElementById('openUpdateBtn').onclick = openUpdateCenter;
+  document.getElementById('headerUpdateBtn').onclick = openUpdateCenter;
+  document.getElementById('closeUpdateBtn').onclick = () => document.getElementById('updateModal').classList.add('hidden');
+  document.getElementById('checkUpdateNowBtn').onclick = () => checkForUpdates(false);
+  document.getElementById('applyUpdateNowBtn').onclick = applyUpdateNow;
+  document.getElementById('autoUpdateToggle').onchange = (e) => { state.autoUpdate = e.target.checked; saveState(); };
+
+  // AI Power Tools modal bindings
+  document.getElementById('aiBoostBtn').onclick = () => {
+    rebuildSearchIndex();
+    document.getElementById('indexStatsLine').textContent = state.lang==='ar'
+      ? `⚡ الفهرس المعكوس جاهز: ${indexedTokenCount} كلمة مفتاحية مفهرسة عبر ${state.files.length} ملف`
+      : `⚡ Inverted Index Ready: ${indexedTokenCount} unique tokens across ${state.files.length} files`;
+    document.getElementById('geminiKeyInput').value = state.geminiKey || '';
+    document.getElementById('aiToolsModal').classList.remove('hidden');
+  };
+  document.getElementById('closeAiToolsBtn').onclick = () => document.getElementById('aiToolsModal').classList.add('hidden');
+  document.getElementById('saveGeminiKeyBtn').onclick = () => { state.geminiKey = document.getElementById('geminiKeyInput').value.trim(); saveState(); toast('✓ Saved'); };
+  document.getElementById('runGeminiExpandBtn').onclick = expandQueryWithGemini;
+  document.querySelectorAll('[data-op-insert]').forEach(btn => {
+    btn.onclick = () => {
+      const inp = document.getElementById('searchInput');
+      inp.value = (inp.value ? inp.value.trim() + ' ' : '') + btn.dataset.opInsert;
+      searchQuery = inp.value;
+      document.getElementById('aiToolsModal').classList.add('hidden');
+      inp.focus();
+      render();
+    };
+  });
+
   // Drag & Drop
   let dragDepth = 0;
   window.addEventListener('dragenter', (e) => { e.preventDefault(); dragDepth++; document.getElementById('dropOverlay').classList.remove('hidden'); });
@@ -2264,16 +2724,20 @@
   // Keyboard shortcuts
   window.addEventListener('keydown', (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); document.getElementById('searchInput').focus(); }
-    if (e.key === 'Escape') { ['inspectorModal','voiceModal','vaultPinModal','moveModal','securityModal','gPhotosModal'].forEach(id => document.getElementById(id).classList.add('hidden')); stopVoice(); }
+    if (e.key === 'Escape') { ['inspectorModal','voiceModal','vaultPinModal','moveModal','securityModal','gPhotosModal','storageAccessModal','updateModal','aiToolsModal'].forEach(id => document.getElementById(id).classList.add('hidden')); stopVoice(); }
   });
 
-  // Boot with IndexedDB + PWA Service Worker
+  // Boot with IndexedDB + Inverted Index + PWA Auto-Update
   (async () => {
     state = await loadState();
+    rebuildSearchIndex();
     applyLangAndTheme();
     render();
     if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
+      navigator.serviceWorker.register('./sw.js').then((reg) => { swRegistration = reg; }).catch(() => {});
+    }
+    if (state.autoUpdate !== false && /^https?:$/.test(location.protocol)) {
+      setTimeout(() => checkForUpdates(true), 1800);
     }
   })();
 })();

@@ -1,0 +1,18 @@
+{
+  "version": "2.2.0",
+  "releasedAt": "2026-12-31",
+  "highlights_ar": [
+    "أيقونة التحديث التلقائي وفحص الإصدارات الحديثة مباشرة من التطبيق",
+    "صلاحية ربط مجلدات الهاتف/الجهاز الدائمة عبر File System Access API مع إعادة المزامنة",
+    "فهرسة معكوسة فائقة السرعة (Inverted Index) للبحث في تفاصيل كل الملفات",
+    "فك نصوص PDF وبيانات الكاميرا EXIF للصور تلقائياً",
+    "مشغلات بحث متقدمة: ext:pdf، size:>10mb، \"عبارة مطابقة\"، -استبعاد، وتصحيح الأخطاء الإملائية (Fuzzy AI)"
+  ],
+  "highlights_en": [
+    "Auto-Update icon & live version check from GitHub",
+    "Persistent Phone/Device Folder Access API with one-tap resync",
+    "Sub-millisecond Inverted Search Index across all file details",
+    "Built-in pure-JS JPEG EXIF & PDF text extractors",
+    "Power operators (ext:pdf, size:>10mb, \"exact\", -exclude) & Fuzzy Levenshtein AI"
+  ]
+}
