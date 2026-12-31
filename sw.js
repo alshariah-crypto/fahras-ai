@@ -1,10 +1,7 @@
-const CACHE_NAME = 'fahras-ai-v2.3.0';
+const CACHE_NAME = 'fahras-ai-v3.0.0';
 const ASSETS = [
-  './',
-  './index.html',
   './manifest.json',
   './icon.svg',
-  './version.json',
   './assets/beach_dubai.jpg',
   './assets/liwa_desert.jpg',
   './assets/alps_mountains.jpg',
@@ -25,26 +22,15 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-self.addEventListener('message', (event) => {
-  if (event.data && event.data.type === 'SKIP_WAITING') {
-    self.skipWaiting();
-  }
-});
-
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
   if (url.origin !== location.origin) return;
 
-  if (event.request.mode === 'navigate' || url.pathname.endsWith('index.html') || url.pathname.endsWith('version.json')) {
+  // Always network-first for HTML so updates appear immediately without stale cache
+  if (event.request.mode === 'navigate' || url.pathname.endsWith('index.html') || url.pathname.endsWith('/')) {
     event.respondWith(
-      fetch(event.request)
-        .then((res) => {
-          const clone = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
-          return res;
-        })
-        .catch(() => caches.match(event.request))
+      fetch(event.request, { cache: 'no-store' }).catch(() => caches.match(event.request))
     );
     return;
   }
