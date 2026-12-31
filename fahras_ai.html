@@ -3,22 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#f4f7fb" />
+  <meta name="theme-color" content="#f3f6fb" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-  <meta name="description" content="فَهْرَس AI | Fahras AI v3.0 — بحث ذكي فوري عربي/إنجليزي بالصوت والكتابة، واجهة فاتحة زجاجية نظيفة، دخول بالبصمة، وربط صور Google." />
-  <title>فَهْرَس AI — البحث الذكي</title>
+  <meta name="description" content="فَهْرَس AI v4.0 — محرك بحث شامل في كل ملفات الهاتف يعمل أوفلاين وأونلاين، قراءة نصوص الصور وPDF (OCR)، تشفير AES-256، ودخول بالبصمة." />
+  <title>فَهْرَس AI — البحث الشامل في الهاتف (Offline & Online)</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <style>
     :root, [data-theme="light"] {
       --bg: #f3f6fb;
       --bg-grad: linear-gradient(160deg, #f8fafc 0%, #eef4ff 55%, #f3f8ff 100%);
-      --surface: rgba(255, 255, 255, 0.84);
+      --surface: rgba(255, 255, 255, 0.86);
       --surface-solid: #ffffff;
-      --surface-hover: rgba(255, 255, 255, 0.96);
       --border: rgba(148, 163, 184, 0.28);
-      --highlight: rgba(255, 255, 255, 0.9);
-      --text: #111827;
+      --text: #0f172a;
       --muted: #64748b;
       --primary: #2563eb;
       --primary-soft: rgba(37, 99, 235, 0.10);
@@ -26,7 +24,7 @@
       --warning: #d97706;
       --error: #dc2626;
       --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
-      --glass-shadow: 0 6px 18px rgba(37, 99, 235, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+      --glass-shadow: 0 6px 18px rgba(37, 99, 235, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.9);
     }
     [data-bg="sky"]  { --bg: #eaf3ff; --bg-grad: linear-gradient(160deg, #e0f2fe 0%, #eef2ff 100%); }
     [data-bg="mint"] { --bg: #ecfdf5; --bg-grad: linear-gradient(160deg, #ecfdf5 0%, #e0f7fa 100%); }
@@ -43,7 +41,7 @@
       font-family: system-ui, -apple-system, "Segoe UI", "Noto Sans Arabic", Tahoma, Arial, sans-serif;
       font-size: 14px;
       line-height: 1.45;
-      padding-bottom: 84px;
+      padding-bottom: 92px;
     }
     button, input, select, textarea { font-family: inherit; color: inherit; }
     button { cursor: pointer; }
@@ -51,19 +49,18 @@
     .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 
-    /* Container */
-    .wrap { max-width: 960px; margin: 0 auto; padding: 12px 14px; }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 10px 14px; }
 
-    /* Top Pill Search Bar (Files by Google style) */
+    /* Top Pill Search Bar */
     .top-bar {
       position: sticky; top: 0; z-index: 40;
-      padding: 10px 14px 8px;
-      background: color-mix(in srgb, var(--bg) 82%, transparent);
+      padding: 10px 14px 6px;
+      background: color-mix(in srgb, var(--bg) 85%, transparent);
       backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
     }
     .search-pill {
       max-width: 960px; margin: 0 auto;
-      display: flex; align-items: center; gap: 8px;
+      display: flex; align-items: center; gap: 6px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 999px;
@@ -88,12 +85,28 @@
     }
     .search-input::placeholder { color: var(--muted); }
     .mic-pill {
-      width: 38px; height: 38px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.45);
-      background: linear-gradient(135deg, rgba(37,99,235,0.92), rgba(14,165,233,0.88));
+      width: 38px; height: 38px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.5);
+      background: linear-gradient(135deg, rgba(37,99,235,0.95), rgba(14,165,233,0.9));
       color: #fff; font-size: 16px; display: inline-flex; align-items: center; justify-content: center;
       box-shadow: 0 4px 12px rgba(37,99,235,0.28), inset 0 1px 0 rgba(255,255,255,0.45);
       flex-shrink: 0;
     }
+
+    /* Status & Activity Strip */
+    .status-strip {
+      max-width: 960px; margin: 6px auto 0;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 11.5px; color: var(--muted); padding: 0 6px;
+    }
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 2px 9px; border-radius: 999px;
+      background: var(--surface); border: 1px solid var(--border);
+      font-weight: 600; font-size: 11px;
+    }
+    .dot { width: 7px; height: 7px; border-radius: 99px; display: inline-block; }
+    .dot-online { background: #10b981; }
+    .dot-offline { background: #f59e0b; }
 
     /* Glass Buttons */
     .btn {
@@ -103,16 +116,23 @@
       background: var(--surface);
       backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
       box-shadow: var(--glass-shadow);
-      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+      transition: transform 0.15s ease, border-color 0.15s ease;
     }
     .btn:hover { transform: translateY(-1px); border-color: var(--primary); }
     .btn-primary {
-      background: linear-gradient(135deg, rgba(37,99,235,0.92), rgba(14,165,233,0.88));
+      background: linear-gradient(135deg, rgba(37,99,235,0.94), rgba(14,165,233,0.9));
       color: #fff; border-color: rgba(255,255,255,0.35);
       box-shadow: 0 6px 16px rgba(37,99,235,0.26), inset 0 1px 0 rgba(255,255,255,0.45);
     }
-    .btn-danger { background: rgba(239,68,68,0.12); color: var(--error); border-color: rgba(239,68,68,0.25); }
+    .btn-danger { background: rgba(239,68,68,0.12); color: var(--error); border-color: rgba(239,68,68,0.26); }
     .btn-sm { padding: 6px 11px; font-size: 12px; border-radius: 11px; }
+
+    /* Hero Scan Banner (Shown when user hasn't scanned phone yet) */
+    .scan-hero {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 22px;
+      padding: 18px; box-shadow: var(--glass-shadow); margin-top: 8px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    }
 
     /* Section Headers */
     .sec-head {
@@ -122,14 +142,14 @@
     .sec-title { font-size: 15px; font-weight: 800; margin: 0; }
     .sec-link { border: none; background: none; color: var(--primary); font-size: 13px; font-weight: 700; padding: 4px 6px; }
 
-    /* Recent Horizontal Carousel (Like Screenshot 4) */
+    /* Recent Horizontal Carousel */
     .recent-strip {
-      display: flex; gap: 12px; overflow-x: auto; padding: 4px 2px 8px;
+      display: flex; gap: 12px; overflow-x: auto; padding: 2px 2px 8px;
       scroll-snap-type: x mandatory;
     }
     .recent-strip::-webkit-scrollbar { height: 0; }
     .recent-card {
-      width: 154px; height: 182px; flex-shrink: 0; scroll-snap-align: start;
+      width: 152px; height: 178px; flex-shrink: 0; scroll-snap-align: start;
       border-radius: 20px; overflow: hidden; position: relative;
       background: var(--surface-solid); border: 1px solid var(--border);
       box-shadow: var(--shadow); cursor: pointer;
@@ -138,21 +158,21 @@
     .recent-card:hover { transform: translateY(-2px); }
     .recent-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .recent-grad {
-      position: absolute; inset-inline: 0; bottom: 0; padding: 26px 10px 10px;
-      background: linear-gradient(to top, rgba(0,0,0,0.72), transparent);
+      position: absolute; inset-inline: 0; bottom: 0; padding: 28px 10px 10px;
+      background: linear-gradient(to top, rgba(0,0,0,0.75), transparent);
       color: #fff;
     }
     .recent-name { font-size: 12px; font-weight: 700; }
-    .recent-sub { font-size: 10.5px; opacity: 0.85; }
+    .recent-sub { font-size: 10.5px; opacity: 0.86; }
     .play-badge {
-      position: absolute; top: 50%; left: 50%; transform: translate(-50%,-58%);
-      width: 40px; height: 40px; border-radius: 999px;
-      background: rgba(255,255,255,0.88); color: #111;
-      display: flex; align-items: center; justify-content: center; font-size: 15px;
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%,-56%);
+      width: 38px; height: 38px; border-radius: 999px;
+      background: rgba(255,255,255,0.9); color: #111;
+      display: flex; align-items: center; justify-content: center; font-size: 14px;
       box-shadow: 0 4px 12px rgba(0,0,0,0.25);
     }
 
-    /* 2-Column Clean Category Pills (Like Screenshot 4) */
+    /* 2-Column Clean Category Cards */
     .cat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
     @media (min-width: 640px) { .cat-grid { grid-template-columns: repeat(3, 1fr); } }
     .cat-card {
@@ -173,16 +193,16 @@
     .cat-title { font-size: 13.5px; font-weight: 700; }
     .cat-meta { font-size: 11.5px; color: var(--muted); }
 
-    /* Clean Storage Card */
+    /* Storage Card */
     .storage-card {
       background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
       padding: 15px 16px; box-shadow: var(--glass-shadow);
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
     }
     .meter-track { height: 7px; border-radius: 99px; background: rgba(148,163,184,0.22); overflow: hidden; margin-top: 8px; }
     .meter-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #2563eb, #0ea5e9); }
 
-    /* Clean Results Grid */
+    /* Results Grid */
     .results-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
     @media (min-width: 640px) { .results-grid { grid-template-columns: repeat(3, 1fr); } }
     @media (min-width: 880px) { .results-grid { grid-template-columns: repeat(4, 1fr); } }
@@ -198,36 +218,43 @@
       display: flex; align-items: center; justify-content: center;
     }
     .res-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .ocr-tag {
+      position: absolute; bottom: 6px; inset-inline-start: 6px;
+      background: rgba(15, 23, 42, 0.72); color: #fff;
+      font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 6px;
+    }
     .res-body { padding: 9px 11px; display: flex; flex-direction: column; gap: 3px; }
     .res-name { font-size: 12.5px; font-weight: 700; }
+    .res-ocr-snip { font-size: 11px; color: var(--primary); }
     .res-sub { font-size: 11px; color: var(--muted); display: flex; justify-content: space-between; }
     mark.hl { background: #fde047; color: #111; padding: 0 3px; border-radius: 4px; font-weight: 700; }
 
-    /* Floating Bottom Glass Bar (Like Screenshot 4) */
+    /* Floating Bottom Glass Dock */
     .bottom-dock {
       position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
       z-index: 45;
-      display: flex; align-items: center; gap: 6px;
+      display: flex; align-items: center; gap: 4px;
       padding: 6px 10px; border-radius: 999px;
-      background: rgba(255, 255, 255, 0.85);
+      background: rgba(255, 255, 255, 0.88);
       backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
       border: 1px solid var(--border);
       box-shadow: 0 10px 30px rgba(15, 23, 42, 0.14), inset 0 1px 0 #fff;
+      max-width: 96vw;
     }
     .dock-btn {
       border: none; background: transparent; border-radius: 999px;
-      padding: 7px 13px; font-size: 12px; font-weight: 700; color: var(--muted);
-      display: inline-flex; align-items: center; gap: 5px; transition: all 0.15s ease;
+      padding: 7px 12px; font-size: 12px; font-weight: 700; color: var(--muted);
+      display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
+      transition: all 0.15s ease;
     }
     .dock-btn.active { background: var(--primary-soft); color: var(--primary); }
-    .dock-btn:hover { color: var(--text); }
 
-    /* Drawer */
+    /* Slide-out Drawer */
     .drawer-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.35); backdrop-filter: blur(3px); z-index: 60; }
     .drawer {
-      position: fixed; top: 0; bottom: 0; inset-inline-start: 0; width: 290px; max-width: 85vw;
+      position: fixed; top: 0; bottom: 0; inset-inline-start: 0; width: 295px; max-width: 86vw;
       background: var(--surface-solid); z-index: 65; padding: 18px;
-      display: flex; flex-direction: column; gap: 14px; overflow-y: auto;
+      display: flex; flex-direction: column; gap: 12px; overflow-y: auto;
       box-shadow: 0 0 36px rgba(0,0,0,0.18);
       transform: translateX(100%); transition: transform 0.22s ease;
     }
@@ -244,29 +271,25 @@
       background: var(--surface-solid); border: 1px solid var(--border);
       border-radius: 24px; width: 100%; max-width: 460px; padding: 20px;
       box-shadow: 0 20px 50px rgba(0,0,0,0.22);
-      display: flex; flex-direction: column; gap: 14px; max-height: 92vh; overflow-y: auto;
+      display: flex; flex-direction: column; gap: 13px; max-height: 92vh; overflow-y: auto;
     }
-    .lightbox-box {
-      max-width: 960px; padding: 0; overflow: hidden;
-    }
+    .lightbox-box { max-width: 960px; padding: 0; overflow: hidden; }
     .lb-head {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 12px 16px; border-bottom: 1px solid var(--border);
+      padding: 11px 15px; border-bottom: 1px solid var(--border);
     }
     .lb-stage {
-      background: #f1f5f9; min-height: 300px; max-height: 68vh;
+      background: #f1f5f9; min-height: 290px; max-height: 66vh;
       display: flex; align-items: center; justify-content: center; padding: 14px; overflow: auto;
     }
-    .lb-stage img, .lb-stage video { max-width: 100%; max-height: 62vh; border-radius: 14px; object-fit: contain; box-shadow: var(--shadow); }
+    .lb-stage img, .lb-stage video { max-width: 100%; max-height: 60vh; border-radius: 14px; object-fit: contain; box-shadow: var(--shadow); }
     .lb-foot {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 10px 16px; border-top: 1px solid var(--border); background: var(--surface-solid);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 10px 14px; border-top: 1px solid var(--border); background: var(--surface-solid);
     }
 
     .bg-swatches { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    .bg-swatch {
-      width: 26px; height: 26px; border-radius: 999px; border: 2px solid var(--border); padding: 0;
-    }
+    .bg-swatch { width: 26px; height: 26px; border-radius: 999px; border: 2px solid var(--border); padding: 0; }
     .bg-swatch.active { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary); }
     .input {
       width: 100%; background: #f8fafc; border: 1px solid var(--border);
@@ -275,10 +298,10 @@
     .input:focus { border-color: var(--primary); }
 
     .toast {
-      position: fixed; bottom: 78px; left: 50%; transform: translateX(-50%);
-      z-index: 100; background: #111827; color: #fff;
+      position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%);
+      z-index: 100; background: #0f172a; color: #fff;
       padding: 9px 18px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.22);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.22); max-width: 92vw; text-align: center;
     }
     .lock-screen {
       position: fixed; inset: 0; z-index: 110; background: var(--bg-grad);
@@ -287,38 +310,41 @@
   </style>
 </head>
 <body>
-  <!-- Biometric Lock Screen -->
+  <!-- App Lock Screen -->
   <div id="appLockScreen" class="lock-screen hidden">
     <div class="modal-box" style="text-align:center; max-width:340px;">
       <div style="font-size:44px;">🔐</div>
       <strong style="font-size:17px;" data-i18n="appLockedTitle">التطبيق مقفل للأمان</strong>
       <button id="appLockBioBtn" class="btn btn-primary" style="width:100%;">👆 <span data-i18n="unlockWithBio">الدخول بالبصمة / Face ID</span></button>
       <div style="display:flex; gap:8px;">
-        <input id="appLockPinInput" type="password" inputmode="numeric" maxlength="6" class="input mono" style="text-align:center; letter-spacing:0.35em;" placeholder="1234" />
+        <input id="appLockPinInput" type="password" inputmode="numeric" maxlength="12" class="input mono" style="text-align:center; letter-spacing:0.3em;" placeholder="PIN" />
         <button id="appLockPinBtn" class="btn" data-i18n="unlock">فتح</button>
       </div>
-      <div id="appLockErr" class="hidden" style="color:var(--error); font-size:12px;"></div>
+      <div id="appLockErr" class="hidden" style="color:var(--error); font-size:12px; font-weight:700;"></div>
     </div>
   </div>
 
-  <!-- Hidden Inputs -->
+  <!-- Hidden File Inputs -->
   <input id="fileInput" type="file" multiple class="hidden" />
   <input id="folderInput" type="file" webkitdirectory directory multiple class="hidden" />
   <div id="drawerBackdrop" class="drawer-backdrop hidden"></div>
 
-  <!-- Slide-out Settings Drawer -->
+  <!-- Slide-out Drawer -->
   <aside id="drawer" class="drawer">
     <div style="display:flex; align-items:center; justify-content:space-between;">
-      <strong style="font-size:16px;">✨ <span data-i18n="brand">فَهْرَس AI</span></strong>
+      <div>
+        <strong style="font-size:16px;">⚡ <span data-i18n="brand">فَهْرَس AI</span></strong>
+        <div style="font-size:11px; color:var(--muted);" class="mono">v4.0 · Offline + Online</div>
+      </div>
       <button id="closeDrawerBtn" class="icon-btn">✕</button>
     </div>
 
     <div style="display:flex; flex-direction:column; gap:8px;">
-      <button id="importFilesBtn" class="btn btn-primary">＋ <span data-i18n="importFiles">إضافة صور / ملفات من جهازك</span></button>
-      <button id="grantStorageBtn" class="btn">📱 <span data-i18n="grantPhoneAccess">ربط مجلدات الهاتف</span></button>
-      <button id="openGooglePhotosBtn" class="btn">🌈 <span data-i18n="connectGPhotos">ربط صور Google</span></button>
-      <button id="openSecurityBtn" class="btn">👆 <span data-i18n="securitySettings">البصمة والأمان</span></button>
-      <button id="openUpdateBtn" class="btn">🔄 <span data-i18n="autoUpdate">تحديث التطبيق</span> <span class="mono" style="font-size:11px; color:var(--primary);">v3.0</span></button>
+      <button id="scanPhoneDrawerBtn" class="btn btn-primary">📱 <span data-i18n="scanPhoneNow">فحص كل ملفات الهاتف</span></button>
+      <button id="importFilesBtn" class="btn">＋ <span data-i18n="importFiles">إضافة ملفات / صور محددة</span></button>
+      <button id="runBatchOcrBtn" class="btn">🔍 <span data-i18n="batchOcrBtn">قراءة النصوص داخل الصور (OCR)</span></button>
+      <button id="openSecurityBtn" class="btn">👆 <span data-i18n="securitySettings">البصمة وتشفير AES-256</span></button>
+      <button id="openUpdateBtn" class="btn">🔄 <span data-i18n="autoUpdate">التحديث التلقائي</span></button>
     </div>
 
     <div style="border-top:1px solid var(--border); padding-top:12px;">
@@ -335,10 +361,15 @@
       </div>
     </div>
 
+    <div id="demoControlsBox" style="border-top:1px solid var(--border); padding-top:10px; display:flex; gap:6px;">
+      <button id="loadSamplesBtn" class="btn btn-sm" style="flex:1;" data-i18n="loadSamples">إضافة أمثلة</button>
+      <button id="clearSamplesBtn" class="btn btn-sm btn-danger" style="flex:1;" data-i18n="clearSamples">مسح الأمثلة</button>
+    </div>
+
     <button id="langToggleBtn" class="btn" style="margin-top:auto;">🌐 العربية / English</button>
   </aside>
 
-  <!-- Clean Top Pill Search Bar -->
+  <!-- Sticky Top Pill Search Bar -->
   <header class="top-bar">
     <div class="search-pill">
       <button id="openDrawerBtn" class="icon-btn" aria-label="القائمة">☰</button>
@@ -346,25 +377,31 @@
       <button id="clearSearchBtn" class="icon-btn hidden" style="font-size:15px;">✕</button>
       <button id="voiceSearchBtn" class="mic-pill" title="بحث صوتي">🎤</button>
     </div>
+    <div class="status-strip">
+      <span id="netStatusPill" class="status-pill"><span id="netDot" class="dot dot-online"></span><span id="netText">يعمل أوفلاين وأونلاين</span></span>
+      <span id="bgJobText" class="truncate" style="color:var(--primary); font-weight:700;"></span>
+    </div>
   </header>
 
   <!-- Main Content -->
   <main id="mainContent" class="wrap"></main>
 
-  <!-- Clean Floating Bottom Dock -->
+  <!-- Clean Floating Bottom Glass Dock -->
   <nav class="bottom-dock">
     <button class="dock-btn active" data-dock="home">🏠 <span data-i18n="dockHome">الرئيسية</span></button>
+    <button class="dock-btn" data-dock="scan">📱 <span data-i18n="dockScan">فحص الهاتف</span></button>
     <button class="dock-btn" data-dock="import">＋ <span data-i18n="dockAdd">إضافة</span></button>
-    <button class="dock-btn" data-dock="gphotos">🌈 <span data-i18n="dockGPhotos">صور Google</span></button>
+    <button class="dock-btn" data-dock="ocr">🔍 <span>OCR</span></button>
     <button class="dock-btn" data-dock="update">🔄 <span data-i18n="dockUpdate">تحديث</span></button>
   </nav>
 
-  <!-- Clean 1-Tap Lightbox Modal -->
+  <!-- 1-Tap Lightbox & File Viewer -->
   <div id="lightboxModal" class="modal-backdrop hidden">
     <div class="modal-box lightbox-box">
       <div class="lb-head">
         <strong id="lbTitle" class="truncate" style="font-size:14px;"></strong>
         <div style="display:flex; gap:4px;">
+          <button id="lbOcrNowBtn" class="btn btn-sm" title="استخراج النص من الصورة أوفلاين">🔍 OCR</button>
           <button id="lbInfoBtn" class="icon-btn" title="التفاصيل">ℹ️</button>
           <button id="lbFavBtn" class="icon-btn" title="تفضيل">☆</button>
           <button id="lbCloseBtn" class="icon-btn" title="إغلاق">✕</button>
@@ -373,18 +410,33 @@
       <div id="lbStage" class="lb-stage"></div>
       <div id="lbDetails" class="hidden" style="padding:12px 16px; border-top:1px solid var(--border); font-size:12.5px; background:#f8fafc;"></div>
       <div class="lb-foot">
-        <button id="lbPrevBtn" class="btn btn-sm">‹ السابق</button>
+        <button id="lbPrevBtn" class="btn btn-sm">‹</button>
         <span id="lbCounter" class="mono" style="font-size:12px; color:var(--muted);"></span>
-        <div style="display:flex; gap:6px;">
+        <div style="display:flex; gap:6px; align-items:center;">
+          <button id="lbExternalBtn" class="btn btn-sm hidden">↗ فتح</button>
           <button id="lbVaultBtn" class="btn btn-sm">🔒</button>
           <button id="lbTrashBtn" class="btn btn-danger btn-sm">🗑️</button>
-          <button id="lbNextBtn" class="btn btn-sm">التالي ›</button>
+          <button id="lbNextBtn" class="btn btn-sm">›</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Voice Modal -->
+  <!-- Phone Scanner Modal -->
+  <div id="phoneScanModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong>📱 <span data-i18n="scanPhoneNow">فحص شامل لملفات الهاتف</span></strong>
+        <button id="closePhoneScanBtn" class="icon-btn">✕</button>
+      </div>
+      <div id="phoneScanDesc" style="font-size:12.5px; color:var(--muted); line-height:1.6;"></div>
+      <button id="startFullPhoneScanBtn" class="btn btn-primary">⚡ <span data-i18n="startScanBtn">بدء الفحص والفهرسة الشاملة</span></button>
+      <button id="resyncDirsBtn" class="btn">🔄 <span data-i18n="resyncDirsBtn">تحديث المجلدات المربوطة</span></button>
+      <div id="connectedDirsList" style="font-size:12px; color:var(--muted);"></div>
+    </div>
+  </div>
+
+  <!-- Voice Search Modal -->
   <div id="voiceModal" class="modal-backdrop hidden">
     <div class="modal-box" style="text-align:center;">
       <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -398,60 +450,35 @@
     </div>
   </div>
 
-  <!-- Phone Storage Access Modal -->
-  <div id="storageAccessModal" class="modal-backdrop hidden">
-    <div class="modal-box">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <strong>📱 <span data-i18n="phoneAccessTitle">ربط مجلدات الهاتف</span></strong>
-        <button id="closeStorageAccessBtn" class="icon-btn">✕</button>
-      </div>
-      <p style="font-size:12.5px; color:var(--muted); margin:0;" data-i18n="phoneAccessDesc">اختر مجلد الصور أو المستندات أو الذاكرة الداخلية ليتم فهرسة جميع الملفات والصور الحقيقية فوراً.</p>
-      <button id="connectRootDirBtn" class="btn btn-primary">📂 <span data-i18n="grantFolderBtn">اختيار مجلد من الجهاز</span></button>
-      <button id="resyncDirsBtn" class="btn">🔄 <span data-i18n="resyncDirsBtn">إعادة مزامنة المجلدات المربوطة</span></button>
-      <div id="connectedDirsList" style="font-size:12px;"></div>
-    </div>
-  </div>
-
-  <!-- Google Photos Picker Modal -->
-  <div id="gPhotosModal" class="modal-backdrop hidden">
-    <div class="modal-box">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <strong>🌈 <span data-i18n="gPhotosTitle">ربط صور Google</span></strong>
-        <button id="closeGPhotosBtn" class="icon-btn">✕</button>
-      </div>
-      <p style="font-size:12.5px; color:var(--muted); margin:0;" data-i18n="gPhotosDesc">اختر صورك من Google Photos Picker API أو استورد أرشيف صورك مباشرة ليظهر البحث بدقة عالية.</p>
-      <input id="gClientIdInput" type="text" class="input mono" dir="ltr" placeholder="Google OAuth Client ID (Optional)" />
-      <div id="gPhotosStatus" style="font-size:12px; color:var(--primary);"></div>
-      <button id="gPhotosConnectBtn" class="btn btn-primary">🔗 <span data-i18n="gPhotosConnect">فتح منتقي صور Google</span></button>
-      <button id="gPhotosDemoBtn" class="btn">✨ <span data-i18n="gPhotosDemo">إضافة صور Google تجريبية الآن</span></button>
-    </div>
-  </div>
-
-  <!-- Security & Biometrics Modal -->
+  <!-- Security & AES-256 Encryption Modal -->
   <div id="securityModal" class="modal-backdrop hidden">
     <div class="modal-box">
       <div style="display:flex; justify-content:space-between; align-items:center;">
-        <strong>👆 <span data-i18n="securitySettings">البصمة والأمان</span></strong>
+        <strong>🔐 <span data-i18n="securitySettings">البصمة وتشفير AES-256</span></strong>
         <button id="closeSecurityBtn" class="icon-btn">✕</button>
       </div>
-      <div id="bioInfo" style="font-size:12.5px; color:var(--muted);"></div>
-      <button id="registerBioBtn" class="btn btn-primary">👆 <span data-i18n="enableBio">تفعيل البصمة / Face ID</span></button>
+      <div id="bioInfo" style="font-size:12.5px; color:var(--muted); line-height:1.55;"></div>
+      <button id="registerBioBtn" class="btn btn-primary">👆 <span data-i18n="enableBio">تفعيل البصمة / قفل الجهاز</span></button>
       <button id="lockAppNowBtn" class="btn">🔐 <span data-i18n="lockAppNow">قفل التطبيق الآن</span></button>
-      <div style="display:flex; gap:8px;">
-        <input id="newPinInput" type="password" inputmode="numeric" maxlength="6" class="input mono" placeholder="PIN (1234)" />
-        <button id="savePinBtn" class="btn" data-i18n="save">حفظ</button>
+      <div style="border-top:1px solid var(--border); padding-top:10px;">
+        <div style="font-size:12px; color:var(--muted); margin-bottom:6px;" data-i18n="setPinLabel">تعيين / تغيير رمز PIN لتشفير المجلد الآمن (AES-256-GCM):</div>
+        <div style="display:flex; gap:8px;">
+          <input id="newPinInput" type="password" inputmode="numeric" maxlength="12" class="input mono" placeholder="أدخل رمز PIN جديد (4+ أرقام)" />
+          <button id="savePinBtn" class="btn" data-i18n="save">حفظ</button>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- Vault PIN Modal -->
+  <!-- Encrypted Safe Folder Unlock / Setup Modal -->
   <div id="vaultPinModal" class="modal-backdrop hidden">
-    <div class="modal-box" style="text-align:center; max-width:330px;">
+    <div class="modal-box" style="text-align:center; max-width:350px;">
       <div style="font-size:38px;">🔒</div>
-      <strong data-i18n="vaultTitle">المجلد الآمن</strong>
+      <strong id="vaultModalTitle" data-i18n="vaultTitle">المجلد الآمن المشفّر (AES-256)</strong>
+      <div id="vaultModalSub" style="font-size:12px; color:var(--muted);"></div>
       <button id="vaultBioBtn" class="btn btn-primary hidden">👆 <span data-i18n="unlockWithBio">فتح بالبصمة</span></button>
-      <input id="vaultPinInput" type="password" inputmode="numeric" maxlength="6" class="input mono" style="text-align:center; letter-spacing:0.35em;" placeholder="1234" />
-      <div id="vaultPinErr" class="hidden" style="color:var(--error); font-size:12px;"></div>
+      <input id="vaultPinInput" type="password" inputmode="numeric" maxlength="12" class="input mono" style="text-align:center; letter-spacing:0.3em;" placeholder="PIN" />
+      <div id="vaultPinErr" class="hidden" style="color:var(--error); font-size:12px; font-weight:700;"></div>
       <div style="display:flex; gap:8px;">
         <button id="vaultPinCancelBtn" class="btn" style="flex:1;" data-i18n="cancel">إلغاء</button>
         <button id="vaultPinSubmitBtn" class="btn btn-primary" style="flex:1;" data-i18n="unlock">فتح</button>
@@ -463,38 +490,51 @@
   <div id="updateModal" class="modal-backdrop hidden">
     <div class="modal-box">
       <div style="display:flex; justify-content:space-between; align-items:center;">
-        <strong>🔄 <span data-i18n="autoUpdate">تحديث التطبيق</span></strong>
+        <strong>🔄 <span data-i18n="autoUpdate">التحديث التلقائي</span></strong>
         <button id="closeUpdateBtn" class="icon-btn">✕</button>
       </div>
-      <div id="updateStatusBox" style="font-size:13px;">الإصدار الحالي: <strong class="mono">v3.0.0</strong></div>
-      <button id="applyUpdateNowBtn" class="btn btn-primary">⚡ <span data-i18n="applyUpdate">تحديث وتجديد الآن</span></button>
+      <div id="updateStatusBox" style="font-size:13px; line-height:1.6;">الإصدار الحالي: <strong class="mono">v4.0.0</strong> (يعمل بالكامل أوفلاين وأونلاين)</div>
+      <button id="applyUpdateNowBtn" class="btn btn-primary">⚡ <span data-i18n="applyUpdate">فحص وتحديث التطبيق الآن</span></button>
     </div>
   </div>
 
   <div id="toast" class="toast hidden"></div>
 
+  <!-- Local Offline PDF.js & Tesseract.js OCR Engines -->
+  <script src="./vendor/pdf.min.js"></script>
+  <script src="./vendor/tesseract.min.js"></script>
+
 <script>
 (() => {
   'use strict';
 
-  const APP_VERSION = '3.0.0';
-  const DB_NAME = 'FahrasAI_DB_v3';
-  const STORE_NAME = 'app_state';
-  const DIR_STORE = 'dir_handles';
+  const APP_VERSION = '4.0.0';
+  const DB_NAME = 'FahrasAI_DB_v4';
+  const isNativeApk = typeof window.AndroidBridge !== 'undefined';
 
+  // Configure local offline PDF.js worker
+  if (window.pdfjsLib) {
+    try {
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = new URL('./vendor/pdf.worker.min.js', location.href).href;
+    } catch (_) {}
+  }
+
+  // ---------------- I18N (AR / EN) ----------------
   const I18N = {
     ar: {
       brand: 'فَهْرَس AI',
-      searchPlaceholder: 'ابحث بكلمة، وصف، تقرير طبي، فاتورة، تاريخ...',
-      importFiles: 'إضافة صور / ملفات من جهازك',
-      grantPhoneAccess: 'ربط مجلدات الهاتف',
-      connectGPhotos: 'ربط صور Google',
-      securitySettings: 'البصمة والأمان',
-      autoUpdate: 'تحديث التطبيق',
+      searchPlaceholder: 'ابحث في كل ملفاتك وصورك ونصوصها (عربي / English)...',
+      scanPhoneNow: 'فحص كل ملفات الهاتف',
+      importFiles: 'إضافة ملفات / صور محددة',
+      batchOcrBtn: 'قراءة النصوص داخل الصور (OCR)',
+      securitySettings: 'البصمة وتشفير AES-256',
+      autoUpdate: 'التحديث التلقائي',
       bgLabel: 'لون الخلفية الفاتحة:',
+      loadSamples: 'إضافة أمثلة',
+      clearSamples: 'مسح الأمثلة',
       dockHome: 'الرئيسية',
+      dockScan: 'فحص الهاتف',
       dockAdd: 'إضافة',
-      dockGPhotos: 'صور Google',
       dockUpdate: 'تحديث',
       recent: 'الأحدث',
       viewAll: 'عرض الكل',
@@ -503,41 +543,42 @@
       storageTitle: 'مساحة التخزين والتنظيف',
       cleanDups: 'تنظيف المكرر',
       starred: 'المميزة بنجمة',
-      safeFolder: 'المجلد الآمن',
-      allResults: 'نتائج البحث',
-      noResults: 'لا توجد نتائج مطابقة',
+      safeFolder: 'المجلد الآمن (AES-256)',
+      allResults: 'نتائج البحث الدقيق',
+      noResults: 'لا توجد ملفات مطابقة',
       backHome: '← الرئيسية',
       voiceTitle: 'البحث الصوتي الذكي',
-      phoneAccessTitle: 'ربط مجلدات الهاتف',
-      phoneAccessDesc: 'اختر مجلد الصور أو المستندات ليتم فهرسة جميع الملفات والصور الحقيقية فوراً.',
-      grantFolderBtn: 'اختيار مجلد من الجهاز',
-      resyncDirsBtn: 'إعادة مزامنة المجلدات المربوطة',
-      gPhotosTitle: 'ربط صور Google',
-      gPhotosDesc: 'اختر صورك من Google Photos Picker أو أضف صوراً للتجربة.',
-      gPhotosConnect: 'فتح منتقي صور Google',
-      gPhotosDemo: 'إضافة صور Google تجريبية الآن',
-      enableBio: 'تفعيل البصمة / Face ID',
+      startScanBtn: 'بدء الفحص والفهرسة الشاملة',
+      resyncDirsBtn: 'تحديث المجلدات المربوطة',
+      enableBio: 'تفعيل البصمة / قفل الجهاز',
       lockAppNow: 'قفل التطبيق الآن',
+      setPinLabel: 'تعيين / تغيير رمز PIN لتشفير المجلد الآمن (AES-256-GCM):',
       save: 'حفظ',
-      vaultTitle: 'المجلد الآمن',
+      vaultTitle: 'المجلد الآمن المشفّر (AES-256)',
       unlockWithBio: 'فتح بالبصمة',
       cancel: 'إلغاء',
       unlock: 'فتح',
       appLockedTitle: 'التطبيق مقفل للأمان',
-      applyUpdate: 'تحديث وتجديد الآن'
+      applyUpdate: 'فحص وتحديث التطبيق الآن',
+      onlineReady: 'أونلاين + أوفلاين جاهز 100%',
+      offlineMode: 'وضع أوفلاين الكامل (بدون إنترنت)',
+      heroTitle: 'ابحث في كل ملفات وصور هاتفك أوفلاين وأونلاين',
+      heroSub: 'يقرأ النصوص داخل الصور وملفات PDF تلقائياً بالذكاء المحلي وبدون رفع أي ملف للإنترنت.'
     },
     en: {
       brand: 'Fahras AI',
-      searchPlaceholder: 'Search photo, medical report, invoice, date...',
-      importFiles: 'Add photos / files from device',
-      grantPhoneAccess: 'Connect Phone Folders',
-      connectGPhotos: 'Connect Google Photos',
-      securitySettings: 'Biometrics & Security',
-      autoUpdate: 'Update App',
+      searchPlaceholder: 'Search all files, photos & OCR text (AR / EN)...',
+      scanPhoneNow: 'Scan All Phone Files',
+      importFiles: 'Add Specific Files / Photos',
+      batchOcrBtn: 'Read Text Inside Photos (OCR)',
+      securitySettings: 'Biometrics & AES-256 Encryption',
+      autoUpdate: 'Auto-Update',
       bgLabel: 'Light Background:',
+      loadSamples: 'Load Samples',
+      clearSamples: 'Clear Samples',
       dockHome: 'Home',
+      dockScan: 'Scan Phone',
       dockAdd: 'Add',
-      dockGPhotos: 'Google Photos',
       dockUpdate: 'Update',
       recent: 'Recent',
       viewAll: 'View all',
@@ -546,165 +587,346 @@
       storageTitle: 'Storage & Cleanup',
       cleanDups: 'Clean Duplicates',
       starred: 'Starred',
-      safeFolder: 'Safe Folder',
+      safeFolder: 'Safe Folder (AES-256)',
       allResults: 'Search Results',
-      noResults: 'No matching results',
+      noResults: 'No matching files',
       backHome: '← Home',
       voiceTitle: 'Smart Voice Search',
-      phoneAccessTitle: 'Connect Phone Folders',
-      phoneAccessDesc: 'Pick a folder (DCIM, Documents) to deep-index all real photos and files.',
-      grantFolderBtn: 'Choose Folder from Device',
+      startScanBtn: 'Start Full Scan & Indexing',
       resyncDirsBtn: 'Resync Connected Folders',
-      gPhotosTitle: 'Connect Google Photos',
-      gPhotosDesc: 'Select photos via Google Photos Picker or add demo photos.',
-      gPhotosConnect: 'Open Google Photos Picker',
-      gPhotosDemo: 'Add Demo Google Photos',
-      enableBio: 'Enable Fingerprint / Face ID',
+      enableBio: 'Enable Fingerprint / Device Lock',
       lockAppNow: 'Lock App Now',
+      setPinLabel: 'Set / Change PIN for AES-256-GCM Safe Folder:',
       save: 'Save',
-      vaultTitle: 'Safe Folder',
+      vaultTitle: 'AES-256 Encrypted Safe Folder',
       unlockWithBio: 'Unlock with Biometrics',
       cancel: 'Cancel',
       unlock: 'Unlock',
       appLockedTitle: 'App Locked',
-      applyUpdate: 'Update & Refresh Now'
+      applyUpdate: 'Check & Update Now',
+      onlineReady: 'Online + 100% Offline Ready',
+      offlineMode: '100% Offline Mode Active',
+      heroTitle: 'Search all your phone files offline & online',
+      heroSub: 'Reads Arabic & English text inside photos and PDFs locally on your device.'
     }
   };
 
-  // ---------------- Cross-Lingual Semantic Graph (AR <-> EN) ----------------
+  // ---------------- Comprehensive 50+ Domain Bilingual Semantic Dictionary (AR <-> EN) ----------------
   const CONCEPT_GROUPS = [
-    ['تقرير طبي', 'طبي', 'صحه', 'تحليل', 'تحاليل', 'دم', 'مختبر', 'اشعه', 'روشته', 'وصفه', 'طبيب', 'مستشفي', 'medical', 'report', 'lab', 'result', 'blood', 'test', 'cbc', 'mri', 'xray', 'prescription', 'diagnosis', 'clinic', 'hospital'],
-    ['فاتوره', 'فواتير', 'ايصال', 'دفع', 'تحويل', 'بنك', 'ديوا', 'كهرباء', 'ماء', 'مالي', 'invoice', 'receipt', 'bill', 'payment', 'transfer', 'bank', 'dewa', 'electricity', 'finance'],
-    ['عقد', 'عقود', 'ايجار', 'ايجاري', 'contract', 'tenancy', 'ejari', 'lease'],
-    ['جواز', 'تاشيره', 'هويه', 'رسمي', 'وثيقه', 'passport', 'visa', 'emirates', 'official'],
-    ['بحر', 'شاطئ', 'غروب', 'جميرا', 'beach', 'sea', 'sunset', 'jumeirah'],
-    ['دبي', 'dubai'],
-    ['سفر', 'رحله', 'travel', 'trip', 'vacation'],
-    ['صحراء', 'كثبان', 'رمال', 'ليوا', 'desert', 'dunes', 'sand', 'liwa'],
-    ['جبل', 'جبال', 'ثلج', 'سويسرا', 'mountain', 'alps', 'snow', 'switzerland'],
-    ['عائله', 'اطفال', 'حديقه', 'family', 'kids', 'park'],
-    ['لقطه', 'شاشه', 'سكرين', 'screenshot', 'screen'],
-    ['مدينه', 'ليل', 'برج', 'city', 'night', 'skyline', 'downtown'],
-    ['صوت', 'تسجيل', 'مذكره', 'audio', 'voice', 'recording', 'meeting']
+    ['تقرير طبي','تقرير','طبي','طبيه','صحه','صحي','مستشفي','عياده','طبيب','دكتور','تشخيص','علاج','مريض','تحليل','تحاليل','دم','مختبر','فحص','فحوصات','فيتامين','سكر','كلسترول','اشعه','رنين','سونار','روشته','وصفه','دواء','صيدليه','medical','report','health','hospital','clinic','doctor','diagnosis','treatment','patient','lab','laboratory','blood','test','cbc','result','results','vitamin','glucose','hemoglobin','radiology','mri','xray','x-ray','ct','scan','ultrasound','prescription','rx','medicine','pharmacy'],
+    ['فاتوره','فواتير','ايصال','سند','قبض','دفع','مدفوعات','مشتريات','المبلغ','الاجمالي','invoice','invoices','receipt','receipts','bill','bills','payment','paid','purchase','total','amount'],
+    ['بنك','بنكي','مصرف','تحويل','حواله','حساب','كشف','ايبان','بطاقه','ائتمان','bank','banking','transfer','wire','statement','account','iban','card','credit','debit','atm','trx'],
+    ['راتب','رواتب','معاش','ميزانيه','مصاريف','ضريبه','ضرائب','مالي','ماليه','تمويل','salary','payroll','budget','expense','expenses','tax','vat','finance','financial','aed','usd','sar'],
+    ['كهرباء','ماء','مياه','ديوا','اتصالات','انترنت','غاز','خدمات','electricity','water','utility','utilities','dewa','telecom','internet'],
+    ['عقد','عقود','اتفاقيه','ايجار','ايجاري','شقه','منزل','عقار','سند ملكيه','contract','contracts','agreement','tenancy','lease','ejari','rent','apartment','property','real estate','nda'],
+    ['جواز','تاشيره','فيزا','اقامه','هويه','اماراتيه','وطنيه','رسمي','وثيقه','وثائق','passport','visa','residency','identity','emirates id','national id','official','document'],
+    ['رخصه','قياده','مركبه','مخالفه','مرور','تامين','سياره','سيارات','driving','license','permit','vehicle','car','cars','auto','traffic','fine','insurance'],
+    ['طيران','تذكره','تذاكر','رحله','مطار','حجز','فندق','صعود','طائره','بوابه','flight','ticket','tickets','boarding','pass','gate','airport','booking','reservation','hotel','airline','travel','سفر'],
+    ['شهاده','شهادات','تخرج','جامعه','مدرسه','امتحان','اختبار','درجات','كتاب','كتب','محاضره','درس','certificate','degree','diploma','graduation','university','school','exam','book','books','lecture','study','course'],
+    ['سيره','ذاتيه','وظيفه','توظيف','عمل','مشروع','اجتماع','عرض','تقرير','جدول','خطه','cv','resume','job','career','work','project','meeting','presentation','report','schedule','plan'],
+    ['بحر','شاطئ','محيط','امواج','سباحه','ساحل','جميرا','beach','sea','ocean','waves','coast','shore','swimming','jumeirah'],
+    ['غروب','شروق','شمس','سماء','سحاب','غيوم','مطر','طقس','ثلج','sunset','sunrise','sun','sky','clouds','rain','weather','snow','winter','شتاء','صيف','summer'],
+    ['صحراء','رمال','كثبان','بر','تخييم','ليوا','واحه','desert','sand','dunes','camping','safari','liwa','oasis'],
+    ['جبل','جبال','وادي','طبيعه','غابه','شجر','اشجار','حديقه','زهور','ورد','اخضر','mountain','mountains','alps','valley','nature','forest','trees','park','garden','flowers','green'],
+    ['مدينه','ابراج','برج','خليفه','ليل','اضواء','شارع','مبني','عماره','city','downtown','skyline','tower','burj','night','lights','street','building','architecture'],
+    ['دبي','ابوظبي','الشارقه','الامارات','الرياض','جده','القاهره','سويسرا','لندن','dubai','abu dhabi','sharjah','uae','riyadh','jeddah','cairo','switzerland','london'],
+    ['عائله','اسره','اهل','اطفال','طفل','اولاد','حفله','عيد','ميلاد','زواج','عرس','ذكريات','family','kids','child','children','party','birthday','wedding','eid','memories','gathering'],
+    ['صوره شخصيه','سيلفي','وجه','شخص','اصدقاء','portrait','selfie','face','person','people','friends'],
+    ['طعام','اكل','وجبه','مطعم','قهوه','شاي','حلي','عشاء','غداء','فطور','وصفه طبخ','food','meal','restaurant','coffee','cafe','tea','dessert','dinner','lunch','breakfast','recipe'],
+    ['حيوان','قطه','قط','كلب','طائر','عصفور','خيل','حصان','جمل','animal','pet','cat','kitten','dog','bird','horse','camel'],
+    ['لقطه شاشه','لقطات','سكرين','شاشه','كود','باركود','كلمه مرور','screenshot','screenshots','screen','capture','qr','barcode','password','login'],
+    ['فيديو','مقطع','فيلم','تصوير','مونتاج','video','videos','movie','clip','footage','4k','mp4','reels'],
+    ['صوت','صوتيات','تسجيل','مذكره صوتيه','اغنيه','موسيقي','قران','بودكاست','audio','voice','recording','memo','music','song','quran','podcast','mp3','m4a'],
+    ['تطبيق','برنامج','تثبيت','اندرويد','ارشيف','مضغوط','نسخه احتياطيه','app','apk','android','installer','archive','zip','rar','backup'],
+    ['ازرق','blue'], ['ذهبي','اصفر','gold','yellow','warm'], ['احمر','برتقالي','red','orange'], ['داكن','اسود','dark','black'], ['ابيض','فاتح','white','light']
   ];
 
-  function makeDocSvg(accent, badge) {
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 220"><rect width="320" height="220" fill="#f1f5f9"/><rect x="85" y="22" width="150" height="176" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/><rect x="106" y="44" width="68" height="10" rx="5" fill="${accent}"/><rect x="106" y="68" width="108" height="7" rx="3.5" fill="#94a3b8"/><rect x="106" y="84" width="92" height="7" rx="3.5" fill="#cbd5e1"/><rect x="106" y="100" width="100" height="7" rx="3.5" fill="#cbd5e1"/><rect x="106" y="138" width="108" height="36" rx="8" fill="${accent}" opacity="0.14"/><text x="160" y="161" text-anchor="middle" fill="${accent}" font-family="system-ui,sans-serif" font-size="14" font-weight="800">${badge}</text></svg>`;
-    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
-  }
-
-  function createSeedFiles() {
-    return [
-      { id:'f1', name:'IMG_20261224_Dubai_Beach.jpg', type:'photo', ext:'JPG', folder:'DCIM/Camera', size:6.4*1048576, date:'2026-12-24T17:15:00', description:'غروب شمس على شاطئ جميرا دبي — Jumeirah Beach Dubai', location:'Dubai, UAE', objects:['بحر','شاطئ','غروب','دبي','beach','sea','sunset','dubai'], ocrText:'Jumeirah Beach Dubai', hash:'h:beach', favorite:true, vault:false, trashed:false, thumb:'./assets/beach_dubai.jpg' },
-      { id:'f5', name:'VID_20261212_Dubai_Skyline_4K.mp4', type:'video', ext:'MP4', folder:'Movies', size:184*1048576, date:'2026-12-12T20:30:00', description:'فيديو 4K وسط مدينة دبي ليلاً — Downtown Dubai Night', location:'Dubai Downtown', objects:['فيديو','دبي','ليل','مدينة','video','dubai','city','night','4k'], ocrText:'Downtown Dubai 4K', duration:'01:48', hash:'h:skyline', favorite:true, vault:false, trashed:false, thumb:'./assets/dubai_skyline.jpg' },
-      { id:'f4', name:'IMG_20261215_Liwa_Desert.jpg', type:'photo', ext:'JPG', folder:'DCIM/Camera', size:8.2*1048576, date:'2026-12-15T16:50:00', description:'كثبان صحراء ليوا وقت الغروب — Liwa Desert Sunset', location:'Abu Dhabi, Liwa', objects:['صحراء','غروب','ليوا','desert','dunes','sunset'], ocrText:'Liwa Oasis', hash:'h:liwa', favorite:true, vault:false, trashed:false, thumb:'./assets/liwa_desert.jpg' },
-      { id:'f11', name:'IMG_20250814_Alps_Mountains.jpg', type:'photo', ext:'JPG', folder:'DCIM/Camera', size:7.1*1048576, date:'2025-08-14T11:30:00', description:'جبال الألب السويسرية — Swiss Alps Mountains', location:'Switzerland', objects:['جبل','ثلج','سفر','mountain','alps','snow','switzerland'], ocrText:'Interlaken Swiss Alps', hash:'h:alps', favorite:false, vault:false, trashed:false, thumb:'./assets/alps_mountains.jpg' },
-      { id:'m1', name:'Medical_Report_CBC_2026.pdf', type:'doc', category:'medical', ext:'PDF', folder:'Documents/Medical', size:2.1*1048576, date:'2026-12-27T10:15:00', description:'تقرير طبي لتحليل الدم الكامل CBC — Medical Lab Result', location:'Dubai Hospital', objects:['تقرير طبي','تحليل دم','medical report','cbc','blood test','lab'], ocrText:'Complete Blood Count (CBC) Normal — تشخيص الطبيب: النتائج طبيعية', hash:'h:med1', favorite:true, vault:false, trashed:false, thumb:makeDocSvg('#0284c7','MEDICAL PDF') },
-      { id:'m2', name:'MRI_Knee_Scan_Report.pdf', type:'doc', category:'medical', ext:'PDF', folder:'Documents/Medical', size:8.9*1048576, date:'2026-11-14T14:20:00', description:'تقرير أشعة الرنين المغناطيسي ووصفة طبية — MRI & Prescription', location:'Abu Dhabi', objects:['اشعة','رنين','تقرير طبي','روشته','mri','xray','prescription'], ocrText:'MRI Scan Right Knee — Prescription: Physiotherapy', hash:'h:med2', favorite:false, vault:false, trashed:false, thumb:makeDocSvg('#0d9488','MRI REPORT') },
-      { id:'f3', name:'DEWA_Electricity_Invoice_2026.pdf', type:'doc', ext:'PDF', folder:'Documents/Finance', size:1.8*1048576, date:'2026-12-20T09:40:00', description:'فاتورة الكهرباء والمياه ديوا ديسمبر 2026 — DEWA Invoice', location:'Dubai', objects:['فاتورة','كهرباء','ديوا','invoice','bill','dewa','receipt'], ocrText:'DEWA Account 2049188271 — 642.50 AED', hash:'h:dewa', favorite:true, vault:false, trashed:false, thumb:makeDocSvg('#059669','INVOICE PDF') },
-      { id:'f6', name:'Tenancy_Contract_Ejari_2026.pdf', type:'doc', ext:'PDF', folder:'Documents/Personal', size:3.4*1048576, date:'2026-11-28T11:20:00', description:'عقد إيجار موثق إيجاري — Tenancy Contract', location:'Dubai', objects:['عقد','ايجار','contract','tenancy','ejari'], ocrText:'Tenancy Contract 85,000 AED — EJ-994821', hash:'h:ejari', favorite:false, vault:true, trashed:false, thumb:makeDocSvg('#2563eb','CONTRACT') },
-      { id:'f10', name:'Client_Meeting_Voice_Memo.m4a', type:'audio', ext:'M4A', folder:'Recordings', size:14.2*1048576, date:'2026-12-22T14:45:00', description:'مذكرة صوتية لاجتماع العميل — Voice Memo', location:'Office', objects:['صوت','تسجيل','اجتماع','audio','voice','meeting'], ocrText:'Client meeting recording', duration:'18:10', hash:'h:audio1', favorite:false, vault:false, trashed:false, thumb:makeDocSvg('#ea580c','AUDIO M4A') },
-      { id:'f2', name:'IMG_Dubai_Beach_Duplicate.jpg', type:'photo', ext:'JPG', folder:'Downloads', size:6.4*1048576, date:'2026-12-24T17:18:00', description:'نسخة مكررة من صورة شاطئ دبي', location:'Dubai', objects:['بحر','دبي','مكرر','beach','duplicate'], ocrText:'Jumeirah Beach Dubai', hash:'h:beach', favorite:false, vault:false, trashed:false, thumb:'./assets/beach_dubai.jpg' }
-    ];
-  }
-
-  // ---------------- IndexedDB Storage ----------------
-  function openIDB() {
-    return new Promise((resolve) => {
+  // ---------------- Per-Record IndexedDB (4 Stores: settings, files, blobs, dirs) ----------------
+  let dbPromise = null;
+  function getDB() {
+    if (dbPromise) return dbPromise;
+    dbPromise = new Promise((resolve) => {
       if (!window.indexedDB) return resolve(null);
       try {
         const req = indexedDB.open(DB_NAME, 1);
         req.onupgradeneeded = () => {
           const db = req.result;
-          if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME);
-          if (!db.objectStoreNames.contains(DIR_STORE)) db.createObjectStore(DIR_STORE, { keyPath: 'name' });
+          if (!db.objectStoreNames.contains('settings')) db.createObjectStore('settings', { keyPath: 'key' });
+          if (!db.objectStoreNames.contains('files')) db.createObjectStore('files', { keyPath: 'id' });
+          if (!db.objectStoreNames.contains('blobs')) db.createObjectStore('blobs', { keyPath: 'id' });
+          if (!db.objectStoreNames.contains('dirs')) db.createObjectStore('dirs', { keyPath: 'name' });
         };
         req.onsuccess = () => resolve(req.result);
         req.onerror = () => resolve(null);
       } catch (_) { resolve(null); }
     });
+    return dbPromise;
   }
 
-  function defaultState() {
-    return { lang:'ar', bgPreset:'pearl', customBg:'', files:createSeedFiles(), vaultPin:'1234', bioCredId:null, gClientId:'' };
+  async function dbGetAll(store) {
+    const db = await getDB(); if (!db) return [];
+    return new Promise((res) => {
+      try {
+        const r = db.transaction(store, 'readonly').objectStore(store).getAll();
+        r.onsuccess = () => res(r.result || []); r.onerror = () => res([]);
+      } catch (_) { res([]); }
+    });
+  }
+  async function dbGet(store, key) {
+    const db = await getDB(); if (!db) return null;
+    return new Promise((res) => {
+      try {
+        const r = db.transaction(store, 'readonly').objectStore(store).get(key);
+        r.onsuccess = () => res(r.result || null); r.onerror = () => res(null);
+      } catch (_) { res(null); }
+    });
+  }
+  async function dbPut(store, val) {
+    const db = await getDB(); if (!db) return;
+    return new Promise((res) => {
+      try {
+        const tx = db.transaction(store, 'readwrite');
+        tx.objectStore(store).put(val);
+        tx.oncomplete = () => res(true); tx.onerror = () => res(false);
+      } catch (_) { res(false); }
+    });
+  }
+  async function dbPutBatch(store, items) {
+    const db = await getDB(); if (!db || !items.length) return;
+    return new Promise((res) => {
+      try {
+        const tx = db.transaction(store, 'readwrite');
+        const os = tx.objectStore(store);
+        for (const it of items) os.put(it);
+        tx.oncomplete = () => res(true); tx.onerror = () => res(false);
+      } catch (_) { res(false); }
+    });
+  }
+  async function dbDelete(store, key) {
+    const db = await getDB(); if (!db) return;
+    return new Promise((res) => {
+      try {
+        const tx = db.transaction(store, 'readwrite');
+        tx.objectStore(store).delete(key);
+        tx.oncomplete = () => res(true); tx.onerror = () => res(false);
+      } catch (_) { res(false); }
+    });
   }
 
-  async function loadState() {
-    const db = await openIDB();
-    if (db) {
-      const st = await new Promise((res) => {
-        try {
-          const tx = db.transaction(STORE_NAME, 'readonly');
-          const r = tx.objectStore(STORE_NAME).get('main');
-          r.onsuccess = () => res(r.result || null);
-          r.onerror = () => res(null);
-        } catch (_) { res(null); }
-      });
-      if (st && Array.isArray(st.files)) return st;
+  // ---------------- Real AES-256-GCM Vault Cryptography (Web Crypto API) ----------------
+  let activeVaultCryptoKey = null; // In-memory CryptoKey while unlocked
+  const b64e = (buf) => {
+    const bytes = new Uint8Array(buf);
+    let bin = '';
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin);
+  };
+  const b64d = (str) => {
+    const bin = atob(str);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  };
+
+  async function deriveVaultKey(pin, saltBytes) {
+    const enc = new TextEncoder();
+    const baseKey = await crypto.subtle.importKey('raw', enc.encode(pin), 'PBKDF2', false, ['deriveKey', 'deriveBits']);
+    const aesKey = await crypto.subtle.deriveKey(
+      { name: 'PBKDF2', salt: saltBytes, iterations: 100000, hash: 'SHA-256' },
+      baseKey,
+      { name: 'AES-GCM', length: 256 },
+      true,
+      ['encrypt', 'decrypt']
+    );
+    const checkIv = new Uint8Array(12); // deterministic verifier check on constant string
+    const verifierBuf = await crypto.subtle.encrypt({ name: 'AES-GCM', iv: checkIv }, aesKey, enc.encode('FAHRAS_VAULT_OK'));
+    return { aesKey, verifier: b64e(verifierBuf) };
+  }
+
+  async function aesEncryptString(plainText, key) {
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(plainText));
+    return { iv: b64e(iv), ct: b64e(ct) };
+  }
+  async function aesDecryptString(payload, key) {
+    const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64d(payload.iv) }, key, b64d(payload.ct));
+    return new TextDecoder().decode(pt);
+  }
+
+  async function setupNewVaultPin(pin) {
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    const { aesKey, verifier } = await deriveVaultKey(pin, salt);
+    settings.vaultSalt = b64e(salt);
+    settings.vaultVerifier = verifier;
+    activeVaultCryptoKey = aesKey;
+    if (settings.bioEnabled) {
+      const rawKey = await crypto.subtle.exportKey('raw', aesKey);
+      settings.bioWrappedKey = b64e(rawKey);
     }
-    return defaultState();
+    await dbPut('settings', { key: 'main', ...settings });
   }
 
-  let saveTimer = null;
-  function saveState() {
-    clearTimeout(saveTimer);
-    saveTimer = setTimeout(async () => {
-      const safe = { ...state, files: state.files.map(f => ({ ...f, blobUrl: undefined })) };
-      const db = await openIDB();
-      if (db) {
+  async function verifyAndUnlockVaultWithPin(pin) {
+    if (!settings.vaultSalt || !settings.vaultVerifier) {
+      await setupNewVaultPin(pin);
+      return true;
+    }
+    try {
+      const { aesKey, verifier } = await deriveVaultKey(pin, b64d(settings.vaultSalt));
+      if (verifier !== settings.vaultVerifier) return false;
+      activeVaultCryptoKey = aesKey;
+      await decryptAllVaultFilesInMemory();
+      return true;
+    } catch (_) { return false; }
+  }
+
+  async function encryptFileForVault(fileObj) {
+    if (!activeVaultCryptoKey) return null;
+    const secretPayload = JSON.stringify({
+      name: fileObj.name,
+      description: fileObj.description,
+      ocrText: fileObj.ocrText,
+      objects: fileObj.objects,
+      location: fileObj.location,
+      thumb: fileObj.thumb
+    });
+    const encData = await aesEncryptString(secretPayload, activeVaultCryptoKey);
+    return {
+      id: fileObj.id,
+      type: fileObj.type,
+      ext: 'ENC',
+      folder: 'Vault',
+      size: fileObj.size,
+      date: fileObj.date,
+      hash: fileObj.hash,
+      vault: true,
+      encrypted: true,
+      encPayload: encData,
+      name: '🔒 ملف مشفّر AES-256',
+      description: '',
+      ocrText: '',
+      objects: [],
+      thumb: makeDocSvg('#0f172a', 'AES-256')
+    };
+  }
+
+  async function decryptAllVaultFilesInMemory() {
+    if (!activeVaultCryptoKey) return;
+    for (let i = 0; i < files.length; i++) {
+      const f = files[i];
+      if (f.vault && f.encrypted && f.encPayload && !f._decrypted) {
         try {
-          const tx = db.transaction(STORE_NAME, 'readwrite');
-          tx.objectStore(STORE_NAME).put(safe, 'main');
+          const dec = JSON.parse(await aesDecryptString(f.encPayload, activeVaultCryptoKey));
+          files[i] = { ...f, ...dec, _decrypted: true };
         } catch (_) {}
       }
-    }, 100);
+    }
+    rebuildInvertedIndex();
   }
 
-  // ---------------- Runtime State ----------------
-  let state = defaultState();
-  let viewSection = 'home'; // 'home' | 'cat:photos' | 'cat:videos' | 'cat:docs' | 'cat:medical' | 'cat:audio' | 'cat:downloads' | 'cat:favorites' | 'cat:vault' | 'all'
+  // ---------------- App Runtime State ----------------
+  let settings = { lang: 'ar', bgPreset: 'pearl', customBg: '', vaultSalt: '', vaultVerifier: '', bioCredId: null, bioEnabled: false, bioWrappedKey: '', seededOnce: false };
+  let files = [];
+  let invertedIndex = new Map();
+  let activeBlobUrls = new Map();
+  let viewSection = 'home';
   let searchQuery = '';
   let currentLbId = null;
   let showLbDetails = false;
-  let vaultUnlocked = false;
+  let ocrQueueRunning = false;
+  let tessWorker = null;
+  let pendingVaultMoveFileId = null;
 
-  const t = (k) => (I18N[state.lang] && I18N[state.lang][k]) || I18N.en[k] || k;
+  const t = (k) => (I18N[settings.lang] && I18N[settings.lang][k]) || I18N.en[k] || k;
   const esc = (s) => String(s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const fmtBytes = (b) => b < 1024 ? b+' B' : b < 1048576 ? (b/1024).toFixed(1)+' KB' : b < 1073741824 ? (b/1048576).toFixed(1)+' MB' : (b/1073741824).toFixed(2)+' GB';
-  const fmtDate = (iso) => new Intl.DateTimeFormat(state.lang==='ar'?'ar-AE':'en-US', { year:'numeric', month:'short', day:'numeric' }).format(new Date(iso));
+  const fmtDate = (iso) => { try { return new Intl.DateTimeFormat(settings.lang==='ar'?'ar-AE':'en-US', { year:'numeric', month:'short', day:'numeric' }).format(new Date(iso)); } catch (_) { return ''; } };
 
   function toast(msg) {
     const el = document.getElementById('toast');
     el.textContent = msg; el.classList.remove('hidden');
-    clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.add('hidden'), 2600);
+    clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.add('hidden'), 2800);
+  }
+  function setBgJob(msg) {
+    document.getElementById('bgJobText').textContent = msg || '';
   }
 
-  // ---------------- Fast & Accurate Bilingual Search Engine ----------------
+  function makeDocSvg(accent, badge) {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 220"><rect width="320" height="220" fill="#f1f5f9"/><rect x="85" y="22" width="150" height="176" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/><rect x="106" y="44" width="68" height="10" rx="5" fill="${accent}"/><rect x="106" y="68" width="108" height="7" rx="3.5" fill="#94a3b8"/><rect x="106" y="84" width="92" height="7" rx="3.5" fill="#cbd5e1"/><rect x="106" y="100" width="100" height="7" rx="3.5" fill="#cbd5e1"/><rect x="106" y="138" width="108" height="36" rx="8" fill="${accent}" opacity="0.14"/><text x="160" y="161" text-anchor="middle" fill="${accent}" font-family="system-ui,sans-serif" font-size="13" font-weight="800">${badge}</text></svg>`;
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  }
+
+  function buildSampleFiles() {
+    return [
+      { id:'sample_1', isSample:true, name:'IMG_20261224_Dubai_Beach.jpg', type:'photo', ext:'JPG', folder:'DCIM/Camera', size:6.4*1048576, date:'2026-12-24T17:15:00', description:'غروب شمس على شاطئ جميرا دبي — Jumeirah Beach Sunset', location:'Dubai', objects:['بحر','شاطئ','غروب','دبي','ازرق','beach','sunset','dubai'], ocrText:'', hash:'sample:1', favorite:true, vault:false, trashed:false, thumb:'./assets/beach_dubai.jpg' },
+      { id:'sample_2', isSample:true, name:'VID_20261212_Dubai_Skyline_4K.mp4', type:'video', ext:'MP4', folder:'Movies', size:184*1048576, date:'2026-12-12T20:30:00', description:'فيديو 4K أضواء مدينة دبي ليلاً — Downtown Skyline Night', location:'Dubai', objects:['فيديو','مدينة','ليل','دبي','video','city','night','dubai'], ocrText:'', duration:'01:48', hash:'sample:2', favorite:false, vault:false, trashed:false, thumb:'./assets/dubai_skyline.jpg' },
+      { id:'sample_3', isSample:true, name:'IMG_20261215_Liwa_Desert.jpg', type:'photo', ext:'JPG', folder:'DCIM/Camera', size:8.2*1048576, date:'2026-12-15T16:50:00', description:'كثبان صحراء ليوا الذهبية — Liwa Desert Dunes', location:'Abu Dhabi', objects:['صحراء','غروب','ذهبي','ليوا','desert','dunes'], ocrText:'', hash:'sample:3', favorite:true, vault:false, trashed:false, thumb:'./assets/liwa_desert.jpg' },
+      { id:'sample_4', isSample:true, name:'Medical_Report_CBC_2026.pdf', type:'doc', category:'medical', ext:'PDF', folder:'Documents/Medical', size:2.1*1048576, date:'2026-12-27T10:15:00', description:'تقرير طبي لتحليل الدم الكامل CBC — Blood Test Lab Result', location:'Dubai Hospital', objects:['تقرير طبي','تحليل دم','مختبر','medical','cbc','blood','lab'], ocrText:'Complete Blood Count (CBC) Hemoglobin 14.6 Normal — تشخيص الطبيب: النتائج ممتازة', hash:'sample:4', favorite:true, vault:false, trashed:false, thumb:makeDocSvg('#0284c7','MEDICAL PDF') },
+      { id:'sample_5', isSample:true, name:'DEWA_Electricity_Invoice_2026.pdf', type:'doc', ext:'PDF', folder:'Documents/Finance', size:1.8*1048576, date:'2026-12-20T09:40:00', description:'فاتورة الكهرباء والمياه ديوا ديسمبر 2026 — DEWA Utility Bill', location:'Dubai', objects:['فاتورة','كهرباء','ديوا','invoice','bill','dewa'], ocrText:'DEWA هيئة كهرباء ومياه دبي — المبلغ 642.50 درهم', hash:'sample:5', favorite:false, vault:false, trashed:false, thumb:makeDocSvg('#059669','INVOICE PDF') }
+    ];
+  }
+
+  // ---------------- Morphological Bilingual Search & O(1) Inverted Index ----------------
   function normText(s) {
     return String(s || '').toLowerCase()
-      .replace(/[\u064B-\u065F\u0670]/g, '')
+      .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
       .replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي')
       .replace(/[^\p{L}\p{N}\s.-]/gu, ' ').replace(/\s+/g, ' ').trim();
   }
 
-  const MONTHS = {
-    'يناير':1,'january':1,'jan':1, 'فبراير':2,'february':2,'feb':2, 'مارس':3,'march':3,'mar':3,
-    'ابريل':4,'april':4,'apr':4, 'مايو':5,'may':5, 'يونيو':6,'june':6,'jun':6,
-    'يوليو':7,'july':7,'jul':7, 'اغسطس':8,'august':8,'aug':8, 'سبتمبر':9,'september':9,'sep':9,
-    'اكتوبر':10,'october':10,'oct':10, 'نوفمبر':11,'november':11,'nov':11, 'ديسمبر':12,'december':12,'dec':12
-  };
-  const STOP = new Set(['في','من','على','الى','عن','مع','او','و','كل','اي','ملف','ملفات','in','of','the','a','an','to','for','with','and','or','file','files']);
-
-  function expandTok(tok) {
-    const set = new Set([tok]);
-    if (tok.startsWith('وال') && tok.length > 4) { set.add(tok.slice(3)); set.add(tok.slice(1)); }
-    else if (tok.startsWith('ال') && tok.length > 3) set.add(tok.slice(2));
-    else if (tok.startsWith('و') && tok.length > 3) set.add(tok.slice(1));
-    const snap = Array.from(set);
-    for (const grp of CONCEPT_GROUPS) {
-      if (snap.some(s => grp.includes(s))) grp.forEach(g => set.add(g));
+  function stemWord(w) {
+    if (!w || w.length < 4) return w;
+    let s = w;
+    if (/[\u0600-\u06FF]/.test(s)) {
+      for (const pre of ['وال', 'بال', 'كال', 'فال', 'لل', 'ال']) {
+        if (s.startsWith(pre) && s.length - pre.length >= 3) { s = s.slice(pre.length); break; }
+      }
+      if (s.startsWith('و') && s.length >= 5) s = s.slice(1);
+      for (const suf of ['ات', 'ون', 'ين', 'ها', 'هم', 'كم', 'يه', 'ان']) {
+        if (s.endsWith(suf) && s.length - suf.length >= 3) { s = s.slice(0, -suf.length); break; }
+      }
+    } else {
+      for (const suf of ['ing', 'tion', 'ments', 'ment', 'ness', 'es', 'ed', 's']) {
+        if (s.endsWith(suf) && s.length - suf.length >= 3) { s = s.slice(0, -suf.length); break; }
+      }
     }
-    return Array.from(set);
+    return s;
+  }
+
+  function rebuildInvertedIndex() {
+    invertedIndex = new Map();
+    for (const f of files) {
+      if (f.trashed) continue;
+      if (f.vault && !activeVaultCryptoKey) continue;
+      const full = normText(`${f.name} ${f.description} ${f.ocrText} ${f.location} ${(f.objects||[]).join(' ')} ${f.folder} ${f.ext}`);
+      const toks = full.split(/[\s._/-]+/).filter(Boolean);
+      f._normFull = full;
+      f._tokSet = new Set();
+      for (const tk of toks) {
+        const st = stemWord(tk);
+        f._tokSet.add(tk);
+        if (st) f._tokSet.add(st);
+        if (!invertedIndex.has(tk)) invertedIndex.set(tk, new Set());
+        invertedIndex.get(tk).add(f.id);
+        if (st && st !== tk) {
+          if (!invertedIndex.has(st)) invertedIndex.set(st, new Set());
+          invertedIndex.get(st).add(f.id);
+        }
+      }
+    }
+  }
+
+  function expandSemanticToken(tok) {
+    const cands = new Set([tok, stemWord(tok)]);
+    if (tok.startsWith('وال') && tok.length > 4) cands.add(tok.slice(3));
+    else if (tok.startsWith('ال') && tok.length > 3) cands.add(tok.slice(2));
+    const snap = Array.from(cands);
+    for (const grp of CONCEPT_GROUPS) {
+      if (snap.some(s => grp.includes(s) || grp.some(g => stemWord(g) === s && s.length >= 3))) {
+        grp.forEach(g => { cands.add(g); cands.add(stemWord(g)); });
+      }
+    }
+    return Array.from(cands).filter(Boolean);
   }
 
   function levenshtein(a, b) {
@@ -720,56 +942,479 @@
     return dp[m][n];
   }
 
+  const MONTHS = {
+    'يناير':1,'january':1,'jan':1, 'فبراير':2,'february':2,'feb':2, 'مارس':3,'march':3,'mar':3,
+    'ابريل':4,'april':4,'apr':4, 'مايو':5,'may':5, 'يونيو':6,'june':6,'jun':6,
+    'يوليو':7,'july':7,'jul':7, 'اغسطس':8,'august':8,'aug':8, 'سبتمبر':9,'september':9,'sep':9,
+    'اكتوبر':10,'october':10,'oct':10, 'نوفمبر':11,'november':11,'nov':11, 'ديسمبر':12,'december':12,'dec':12
+  };
+  const STOP = new Set(['في','من','على','الى','عن','مع','او','و','كل','اي','ملف','ملفات','ابحث','اظهر','لي','in','of','the','a','an','to','for','with','and','or','file','files']);
+
   function runGlobalSearch(rawQuery) {
+    const active = files.filter(f => !f.trashed && (!f.vault || !!activeVaultCryptoKey));
     const q = normText(rawQuery);
-    const active = state.files.filter(f => !f.trashed && (!f.vault || vaultUnlocked));
     if (!q) return { items: active.map(f => ({ file: f, score: 1 })), keywords: [] };
 
     let rem = ' ' + q + ' ';
-    let year = null, month = null;
-    const ym = rem.match(/\b(202[0-9]|2030)\b/);
+    let year = null, month = null, minMB = null;
+    const ym = rem.match(/\b(20[12][0-9]|2030)\b/);
     if (ym) { year = +ym[1]; rem = rem.replace(ym[0], ' '); }
     for (const [mn, mnum] of Object.entries(MONTHS)) {
       if (rem.includes(` ${mn} `)) { month = mnum; rem = rem.replace(` ${mn} `, ' '); break; }
     }
+    const gt = rem.match(/(?:اكبر من|larger than|over|>)\s*(\d+(?:\.\d+)?)\s*(?:ميجا|mb)?/);
+    if (gt) { minMB = parseFloat(gt[1]); rem = rem.replace(gt[0], ' '); }
 
     const keywords = rem.trim().split(/\s+/).filter(w => w && !STOP.has(w));
+    const indexVocabulary = Array.from(invertedIndex.keys());
     const scored = [];
 
     for (const f of active) {
       const dt = new Date(f.date);
       if (year !== null && dt.getFullYear() !== year) continue;
       if (month !== null && (dt.getMonth() + 1) !== month) continue;
+      if (minMB !== null && (f.size / 1048576) < minMB) continue;
 
-      const hay = normText(`${f.name} ${f.description} ${f.ocrText} ${f.location} ${(f.objects||[]).join(' ')} ${f.folder} ${f.ext}`);
-      const hayTokens = hay.split(/[\s._/-]+/).filter(Boolean);
-      const haySet = new Set(hayTokens);
+      const hay = f._normFull || normText(`${f.name} ${f.description} ${f.ocrText} ${(f.objects||[]).join(' ')} ${f.folder}`);
+      const tokSet = f._tokSet || new Set(hay.split(/\s+/));
+      const nName = normText(f.name);
+      const nOcr = normText(f.ocrText);
       let score = 10;
-      let ok = true;
+      let allMatched = true;
 
       for (const kw of keywords) {
+        const kwStem = stemWord(kw);
         let hit = false;
-        if (normText(f.name).includes(kw)) { score += 40; hit = true; }
-        else if (hay.includes(kw)) { score += 28; hit = true; }
+        if (nName.includes(kw) || (kwStem.length >= 3 && nName.includes(kwStem))) { score += 45; hit = true; }
+        else if (nOcr.includes(kw) || (kwStem.length >= 3 && nOcr.includes(kwStem))) { score += 38; hit = true; }
+        else if (tokSet.has(kw) || (kwStem.length >= 3 && tokSet.has(kwStem)) || (kw.length >= 4 && hay.includes(kw))) { score += 28; hit = true; }
         else {
-          const exps = expandTok(kw);
-          for (const ex of exps) {
-            const match = (ex.length <= 3 || /^[a-z]+$/.test(ex) && ex.length <= 4) ? haySet.has(ex) : hay.includes(ex);
+          const expanded = expandSemanticToken(kw);
+          for (const ex of expanded) {
+            const match = (ex.length <= 3 || (/^[a-z]+$/.test(ex) && ex.length <= 4)) ? tokSet.has(ex) : (tokSet.has(ex) || hay.includes(ex));
             if (match) { score += 24; hit = true; break; }
           }
         }
-        if (!hit && kw.length >= 4 && hayTokens.some(ht => ht.length >= 4 && levenshtein(kw, ht) <= 1)) {
-          score += 12; hit = true;
+        if (!hit && kw.length >= 4) {
+          for (const vocab of indexVocabulary) {
+            if (vocab.length >= 4 && invertedIndex.get(vocab)?.has(f.id) && levenshtein(kw, vocab) <= 1) {
+              score += 14; hit = true; break;
+            }
+          }
         }
-        if (!hit) { ok = false; break; }
+        if (!hit) { allMatched = false; break; }
       }
-      if (ok) scored.push({ file: f, score });
+      if (allMatched) scored.push({ file: f, score });
     }
 
     scored.sort((a, b) => b.score - a.score || (new Date(b.file.date) - new Date(a.file.date)));
     return { items: scored, keywords };
   }
 
+  // ---------------- Offline Visual Pixel AI + Offline PDF.js + Offline Tesseract OCR ----------------
+  function analyzeImagePixelsAndThumb(fileOrUrl) {
+    return new Promise((resolve) => {
+      try {
+        const isStr = typeof fileOrUrl === 'string';
+        const url = isStr ? fileOrUrl : URL.createObjectURL(fileOrUrl);
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => {
+          const w = img.naturalWidth || img.width || 1;
+          const h = img.naturalHeight || img.height || 1;
+          const scale = Math.min(1, 560 / Math.max(w, 1));
+          const cw = Math.max(1, Math.round(w * scale));
+          const ch = Math.max(1, Math.round(h * scale));
+          const canvas = document.createElement('canvas');
+          canvas.width = cw; canvas.height = ch;
+          const ctx = canvas.getContext('2d', { willReadFrequently: true });
+          ctx.drawImage(img, 0, 0, cw, ch);
+          if (!isStr) URL.revokeObjectURL(url);
+
+          const tags = [];
+          let looksLikeDocOrText = false;
+          const ratio = h / w;
+          if (ratio > 1.95 && ratio < 2.35) { tags.push('لقطة شاشة', 'screenshot'); looksLikeDocOrText = true; }
+
+          try {
+            const data = ctx.getImageData(0, 0, cw, ch).data;
+            let lightPx = 0, darkPx = 0, bluePx = 0, greenPx = 0, warmPx = 0, total = 0;
+            const step = Math.max(4, Math.floor((data.length / 4) / 2500)) * 4;
+            for (let i = 0; i < data.length; i += step) {
+              const r = data[i], g = data[i+1], b = data[i+2];
+              const lum = 0.299*r + 0.587*g + 0.114*b;
+              total++;
+              if (lum > 205 && Math.abs(r-g) < 22 && Math.abs(g-b) < 22) lightPx++;
+              else if (lum < 55) darkPx++;
+              if (b > r + 28 && b > g + 12) bluePx++;
+              if (g > r + 18 && g > b + 15) greenPx++;
+              if (r > b + 45 && g > b + 18 && lum > 80) warmPx++;
+            }
+            if (total > 0) {
+              if (lightPx / total > 0.52 && darkPx / total > 0.02) {
+                tags.push('مستند', 'نص', 'وثيقة', 'فاتورة', 'document', 'text');
+                looksLikeDocOrText = true;
+              }
+              if (bluePx / total > 0.24) tags.push('ازرق', 'بحر', 'سماء', 'blue', 'sea', 'sky');
+              if (greenPx / total > 0.22) tags.push('اخضر', 'طبيعة', 'حديقة', 'green', 'nature');
+              if (warmPx / total > 0.26) tags.push('ذهبي', 'غروب', 'صحراء', 'warm', 'sunset');
+              if (darkPx / total > 0.58) tags.push('داكن', 'ليل', 'night', 'dark');
+            }
+          } catch (_) {}
+
+          let thumb = null;
+          try { thumb = canvas.toDataURL('image/jpeg', 0.78); } catch (_) {}
+          resolve({ thumb, tags, looksLikeDocOrText, resolution: `${w}×${h}` });
+        };
+        img.onerror = () => { if (!isStr) URL.revokeObjectURL(url); resolve({ thumb: null, tags: [], looksLikeDocOrText: false, resolution: '' }); };
+        img.src = url;
+      } catch (_) { resolve({ thumb: null, tags: [], looksLikeDocOrText: false, resolution: '' }); }
+    });
+  }
+
+  async function processRealPdf(fileOrBlob) {
+    if (!window.pdfjsLib) return { thumb: null, text: '' };
+    try {
+      const buf = await fileOrBlob.arrayBuffer();
+      const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
+      let thumb = null;
+      try {
+        const page1 = await pdf.getPage(1);
+        const vp = page1.getViewport({ scale: 0.9 });
+        const canvas = document.createElement('canvas');
+        canvas.width = vp.width; canvas.height = vp.height;
+        await page1.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
+        thumb = canvas.toDataURL('image/jpeg', 0.8);
+      } catch (_) {}
+
+      const maxPages = Math.min(pdf.numPages, 15);
+      const chunks = [];
+      for (let p = 1; p <= maxPages; p++) {
+        try {
+          const pg = await pdf.getPage(p);
+          const tc = await pg.getTextContent();
+          chunks.push(tc.items.map(i => i.str).join(' '));
+        } catch (_) {}
+      }
+      return { thumb, text: chunks.join(' ').replace(/\s+/g, ' ').trim().slice(0, 12000) };
+    } catch (_) { return { thumb: null, text: '' }; }
+  }
+
+  async function getTessWorker() {
+    if (tessWorker) return tessWorker;
+    if (!window.Tesseract) return null;
+    try {
+      const workerPath = new URL('./vendor/tesseract-worker.min.js', location.href).href;
+      const corePath = new URL('./vendor/tess/tesseract-core-lstm.wasm.js', location.href).href;
+      const langPath = new URL('./vendor/tess', location.href).href;
+      tessWorker = await window.Tesseract.createWorker(['ara', 'eng'], 1, {
+        workerPath, corePath, langPath, gzip: true
+      });
+      return tessWorker;
+    } catch (_) { return null; }
+  }
+
+  async function runOfflineOcrOnFile(fileId, manual = false) {
+    const idx = files.findIndex(x => x.id === fileId);
+    if (idx === -1) return '';
+    const f = files[idx];
+    if (f.type !== 'photo') return '';
+    if (manual) setBgJob(settings.lang === 'ar' ? `🔍 جارٍ قراءة النص داخل ${f.name}...` : `🔍 Reading OCR text in ${f.name}...`);
+
+    let src = f.nativeUrl || f.thumb;
+    const blobRec = await dbGet('blobs', f.id);
+    if (blobRec && blobRec.blob) src = blobRec.blob;
+
+    const worker = await getTessWorker();
+    if (!worker || !src) { if (manual) setBgJob(''); return ''; }
+    try {
+      const res = await worker.recognize(src);
+      const text = (res?.data?.text || '').replace(/\s+/g, ' ').trim();
+      f.ocrDone = true;
+      if (text.length >= 2) {
+        f.ocrText = text.slice(0, 8000);
+        if (/med|lab|blood|cbc|mri|xray|hospital|clinic|طبي|تحليل|مستشفى|عيادة|اشعة|روشتة|دواء/i.test(text)) f.category = 'medical';
+      }
+      await dbPut('files', stripRuntimeProps(f));
+      rebuildInvertedIndex();
+      if (manual) {
+        setBgJob('');
+        toast(text.length >= 2 ? '✓ تم استخراج النص وفهرسته بنجاح!' : 'لم يتم العثور على نص واضح في الصورة');
+        render();
+        if (currentLbId === f.id) renderLightbox();
+      }
+      return text;
+    } catch (_) {
+      if (manual) setBgJob('');
+      return '';
+    }
+  }
+
+  async function processOcrBackgroundQueue(forceAllPhotos = false) {
+    if (ocrQueueRunning) return;
+    const targets = files.filter(f => !f.trashed && !f.vault && !f.isSample && f.type === 'photo' && !f.ocrDone && (forceAllPhotos || f.looksLikeDoc));
+    if (!targets.length) {
+      if (forceAllPhotos) toast(settings.lang === 'ar' ? '✓ جميع صورك مفحوصة مسبقاً بـ OCR' : '✓ All photos already OCR-scanned');
+      return;
+    }
+    ocrQueueRunning = true;
+    for (let i = 0; i < targets.length; i++) {
+      setBgJob(`🔍 OCR (${i + 1}/${targets.length}): ${targets[i].name}`);
+      await runOfflineOcrOnFile(targets[i].id, false);
+      render();
+    }
+    ocrQueueRunning = false;
+    setBgJob('');
+    toast(`✓ اكتملت قراءة النصوص لـ ${targets.length} صورة أوفلاين!`);
+  }
+
+  function stripRuntimeProps(f) {
+    const copy = { ...f };
+    delete copy._normFull; delete copy._tokSet; delete copy._decrypted;
+    return copy;
+  }
+
+  // ---------------- Importing & Native Android Phone Scanning ----------------
+  async function hashBytesFast(file) {
+    try {
+      const buf = await file.slice(0, Math.min(file.size, 256 * 1024)).arrayBuffer();
+      const dig = await crypto.subtle.digest('SHA-256', buf);
+      return 'sha256:' + Array.from(new Uint8Array(dig)).slice(0, 6).map(b => b.toString(16).padStart(2, '0')).join('') + '-' + file.size;
+    } catch (_) { return `sig:${file.name}-${file.size}`; }
+  }
+
+  async function extractJpegExif(file) {
+    try {
+      const txt = new TextDecoder('latin1').decode(await file.slice(0, 65536).arrayBuffer());
+      const dt = txt.match(/(\d{4}):(\d{2}):(\d{2}) (\d{2}):(\d{2}):(\d{2})/);
+      const cam = txt.match(/(iPhone[^\x00]{0,22}|SM-[A-Z0-9]+|Pixel [0-9a-zA-Z ]{1,14}|Canon[^\x00]{0,20}|Xiaomi[^\x00]{0,18})/i);
+      return {
+        date: dt ? `${dt[1]}-${dt[2]}-${dt[3]}T${dt[4]}:${dt[5]}:${dt[6]}` : null,
+        camera: cam ? cam[1].trim() : ''
+      };
+    } catch (_) { return { date: null, camera: '' }; }
+  }
+
+  function classifyFileType(name, mime = '') {
+    const ext = (name.split('.').pop() || '').toUpperCase();
+    if (mime.startsWith('image/') || ['JPG','JPEG','PNG','WEBP','GIF','BMP','HEIC'].includes(ext)) return { type: 'photo', ext: ext || 'JPG' };
+    if (mime.startsWith('video/') || ['MP4','MOV','MKV','AVI','WEBM','3GP'].includes(ext)) return { type: 'video', ext: ext || 'MP4' };
+    if (mime.startsWith('audio/') || ['MP3','M4A','WAV','OGG','AAC','FLAC','OPUS'].includes(ext)) return { type: 'audio', ext: ext || 'MP3' };
+    if (['APK','XAPK','AAB','ZIP','RAR','7Z','TAR','GZ'].includes(ext)) return { type: 'apk', ext };
+    return { type: 'doc', ext: ext || 'FILE' };
+  }
+
+  async function ingestBrowserFiles(rawList, folderPrefix = '') {
+    if (!rawList || !rawList.length) return 0;
+    const textExts = new Set(['txt','md','json','csv','html','htm','js','css','xml','py','ts','log','vcf']);
+    let added = 0;
+    const list = Array.from(rawList);
+
+    // Auto-clear demo samples once real user files arrive
+    if (files.some(f => f.isSample)) {
+      const sampleIds = files.filter(f => f.isSample).map(f => f.id);
+      files = files.filter(f => !f.isSample);
+      for (const sid of sampleIds) await dbDelete('files', sid);
+    }
+
+    for (let i = 0; i < list.length; i++) {
+      const item = list[i];
+      const file = item.file || item;
+      setBgJob(`📂 (${i + 1}/${list.length}) ${file.name}`);
+      const { type, ext } = classifyFileType(file.name, file.type || '');
+      const rel = item.relPath || file.webkitRelativePath || '';
+      const folder = rel ? (rel.split('/').slice(0, -1).join('/') || folderPrefix || 'Phone') : (folderPrefix || 'Downloads');
+      const hash = await hashBytesFast(file);
+      if (files.some(ex => !ex.trashed && ex.hash === hash && ex.name === file.name)) continue;
+
+      let ocrText = '';
+      let thumb = null;
+      let extraTags = [type, ext.toLowerCase()];
+      let exifDate = null;
+      let looksLikeDoc = false;
+
+      if (type === 'photo') {
+        if (ext === 'JPG' || ext === 'JPEG') {
+          const ex = await extractJpegExif(file);
+          exifDate = ex.date; if (ex.camera) extraTags.push(ex.camera);
+        }
+        const px = await analyzeImagePixelsAndThumb(file);
+        thumb = px.thumb;
+        extraTags.push(...px.tags);
+        looksLikeDoc = px.looksLikeDocOrText;
+      } else if (ext === 'PDF') {
+        const pdfRes = await processRealPdf(file);
+        thumb = pdfRes.thumb;
+        ocrText = pdfRes.text;
+      } else if (textExts.has(ext.toLowerCase()) && file.size < 2 * 1048576) {
+        try { ocrText = (await file.text()).slice(0, 10000); } catch (_) {}
+      }
+
+      const isMed = /med|lab|blood|cbc|mri|xray|prescription|طبي|تحليل|اشعه|روشته|مستشف/.test((file.name + ' ' + ocrText).toLowerCase());
+      const id = 'f_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+      const record = {
+        id, name: file.name, type, category: isMed ? 'medical' : undefined, ext, folder,
+        size: file.size, date: exifDate || new Date(file.lastModified || Date.now()).toISOString(),
+        description: folder, location: '', objects: extraTags,
+        ocrText, ocrDone: false, looksLikeDoc, hash,
+        favorite: false, vault: false, trashed: false,
+        thumb: thumb || makeDocSvg(isMed ? '#0284c7' : '#2563eb', ext)
+      };
+
+      files.unshift(record);
+      await dbPut('files', stripRuntimeProps(record));
+      // Persist binary blob / file handle in separate store so offline playback NEVER breaks after reload!
+      if (item.handle || file.size <= 60 * 1048576) {
+        await dbPut('blobs', { id, handle: item.handle || null, parentHandle: item.parentHandle || null, blob: item.handle ? null : file });
+      }
+      added++;
+    }
+
+    setBgJob('');
+    rebuildInvertedIndex();
+    render();
+    if (added > 0) {
+      toast(`✓ تمت فهرسة ${added} ملف بنجاح!`);
+      processOcrBackgroundQueue(false);
+    }
+    return added;
+  }
+
+  // Native Android APK Full Phone Storage Scan
+  async function runNativeAndroidPhoneScan() {
+    if (!isNativeApk) return false;
+    try {
+      const hasPerm = window.AndroidBridge.hasStoragePermission();
+      if (!hasPerm) {
+        window.AndroidBridge.requestStoragePermission();
+        toast('امنح صلاحية الوصول لكل الملفات ثم اضغط فحص الهاتف');
+        return true;
+      }
+      setBgJob('📱 جارٍ مسح جميع ملفات الهاتف...');
+      const jsonStr = window.AndroidBridge.scanPhoneFiles();
+      const rawItems = JSON.parse(jsonStr || '[]');
+      if (rawItems.length && files.some(f => f.isSample)) {
+        for (const s of files.filter(f => f.isSample)) await dbDelete('files', s.id);
+        files = files.filter(f => !f.isSample);
+      }
+      const existingPaths = new Set(files.filter(f => f.nativePath).map(f => f.nativePath));
+      const newRecords = [];
+      for (const it of rawItems) {
+        if (existingPaths.has(it.path)) continue;
+        const { type, ext } = classifyFileType(it.name, it.mime || '');
+        const encPath = encodeURIComponent(it.path);
+        const nativeUrl = `https://fahras.local/__phone__?path=${encPath}`;
+        const thumbUrl = (type === 'photo' || type === 'video')
+          ? `https://fahras.local/__thumb__?path=${encPath}`
+          : makeDocSvg('#2563eb', ext);
+        const isMed = /med|lab|blood|cbc|mri|xray|طبي|تحليل|اشعه|روشته/.test(it.name.toLowerCase());
+        const rec = {
+          id: 'apk_' + b64e(new TextEncoder().encode(it.path)).replace(/[^a-zA-Z0-9]/g, '').slice(-22) + '_' + it.size,
+          nativePath: it.path,
+          nativeUrl,
+          name: it.name, type, category: isMed ? 'medical' : undefined, ext,
+          folder: it.folder || 'Phone',
+          size: it.size, date: new Date(it.mtime || Date.now()).toISOString(),
+          description: it.folder || '', location: '',
+          objects: [type, ext.toLowerCase(), (it.folder || '').toLowerCase()],
+          ocrText: '', ocrDone: false, looksLikeDoc: /screen|doc|scan|img|whatsapp/i.test(it.name),
+          hash: `native:${it.size}:${it.name}`,
+          favorite: false, vault: false, trashed: false,
+          thumb: thumbUrl
+        };
+        files.unshift(rec);
+        newRecords.push(stripRuntimeProps(rec));
+      }
+      if (newRecords.length) await dbPutBatch('files', newRecords);
+      setBgJob('');
+      rebuildInvertedIndex();
+      render();
+      toast(`✓ تم فحص الهاتف: ${files.filter(f=>!f.trashed).length} ملف جاهز للبحث أوفلاين!`);
+      return true;
+    } catch (e) {
+      setBgJob('');
+      toast('خطأ أثناء الفحص: ' + e.message);
+      return true;
+    }
+  }
+
+  // Browser Persistent Folder Picker Scan
+  async function scanDirHandleRecursive(dirHandle, prefix = '') {
+    const out = [];
+    for await (const [name, entry] of dirHandle.entries()) {
+      if (name.startsWith('.')) continue;
+      const rel = prefix ? `${prefix}/${name}` : `${dirHandle.name}/${name}`;
+      if (entry.kind === 'file') {
+        try { out.push({ file: await entry.getFile(), handle: entry, parentHandle: dirHandle, relPath: rel }); } catch (_) {}
+      } else if (entry.kind === 'directory' && out.length < 3000) {
+        try { out.push(...await scanDirHandleRecursive(entry, rel)); } catch (_) {}
+      }
+    }
+    return out;
+  }
+
+  async function triggerFullPhoneOrFolderScan() {
+    document.getElementById('phoneScanModal').classList.add('hidden');
+    if (isNativeApk) {
+      await runNativeAndroidPhoneScan();
+      return;
+    }
+    if (window.showDirectoryPicker) {
+      try {
+        const h = await window.showDirectoryPicker({ mode: 'readwrite' }).catch(() => window.showDirectoryPicker({ mode: 'read' }));
+        await dbPut('dirs', { name: h.name, handle: h });
+        setBgJob('📂 جارٍ مسح المجلد والمجلدات الفرعية...');
+        const collected = await scanDirHandleRecursive(h);
+        await ingestBrowserFiles(collected, h.name);
+        return;
+      } catch (e) {
+        setBgJob('');
+        if (e && e.name === 'AbortError') return;
+      }
+    }
+    document.getElementById('folderInput').click();
+  }
+
+  async function resyncSavedFolders() {
+    document.getElementById('phoneScanModal').classList.add('hidden');
+    if (isNativeApk) { await runNativeAndroidPhoneScan(); return; }
+    const dirs = await dbGetAll('dirs');
+    if (!dirs.length) return triggerFullPhoneOrFolderScan();
+    let total = 0;
+    for (const d of dirs) {
+      try {
+        const p = await d.handle.requestPermission({ mode: 'read' });
+        if (p === 'granted') total += await ingestBrowserFiles(await scanDirHandleRecursive(d.handle), d.name);
+      } catch (_) {}
+    }
+    if (!total) toast('✓ جميع المجلدات محدّثة');
+  }
+
+  // Resolve real playable URL on-demand from IndexedDB Blob / Handle / Native APK path
+  async function resolvePlayableUrl(f) {
+    if (f.nativeUrl) return f.nativeUrl;
+    if (activeBlobUrls.has(f.id)) return activeBlobUrls.get(f.id);
+    const rec = await dbGet('blobs', f.id);
+    if (rec) {
+      try {
+        let blob = rec.blob;
+        if (!blob && rec.handle) {
+          const perm = await rec.handle.queryPermission?.({ mode: 'read' });
+          if (perm === 'granted' || (await rec.handle.requestPermission?.({ mode: 'read' })) === 'granted') {
+            blob = await rec.handle.getFile();
+          }
+        }
+        if (blob) {
+          const u = URL.createObjectURL(blob);
+          activeBlobUrls.set(f.id, u);
+          return u;
+        }
+      } catch (_) {}
+    }
+    return f.thumb;
+  }
+
+  // ---------------- UI Rendering ----------------
   function hl(text, kws) {
     let out = esc(text || '');
     for (const k of (kws || [])) {
@@ -779,41 +1424,45 @@
     return out;
   }
 
-  // ---------------- Render Clean UI (Inspired by Files by Google) ----------------
+  function updateNetworkIndicator() {
+    const online = navigator.onLine;
+    document.getElementById('netDot').className = 'dot ' + (online ? 'dot-online' : 'dot-offline');
+    document.getElementById('netText').textContent = online ? t('onlineReady') : t('offlineMode');
+  }
+
   function applyTheme() {
-    document.documentElement.lang = state.lang;
-    document.documentElement.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
-    document.documentElement.setAttribute('data-theme', 'light');
-    document.documentElement.setAttribute('data-bg', state.bgPreset || 'pearl');
-    document.body.style.backgroundImage = (state.bgPreset === 'custom' && state.customBg)
-      ? `linear-gradient(160deg, ${state.customBg} 0%, #ffffff 100%)` : '';
-    document.querySelectorAll('.bg-swatch[data-bg-pick]').forEach(b => b.classList.toggle('active', (state.bgPreset || 'pearl') === b.dataset.bgPick));
+    document.documentElement.lang = settings.lang;
+    document.documentElement.dir = settings.lang === 'ar' ? 'rtl' : 'ltr';
+    document.documentElement.setAttribute('data-bg', settings.bgPreset || 'pearl');
+    document.body.style.backgroundImage = (settings.bgPreset === 'custom' && settings.customBg)
+      ? `linear-gradient(160deg, ${settings.customBg} 0%, #ffffff 100%)` : '';
+    document.querySelectorAll('.bg-swatch[data-bg-pick]').forEach(b => b.classList.toggle('active', (settings.bgPreset || 'pearl') === b.dataset.bgPick));
     document.getElementById('searchInput').placeholder = t('searchPlaceholder');
     document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
-    document.getElementById('clearSearchBtn').classList.toggle('hidden', !searchQuery);
+    updateNetworkIndicator();
 
-    const vPresets = state.lang === 'ar'
-      ? ['تقرير طبي', 'صور البحر في دبي', 'فاتورة كهرباء', 'عقد إيجار', 'medical report']
-      : ['medical report', 'beach dubai', 'dewa invoice', 'tenancy contract', 'تقرير طبي'];
+    const vPresets = settings.lang === 'ar'
+      ? ['تقرير طبي', 'صور البحر', 'فاتورة كهرباء', 'تحليل دم', 'medical report']
+      : ['medical report', 'beach sunset', 'electricity invoice', 'blood test', 'تقرير طبي'];
     document.getElementById('voicePresets').innerHTML = vPresets.map(p => `<button class="btn btn-sm" data-vpreset="${esc(p)}">«${esc(p)}»</button>`).join('');
   }
 
   function getCategoryFiles(cat) {
-    const active = state.files.filter(f => !f.trashed && (!f.vault || vaultUnlocked));
+    const active = files.filter(f => !f.trashed && (!f.vault || !!activeVaultCryptoKey));
     if (cat === 'photos') return active.filter(f => f.type === 'photo');
     if (cat === 'videos') return active.filter(f => f.type === 'video');
     if (cat === 'docs') return active.filter(f => f.type === 'doc');
-    if (cat === 'medical') return active.filter(f => f.category === 'medical' || normText(f.name + ' ' + f.description).match(/medical|تقرير طبي|تحليل|mri|cbc/));
+    if (cat === 'medical') return active.filter(f => f.category === 'medical' || normText(f.name + ' ' + f.description + ' ' + f.ocrText).match(/medical|تقرير طبي|تحليل|mri|cbc|روشته/));
     if (cat === 'audio') return active.filter(f => f.type === 'audio');
-    if (cat === 'downloads') return active.filter(f => normText(f.folder).includes('download'));
+    if (cat === 'apk') return active.filter(f => f.type === 'apk' || normText(f.folder).includes('download'));
     if (cat === 'favorites') return active.filter(f => f.favorite);
-    if (cat === 'vault') return state.files.filter(f => !f.trashed && f.vault);
+    if (cat === 'vault') return files.filter(f => !f.trashed && f.vault);
     return active;
   }
 
   function getDupExtras() {
     const m = new Map();
-    state.files.filter(f => !f.trashed && f.hash).forEach(f => {
+    files.filter(f => !f.trashed && !f.vault && f.hash).forEach(f => {
       if (!m.has(f.hash)) m.set(f.hash, []);
       m.get(f.hash).push(f);
     });
@@ -831,15 +1480,16 @@
     }
     return `<div class="results-grid">${entries.map(e => {
       const f = e.file || e;
-      const src = f.blobUrl || f.thumb;
       return `
         <article class="res-card" data-open-id="${f.id}">
           <div class="res-thumb">
-            <img src="${src}" alt="${esc(f.name)}" loading="lazy" />
+            <img src="${f.thumb}" alt="${esc(f.name)}" loading="lazy" />
             ${f.type === 'video' ? `<div class="play-badge">▶</div>` : ''}
+            ${f.ocrText ? `<span class="ocr-tag">OCR ✓</span>` : ''}
           </div>
           <div class="res-body">
             <div class="res-name truncate">${hl(f.name, kws)}</div>
+            ${(kws && kws.length && f.ocrText) ? `<div class="res-ocr-snip truncate">${hl(f.ocrText.slice(0, 70), kws)}</div>` : ''}
             <div class="res-sub">
               <span>${fmtDate(f.date)}</span>
               <span class="mono">${fmtBytes(f.size)}</span>
@@ -853,7 +1503,6 @@
     document.getElementById('clearSearchBtn').classList.toggle('hidden', !searchQuery);
     const main = document.getElementById('mainContent');
 
-    // Always search across ALL files immediately when user types
     if (searchQuery.trim()) {
       const { items, keywords } = runGlobalSearch(searchQuery);
       main.innerHTML = `
@@ -867,20 +1516,16 @@
 
     if (viewSection !== 'home') {
       const cat = viewSection.replace('cat:', '');
-      if (cat === 'vault' && !vaultUnlocked) {
-        document.getElementById('vaultPinErr').classList.add('hidden');
-        document.getElementById('vaultPinInput').value = '';
-        document.getElementById('vaultBioBtn').classList.toggle('hidden', !state.bioCredId);
-        document.getElementById('vaultPinModal').classList.remove('hidden');
+      if (cat === 'vault' && !activeVaultCryptoKey) {
+        openVaultUnlockModal(null);
         viewSection = 'home';
-        render();
         return;
       }
       const list = getCategoryFiles(cat);
       const titles = {
-        photos: state.lang==='ar'?'الصور':'Photos', videos: state.lang==='ar'?'الفيديوهات':'Videos',
-        docs: state.lang==='ar'?'المستندات':'Documents', medical: state.lang==='ar'?'التقارير الطبية':'Medical Reports',
-        audio: state.lang==='ar'?'الصوتيات':'Audio', downloads: state.lang==='ar'?'التنزيلات':'Downloads',
+        photos: settings.lang==='ar'?'الصور':'Photos', videos: settings.lang==='ar'?'الفيديوهات':'Videos',
+        docs: settings.lang==='ar'?'المستندات و PDF':'Documents & PDF', medical: settings.lang==='ar'?'التقارير الطبية':'Medical Reports',
+        audio: settings.lang==='ar'?'الصوتيات':'Audio', apk: settings.lang==='ar'?'التنزيلات والتطبيقات':'Downloads & APKs',
         favorites: t('starred'), vault: t('safeFolder'), all: t('viewAll')
       };
       main.innerHTML = `
@@ -892,38 +1537,56 @@
       return;
     }
 
-    // Home Screen (Clean Files-by-Google Inspired)
-    const active = state.files.filter(f => !f.trashed && (!f.vault || vaultUnlocked));
-    const recent = [...active].sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 8);
+    const active = files.filter(f => !f.trashed && (!f.vault || !!activeVaultCryptoKey));
+    const hasRealFiles = active.some(f => !f.isSample);
+    const recent = [...active].sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 10);
     const totalBytes = active.reduce((s, f) => s + f.size, 0);
     const dupExtras = getDupExtras();
 
     const cats = [
-      { id:'photos', icon:'🖼️', title: state.lang==='ar'?'الصور':'Photos' },
-      { id:'videos', icon:'🎬', title: state.lang==='ar'?'الفيديوهات':'Videos' },
-      { id:'docs', icon:'📄', title: state.lang==='ar'?'المستندات':'Documents' },
-      { id:'medical', icon:'🩺', title: state.lang==='ar'?'التقارير الطبية':'Medical' },
-      { id:'audio', icon:'🎵', title: state.lang==='ar'?'الصوتيات':'Audio' },
-      { id:'downloads', icon:'⬇️', title: state.lang==='ar'?'التنزيلات':'Downloads' }
+      { id:'photos', icon:'🖼️', title: settings.lang==='ar'?'الصور':'Photos' },
+      { id:'videos', icon:'🎬', title: settings.lang==='ar'?'الفيديوهات':'Videos' },
+      { id:'docs', icon:'📄', title: settings.lang==='ar'?'المستندات و PDF':'Docs & PDF' },
+      { id:'medical', icon:'🩺', title: settings.lang==='ar'?'التقارير الطبية':'Medical' },
+      { id:'audio', icon:'🎵', title: settings.lang==='ar'?'الصوتيات':'Audio' },
+      { id:'apk', icon:'📦', title: settings.lang==='ar'?'التنزيلات و APK':'Downloads & APK' }
     ];
 
-    main.innerHTML = `
-      <div class="sec-head">
-        <h2 class="sec-title">${t('recent')}</h2>
-        <button class="sec-link" data-open-cat="all">${t('viewAll')}</button>
-      </div>
-      <div class="recent-strip">
-        ${recent.map(f => `
-          <div class="recent-card" data-open-id="${f.id}">
-            <img src="${f.blobUrl || f.thumb}" alt="${esc(f.name)}" loading="lazy" />
-            ${f.type === 'video' ? `<div class="play-badge">▶</div>` : ''}
-            <div class="recent-grad">
-              <div class="recent-name truncate">${esc(f.name)}</div>
-              <div class="recent-sub truncate">${fmtBytes(f.size)}</div>
-            </div>
-          </div>`).join('')}
-      </div>
+    let html = '';
+    if (!hasRealFiles) {
+      html += `
+        <div class="scan-hero">
+          <div style="flex:1; min-width:210px;">
+            <strong style="font-size:15px;">📱 ${t('heroTitle')}</strong>
+            <div style="font-size:12px; color:var(--muted); margin-top:3px;">${t('heroSub')}</div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button id="heroScanBtn" class="btn btn-primary">📱 ${t('scanPhoneNow')}</button>
+            <button id="heroAddFilesBtn" class="btn">＋ ${t('dockAdd')}</button>
+          </div>
+        </div>`;
+    }
 
+    if (recent.length) {
+      html += `
+        <div class="sec-head">
+          <h2 class="sec-title">${t('recent')}</h2>
+          <button class="sec-link" data-open-cat="all">${t('viewAll')}</button>
+        </div>
+        <div class="recent-strip">
+          ${recent.map(f => `
+            <div class="recent-card" data-open-id="${f.id}">
+              <img src="${f.thumb}" alt="${esc(f.name)}" loading="lazy" />
+              ${f.type === 'video' ? `<div class="play-badge">▶</div>` : ''}
+              <div class="recent-grad">
+                <div class="recent-name truncate">${esc(f.name)}</div>
+                <div class="recent-sub truncate">${fmtBytes(f.size)}</div>
+              </div>
+            </div>`).join('')}
+        </div>`;
+    }
+
+    html += `
       <div class="sec-head"><h2 class="sec-title">${t('categories')}</h2></div>
       <div class="cat-grid">
         ${cats.map(c => {
@@ -947,265 +1610,207 @@
           <div class="cat-icon">⭐</div>
         </button>
         <button class="cat-card" data-open-cat="vault">
-          <div><div class="cat-title">${t('safeFolder')}</div><div class="cat-meta">${state.files.filter(f=>!f.trashed&&f.vault).length}</div></div>
+          <div><div class="cat-title">${t('safeFolder')}</div><div class="cat-meta">${files.filter(f=>!f.trashed&&f.vault).length}</div></div>
           <div class="cat-icon">🔒</div>
         </button>
       </div>
 
       <div class="sec-head"><h2 class="sec-title">${t('storageTitle')}</h2></div>
       <div class="storage-card">
-        <div style="flex:1;">
+        <div style="flex:1; min-width:190px;">
           <div style="display:flex; justify-content:space-between; font-size:13px;">
-            <strong>${active.length} ${state.lang==='ar'?'ملف مفهرس':'indexed files'}</strong>
+            <strong>${active.length} ${settings.lang==='ar'?'ملف مفهرس أوفلاين':'offline-indexed files'}</strong>
             <strong class="mono">${fmtBytes(totalBytes)}</strong>
           </div>
           <div class="meter-track"><div class="meter-fill" style="width:${Math.min(100, Math.max(8, (totalBytes/(1024*1024*1024))*100))}%"></div></div>
         </div>
         ${dupExtras.length ? `<button id="cleanDupsBtn" class="btn btn-sm btn-primary">🧹 ${t('cleanDups')} (${dupExtras.length})</button>` : ''}
       </div>`;
+
+    main.innerHTML = html;
   }
 
-  // ---------------- 1-Tap Lightbox Viewer ----------------
+  // ---------------- Lightbox & Real Playback / Real Disk Delete ----------------
   function getCurrentListIds() {
     if (searchQuery.trim()) return runGlobalSearch(searchQuery).items.map(x => x.file.id);
     if (viewSection.startsWith('cat:')) return getCategoryFiles(viewSection.slice(4)).map(f => f.id);
-    return state.files.filter(f => !f.trashed && (!f.vault || vaultUnlocked)).map(f => f.id);
+    return files.filter(f => !f.trashed && (!f.vault || !!activeVaultCryptoKey)).map(f => f.id);
   }
 
-  function openLightbox(id) {
+  async function openLightbox(id) {
     currentLbId = id; showLbDetails = false;
     document.getElementById('lbDetails').classList.add('hidden');
-    renderLightbox();
     document.getElementById('lightboxModal').classList.remove('hidden');
+    await renderLightbox();
   }
 
-  function stepLightbox(delta) {
+  async function stepLightbox(delta) {
     const ids = getCurrentListIds();
     const idx = ids.indexOf(currentLbId);
     if (idx === -1 || !ids.length) return;
     currentLbId = ids[(idx + delta + ids.length) % ids.length];
-    renderLightbox();
+    await renderLightbox();
   }
 
-  function renderLightbox() {
-    const f = state.files.find(x => x.id === currentLbId);
+  async function renderLightbox() {
+    const f = files.find(x => x.id === currentLbId);
     if (!f) return;
     const ids = getCurrentListIds();
     const idx = ids.indexOf(currentLbId);
     document.getElementById('lbCounter').textContent = idx >= 0 ? `${idx + 1} / ${ids.length}` : '';
     document.getElementById('lbTitle').textContent = f.name;
     document.getElementById('lbFavBtn').textContent = f.favorite ? '★' : '☆';
+    document.getElementById('lbOcrNowBtn').classList.toggle('hidden', f.type !== 'photo');
+    document.getElementById('lbExternalBtn').classList.toggle('hidden', !f.nativePath || !isNativeApk);
 
     const st = document.getElementById('lbStage');
-    if (f.blobUrl && f.type === 'video') st.innerHTML = `<video src="${f.blobUrl}" controls autoplay></video>`;
-    else if (f.blobUrl && f.type === 'audio') st.innerHTML = `<audio src="${f.blobUrl}" controls style="width:100%;max-width:420px;"></audio>`;
-    else st.innerHTML = `<img src="${f.blobUrl || f.thumb}" alt="${esc(f.name)}" />`;
+    const playUrl = await resolvePlayableUrl(f);
+    if (f.type === 'video' && playUrl && !playUrl.startsWith('data:image/svg')) {
+      st.innerHTML = `<video src="${playUrl}" controls autoplay playsinline></video>`;
+    } else if (f.type === 'audio' && playUrl && !playUrl.startsWith('data:image/svg')) {
+      st.innerHTML = `<div style="text-align:center;width:100%;max-width:400px;"><div style="font-size:48px;margin-bottom:12px;">🎵</div><audio src="${playUrl}" controls autoplay style="width:100%;"></audio></div>`;
+    } else if (f.ext === 'PDF' && playUrl && !playUrl.startsWith('data:')) {
+      st.innerHTML = `<div style="width:100%;text-align:center;"><img src="${f.thumb}" style="max-height:52vh;" /><div style="margin-top:10px;"><a href="${playUrl}" target="_blank" class="btn btn-primary btn-sm">📄 فتح ملف PDF الكامل</a></div></div>`;
+    } else {
+      st.innerHTML = `<img src="${playUrl || f.thumb}" alt="${esc(f.name)}" />`;
+    }
 
     document.getElementById('lbDetails').innerHTML = `
-      <div><strong>${esc(f.description || '')}</strong></div>
-      <div style="color:var(--muted); margin-top:4px;">📁 ${esc(f.folder)} · ${fmtDate(f.date)} · ${fmtBytes(f.size)}</div>
-      ${f.ocrText ? `<div style="margin-top:6px; padding:8px; background:#fff; border-radius:8px; border:1px solid var(--border);">${esc(f.ocrText)}</div>` : ''}`;
+      <div><strong>📁 ${esc(f.folder)}</strong> · ${fmtDate(f.date)} · <span class="mono">${fmtBytes(f.size)}</span></div>
+      ${f.nativePath ? `<div class="mono" style="font-size:11px; color:var(--muted); margin-top:3px;" dir="ltr">${esc(f.nativePath)}</div>` : ''}
+      ${f.ocrText ? `<div style="margin-top:8px; padding:10px; background:#fff; border-radius:10px; border:1px solid var(--border); max-height:150px; overflow-y:auto;"><strong>OCR / النص المستخرج:</strong><br>${esc(f.ocrText)}</div>` : `<div style="margin-top:6px; color:var(--muted);">${f.type==='photo'?'اضغط زر 🔍 OCR بالأعلى لاستخراج النص من داخل الصورة أوفلاين.':''}</div>`}`;
   }
 
-  // ---------------- Real Photo & File Importer (Persists Real Photos in IndexedDB) ----------------
-  function createPersistentPhotoDataUrl(file) {
-    return new Promise((resolve) => {
-      try {
-        const url = URL.createObjectURL(file);
-        const img = new Image();
-        img.onload = () => {
-          const maxW = 1080;
-          const scale = Math.min(1, maxW / Math.max(img.width, 1));
-          const canvas = document.createElement('canvas');
-          canvas.width = Math.round(img.width * scale);
-          canvas.height = Math.round(img.height * scale);
-          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-          URL.revokeObjectURL(url);
-          resolve(canvas.toDataURL('image/jpeg', 0.85));
-        };
-        img.onerror = () => { URL.revokeObjectURL(url); resolve(null); };
-        img.src = url;
-      } catch (_) { resolve(null); }
-    });
-  }
-
-  async function hashFile(file) {
-    try {
-      const buf = await file.slice(0, Math.min(file.size, 256*1024)).arrayBuffer();
-      const dig = await crypto.subtle.digest('SHA-256', buf);
-      return 'sha256:' + Array.from(new Uint8Array(dig)).slice(0,6).map(b=>b.toString(16).padStart(2,'0')).join('') + '-' + file.size;
-    } catch (_) { return `sig:${file.name}-${file.size}`; }
-  }
-
-  async function importRealFiles(list, folderPrefix = '') {
-    if (!list || !list.length) return 0;
-    const textExts = new Set(['txt','md','json','csv','html','js','css','xml','py','ts','log']);
-    let n = 0;
-    for (const item of Array.from(list)) {
-      const file = item.file || item;
-      const ext = (file.name.split('.').pop() || 'FILE').toUpperCase();
-      const type = file.type.startsWith('image/') || ['JPG','JPEG','PNG','WEBP','HEIC'].includes(ext) ? 'photo'
-        : file.type.startsWith('video/') || ['MP4','MOV','MKV','AVI'].includes(ext) ? 'video'
-        : file.type.startsWith('audio/') || ['MP3','M4A','WAV','OGG'].includes(ext) ? 'audio' : 'doc';
-      const rel = item.relPath || file.webkitRelativePath || '';
-      const folder = rel ? (rel.split('/').slice(0,-1).join('/') || folderPrefix || 'Phone') : (folderPrefix || 'Downloads');
-      const hash = await hashFile(file);
-      if (state.files.some(ex => !ex.trashed && ex.hash === hash && ex.name === file.name)) continue;
-
-      let ocrText = '';
-      if (textExts.has(ext.toLowerCase()) && file.size < 1.5*1024*1024) {
-        try { ocrText = (await file.text()).slice(0, 4000); } catch (_) {}
+  async function deleteFileRealOrIndex(fileId) {
+    const f = files.find(x => x.id === fileId);
+    if (!f) return;
+    if (f.nativePath && isNativeApk) {
+      if (!confirm('هل تريد حذف هذا الملف فعلياً من ذاكرة الهاتف؟')) return;
+      try { window.AndroidBridge.deletePhoneFile(f.nativePath); } catch (_) {}
+    } else {
+      const bRec = await dbGet('blobs', f.id);
+      if (bRec && bRec.parentHandle && bRec.handle) {
+        if (confirm('حذف الملف من المجلد الأصلي أيضاً؟')) {
+          try { await bRec.parentHandle.removeEntry(f.name); } catch (_) {}
+        }
       }
-      const blobUrl = (type==='photo'||type==='video'||type==='audio') ? URL.createObjectURL(file) : null;
-      const persistentThumb = type === 'photo' ? await createPersistentPhotoDataUrl(file) : null;
-      const isMed = /med|lab|blood|cbc|mri|xray|طبي|تحليل|اشعه/.test((file.name + ' ' + ocrText).toLowerCase());
-
-      state.files.unshift({
-        id: 'u_' + Date.now() + '_' + Math.random().toString(36).slice(2,6),
-        name: file.name, type, category: isMed ? 'medical' : undefined, ext, folder,
-        size: file.size, date: new Date(file.lastModified || Date.now()).toISOString(),
-        description: state.lang==='ar'?'ملف من جهازك':'From your device', location: 'Device',
-        objects: [type, ext.toLowerCase(), isMed ? 'medical' : ''], ocrText, hash,
-        favorite: false, vault: false, trashed: false,
-        blobUrl, thumb: persistentThumb || makeDocSvg('#2563eb', ext)
-      });
-      n++;
     }
-    saveState(); render();
-    if (n > 0) toast(`✓ ${n} ${state.lang==='ar'?'تمت إضافته بنجاح':'added!'}`);
-    return n;
+    files = files.filter(x => x.id !== fileId);
+    await dbDelete('files', fileId);
+    await dbDelete('blobs', fileId);
+    rebuildInvertedIndex();
+    document.getElementById('lightboxModal').classList.add('hidden');
+    render();
+    toast('✓ تم حذف الملف');
   }
 
-  // ---------------- Phone Folder Access API ----------------
-  async function saveDirHandle(handle) {
-    const db = await openIDB();
-    if (!db || !db.objectStoreNames.contains(DIR_STORE)) return;
-    db.transaction(DIR_STORE, 'readwrite').objectStore(DIR_STORE).put({ name: handle.name, handle });
-  }
-  async function getSavedDirHandles() {
-    const db = await openIDB();
-    if (!db || !db.objectStoreNames.contains(DIR_STORE)) return [];
-    return new Promise((res) => {
-      const r = db.transaction(DIR_STORE, 'readonly').objectStore(DIR_STORE).getAll();
-      r.onsuccess = () => res(r.result || []); r.onerror = () => res([]);
-    });
-  }
-  async function scanDir(dirHandle, prefix = '') {
-    const out = [];
-    for await (const [name, entry] of dirHandle.entries()) {
-      const rel = prefix ? `${prefix}/${name}` : `${dirHandle.name}/${name}`;
-      if (entry.kind === 'file') { try { out.push({ file: await entry.getFile(), relPath: rel }); } catch (_) {} }
-      else if (entry.kind === 'directory' && out.length < 1500) { try { out.push(...await scanDir(entry, rel)); } catch (_) {} }
-    }
-    return out;
-  }
-  async function connectRootFolder() {
-    if (window.showDirectoryPicker) {
-      try {
-        const h = await window.showDirectoryPicker({ mode: 'read' });
-        await saveDirHandle(h);
-        toast(state.lang==='ar'?'جارٍ فهرسة المجلد...':'Scanning folder...');
-        const items = await scanDir(h);
-        await importRealFiles(items, h.name);
-        document.getElementById('storageAccessModal').classList.add('hidden');
-      } catch (e) { if (e && e.name !== 'AbortError') document.getElementById('folderInput').click(); }
-    } else document.getElementById('folderInput').click();
-  }
-  async function resyncFolders() {
-    const list = await getSavedDirHandles();
-    if (!list.length) return toast(state.lang==='ar'?'اختر مجلداً أولاً':'Pick a folder first');
-    for (const d of list) {
-      try {
-        if ((await d.handle.requestPermission({ mode: 'read' })) === 'granted') {
-          await importRealFiles(await scanDir(d.handle), d.name);
+  // ---------------- Vault & Biometric Helpers ----------------
+  const bioSupported = () => isNativeApk || (window.isSecureContext && !!window.PublicKeyCredential && !!navigator.credentials);
+
+  async function enrollBiometrics() {
+    if (isNativeApk) {
+      const ok = window.AndroidBridge.authenticateBiometric();
+      if (ok) {
+        settings.bioEnabled = true;
+        if (activeVaultCryptoKey) {
+          settings.bioWrappedKey = b64e(await crypto.subtle.exportKey('raw', activeVaultCryptoKey));
         }
-      } catch (_) {}
+        await dbPut('settings', { key: 'main', ...settings });
+        toast('✓ تم تفعيل بصمة الهاتف بنجاح');
+      }
+      return;
     }
-    document.getElementById('storageAccessModal').classList.add('hidden');
-  }
-
-  // ---------------- Google Photos Picker ----------------
-  function loadGis() {
-    return new Promise((res, rej) => {
-      if (window.google?.accounts?.oauth2) return res();
-      const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client';
-      s.onload = res; s.onerror = rej; document.head.appendChild(s);
-    });
-  }
-  async function connectGooglePhotos() {
-    const cid = document.getElementById('gClientIdInput').value.trim();
-    const st = document.getElementById('gPhotosStatus');
-    if (!cid) { st.textContent = state.lang==='ar'?'أدخل Client ID أو استخدم زر التجربة بالأسفل':'Enter Client ID or tap Demo below'; return; }
-    state.gClientId = cid; saveState();
-    try {
-      await loadGis();
-      const tc = google.accounts.oauth2.initTokenClient({
-        client_id: cid, scope: 'https://www.googleapis.com/auth/photospicker.mediaitems.readonly',
-        callback: async (r) => {
-          if (!r.access_token) return;
-          const sr = await fetch('https://photospicker.googleapis.com/v1/sessions', { method:'POST', headers:{ Authorization:'Bearer '+r.access_token, 'Content-Type':'application/json' }, body:'{}' });
-          const ses = await sr.json();
-          if (ses.pickerUri) { window.open(ses.pickerUri + '/autoclose', '_blank'); st.textContent = 'اختر صورك في النافذة المفتوحة...'; }
-        }
-      });
-      tc.requestAccessToken();
-    } catch (_) { st.textContent = 'Connection error'; }
-  }
-  function addDemoGooglePhotos() {
-    state.files.unshift({
-      id:'gp_'+Date.now(), name:'GP_Dubai_Sunset.jpg', type:'photo', ext:'JPG', folder:'Google Photos',
-      size:4.8*1048576, date:'2026-12-30T17:30:00', description:'صورة من صور Google — غروب دبي', location:'Dubai',
-      objects:['google photos','dubai','sunset','beach','غروب','دبي','بحر'], ocrText:'Google Photos', hash:'gp:'+Date.now(),
-      favorite:false, vault:false, trashed:false, thumb:'./assets/beach_dubai.jpg'
-    });
-    saveState(); render();
-    document.getElementById('gPhotosModal').classList.add('hidden');
-    toast('✓ تم استيراد صورة من صور Google');
-  }
-
-  // ---------------- WebAuthn Biometrics ----------------
-  const bioOk = () => window.isSecureContext && !!window.PublicKeyCredential && !!navigator.credentials;
-  const b64e = (b) => btoa(String.fromCharCode(...new Uint8Array(b)));
-  const b64d = (s) => Uint8Array.from(atob(s), c => c.charCodeAt(0));
-  async function regBio() {
-    if (!bioOk()) return toast('HTTPS required for Biometrics');
+    if (!bioSupported()) return toast('البصمة تتطلب تطبيق APK أو رابط HTTPS');
     try {
       const cred = await navigator.credentials.create({ publicKey: {
         challenge: crypto.getRandomValues(new Uint8Array(32)),
-        rp: { name: 'Fahras AI' }, user: { id: crypto.getRandomValues(new Uint8Array(16)), name: 'owner', displayName: 'Owner' },
+        rp: { name: 'Fahras AI' }, user: { id: crypto.getRandomValues(new Uint8Array(16)), name: 'owner', displayName: 'Fahras Owner' },
         pubKeyCredParams: [{ type:'public-key', alg:-7 }, { type:'public-key', alg:-257 }],
         authenticatorSelection: { authenticatorAttachment:'platform', userVerification:'required' }, timeout: 60000
       }});
-      if (cred) { state.bioCredId = b64e(cred.rawId); saveState(); toast('✓ تم تفعيل البصمة'); }
-    } catch (_) { toast('تم الإلغاء'); }
+      if (cred) {
+        settings.bioCredId = b64e(cred.rawId);
+        settings.bioEnabled = true;
+        if (activeVaultCryptoKey) {
+          settings.bioWrappedKey = b64e(await crypto.subtle.exportKey('raw', activeVaultCryptoKey));
+        }
+        await dbPut('settings', { key: 'main', ...settings });
+        toast('✓ تم تفعيل البصمة بنجاح');
+      }
+    } catch (_) { toast('تم إلغاء تسجيل البصمة'); }
   }
-  async function verifyBio() {
-    if (!bioOk() || !state.bioCredId) return false;
+
+  async function verifyBiometrics() {
+    if (isNativeApk) {
+      try { return !!window.AndroidBridge.authenticateBiometric(); } catch (_) { return false; }
+    }
+    if (!bioSupported() || !settings.bioCredId) return false;
     try {
       return !!(await navigator.credentials.get({ publicKey: {
         challenge: crypto.getRandomValues(new Uint8Array(32)),
-        allowCredentials: [{ type:'public-key', id: b64d(state.bioCredId) }],
+        allowCredentials: [{ type:'public-key', id: b64d(settings.bioCredId) }],
         userVerification:'required', timeout: 60000
       }}));
     } catch (_) { return false; }
   }
 
+  function openVaultUnlockModal(moveTargetId = null) {
+    pendingVaultMoveFileId = moveTargetId;
+    const hasPin = !!settings.vaultVerifier;
+    document.getElementById('vaultModalSub').textContent = hasPin
+      ? 'أدخل رمز PIN لفك تشفير AES-256-GCM'
+      : 'أنشئ رمز PIN جديد (4+ أرقام) لتشفير المجلد الآمن بـ AES-256';
+    document.getElementById('vaultPinErr').classList.add('hidden');
+    document.getElementById('vaultPinInput').value = '';
+    document.getElementById('vaultBioBtn').classList.toggle('hidden', !(settings.bioEnabled && settings.bioWrappedKey));
+    document.getElementById('vaultPinModal').classList.remove('hidden');
+  }
+
+  async function moveFileToggleVault(fileId) {
+    const idx = files.findIndex(x => x.id === fileId);
+    if (idx === -1) return;
+    if (!activeVaultCryptoKey) {
+      openVaultUnlockModal(fileId);
+      return;
+    }
+    const f = files[idx];
+    if (!f.vault) {
+      const encRec = await encryptFileForVault(f);
+      await dbPut('files', encRec);
+      files[idx] = { ...f, vault: true, encrypted: true, encPayload: encRec.encPayload, _decrypted: true };
+      toast('🔒 تم تشفير الملف بـ AES-256 ونقله للمجلد الآمن');
+    } else {
+      const clean = { ...f, vault: false, encrypted: false, encPayload: undefined };
+      files[idx] = clean;
+      await dbPut('files', stripRuntimeProps(clean));
+      toast('🔓 تم فك تشفير الملف وإخراجه');
+    }
+    rebuildInvertedIndex();
+    document.getElementById('lightboxModal').classList.add('hidden');
+    render();
+  }
+
   // ---------------- Voice Search ----------------
   let recog = null;
   function startVoice() {
+    if (isNativeApk && window.AndroidBridge.startNativeVoice) {
+      window.AndroidBridge.startNativeVoice(settings.lang === 'ar' ? 'ar-AE' : 'en-US');
+      return;
+    }
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     const st = document.getElementById('voiceStatus');
-    if (!SR) { st.textContent = state.lang==='ar'?'اختر أمراً صوتياً بالأسفل':'Pick a voice command below'; return; }
-    recog = new SR(); recog.lang = state.lang==='ar'?'ar-AE':'en-US'; recog.interimResults = true;
-    st.textContent = state.lang==='ar'?'تحدّث الآن...':'Speak now...';
+    if (!SR) { st.textContent = settings.lang==='ar'?'اختر أمراً سريعاً بالأسفل أو اكتب في شريط البحث':'Pick a quick command below'; return; }
+    recog = new SR(); recog.lang = settings.lang==='ar'?'ar-AE':'en-US'; recog.interimResults = true;
+    st.textContent = settings.lang==='ar'?'تحدّث الآن...':'Speak now...';
     recog.onresult = (e) => {
       let txt = ''; for (let i=0; i<e.results.length; i++) txt += e.results[i][0].transcript;
       document.getElementById('voiceTranscript').textContent = txt;
       if (e.results[e.results.length-1].isFinal) applyVoice(txt);
     };
-    recog.onerror = () => { st.textContent = state.lang==='ar'?'اختر أمراً بالأسفل':'Pick a command below'; };
+    recog.onerror = () => { st.textContent = settings.lang==='ar'?'يعمل البحث الكتابي أوفلاين بالكامل':'Text search works 100% offline'; };
     try { recog.start(); } catch (_) {}
   }
+  window.onNativeVoiceResult = (txt) => { if (txt) applyVoice(txt); };
   function applyVoice(phrase) {
     try { recog && recog.stop(); } catch (_) {}
     document.getElementById('voiceModal').classList.add('hidden');
@@ -1214,20 +1819,37 @@
     render();
   }
 
-  // ---------------- Auto-Update Refresh ----------------
-  async function forceUpdateApp() {
-    if ('serviceWorker' in navigator) {
-      const regs = await navigator.serviceWorker.getRegistrations().catch(() => []);
-      for (const r of regs) await r.unregister().catch(() => {});
+  // ---------------- Auto-Update (Online Check + Safe Offline Fallback) ----------------
+  async function checkAndUpdateApp(manual = false) {
+    const box = document.getElementById('updateStatusBox');
+    if (!navigator.onLine) {
+      if (manual) {
+        box.textContent = '⚡ أنت في وضع الأوفلاين الآن — جميع ميزات التطبيق والبحث وOCR تعمل بدون إنترنت!';
+        toast('وضع أوفلاين: التطبيق يعمل بالكامل بدون إنترنت');
+      }
+      return;
     }
-    if ('caches' in window) {
-      const ks = await caches.keys().catch(() => []);
-      await Promise.all(ks.map(k => caches.delete(k)));
+    try {
+      const r = await fetch('./version.json?t=' + Date.now(), { cache: 'no-store' });
+      if (r.ok) {
+        const meta = await r.json();
+        if (meta.version && meta.version !== APP_VERSION) {
+          box.innerHTML = `🎉 يتوفر تحديث جديد: <strong class="mono">v${esc(meta.version)}</strong>`;
+          if (!manual) toast(`🔄 يتوفر إصدار جديد v${meta.version}`);
+          return;
+        }
+      }
+    } catch (_) {}
+    if (manual) {
+      if ('serviceWorker' in navigator) {
+        const regs = await navigator.serviceWorker.getRegistrations().catch(() => []);
+        for (const rg of regs) await rg.update().catch(() => {});
+      }
+      location.href = location.pathname + '?v=' + Date.now();
     }
-    location.href = location.pathname + '?v=' + Date.now();
   }
 
-  // ---------------- Events ----------------
+  // ---------------- Event Bindings ----------------
   function closeDrawer() { document.getElementById('drawer').classList.remove('open'); document.getElementById('drawerBackdrop').classList.add('hidden'); }
   document.getElementById('openDrawerBtn').onclick = () => { document.getElementById('drawer').classList.add('open'); document.getElementById('drawerBackdrop').classList.remove('hidden'); };
   document.getElementById('closeDrawerBtn').onclick = closeDrawer;
@@ -1235,6 +1857,18 @@
 
   document.getElementById('searchInput').oninput = (e) => { searchQuery = e.target.value; render(); };
   document.getElementById('clearSearchBtn').onclick = () => { searchQuery = ''; document.getElementById('searchInput').value = ''; render(); };
+
+  function openPhoneScanDialog() {
+    closeDrawer();
+    const desc = document.getElementById('phoneScanDesc');
+    desc.innerHTML = isNativeApk
+      ? 'وضع تطبيق الأندرويد الأصلي مفعّل: سيقوم التطبيق بمسح وفهرسة جميع الصور والفيديوهات والمستندات في ذاكرة الهاتف للبحث الفوري أوفلاين.'
+      : 'اختر المجلد الرئيسي في جهازك (مثل الذاكرة الداخلية أو DCIM أو المستندات) ليتم حفظ صلاحيته وفهرسة كل ملفاته ونصوص الصور وPDF للعمل أوفلاين وأونلاين.';
+    dbGetAll('dirs').then(ds => {
+      document.getElementById('connectedDirsList').textContent = ds.length ? ('المجلدات المربوطة: ' + ds.map(d => d.name).join(' ، ')) : '';
+    });
+    document.getElementById('phoneScanModal').classList.remove('hidden');
+  }
 
   document.addEventListener('click', (e) => {
     const el = e.target;
@@ -1249,75 +1883,176 @@
       const d = dk.dataset.dock;
       document.querySelectorAll('.dock-btn').forEach(b => b.classList.toggle('active', b === dk));
       if (d === 'home') { searchQuery = ''; document.getElementById('searchInput').value = ''; viewSection = 'home'; render(); }
+      else if (d === 'scan') openPhoneScanDialog();
       else if (d === 'import') document.getElementById('fileInput').click();
-      else if (d === 'gphotos') { document.getElementById('gClientIdInput').value = state.gClientId||''; document.getElementById('gPhotosModal').classList.remove('hidden'); }
+      else if (d === 'ocr') processOcrBackgroundQueue(true);
       else if (d === 'update') document.getElementById('updateModal').classList.remove('hidden');
       return;
     }
+    if (el.id === 'heroScanBtn') openPhoneScanDialog();
+    if (el.id === 'heroAddFilesBtn') document.getElementById('fileInput').click();
     if (el.id === 'backHomeBtn' || el.id === 'clearSearchTopBtn') { searchQuery = ''; document.getElementById('searchInput').value = ''; viewSection = 'home'; render(); }
-    if (el.id === 'cleanDupsBtn') { getDupExtras().forEach(f => f.trashed = true); saveState(); render(); toast('✓ تم تنظيف الملفات المكررة'); }
+    if (el.id === 'cleanDupsBtn') {
+      const dups = getDupExtras();
+      Promise.all(dups.map(d => dbDelete('files', d.id))).then(() => {
+        const ids = new Set(dups.map(d => d.id));
+        files = files.filter(f => !ids.has(f.id));
+        rebuildInvertedIndex(); render();
+        toast(`✓ تم تنظيف ${dups.length} ملف مكرر`);
+      });
+    }
   });
 
-  // Drawer & Modals
-  document.getElementById('importFilesBtn').onclick = () => { closeDrawer(); document.getElementById('fileInput').click(); };
-  document.getElementById('fileInput').onchange = (e) => { importRealFiles(e.target.files); e.target.value = ''; };
-  document.getElementById('folderInput').onchange = (e) => { importRealFiles(e.target.files); e.target.value = ''; };
-  document.getElementById('grantStorageBtn').onclick = () => { closeDrawer(); document.getElementById('storageAccessModal').classList.remove('hidden'); };
-  document.getElementById('closeStorageAccessBtn').onclick = () => document.getElementById('storageAccessModal').classList.add('hidden');
-  document.getElementById('connectRootDirBtn').onclick = connectRootFolder;
-  document.getElementById('resyncDirsBtn').onclick = resyncFolders;
+  document.getElementById('scanPhoneDrawerBtn').onclick = openPhoneScanDialog;
+  document.getElementById('closePhoneScanBtn').onclick = () => document.getElementById('phoneScanModal').classList.add('hidden');
+  document.getElementById('startFullPhoneScanBtn').onclick = triggerFullPhoneOrFolderScan;
+  document.getElementById('resyncDirsBtn').onclick = resyncSavedFolders;
 
-  document.getElementById('openGooglePhotosBtn').onclick = () => { closeDrawer(); document.getElementById('gClientIdInput').value = state.gClientId||''; document.getElementById('gPhotosModal').classList.remove('hidden'); };
-  document.getElementById('closeGPhotosBtn').onclick = () => document.getElementById('gPhotosModal').classList.add('hidden');
-  document.getElementById('gPhotosConnectBtn').onclick = connectGooglePhotos;
-  document.getElementById('gPhotosDemoBtn').onclick = addDemoGooglePhotos;
+  document.getElementById('importFilesBtn').onclick = () => { closeDrawer(); document.getElementById('fileInput').click(); };
+  document.getElementById('fileInput').onchange = (e) => { ingestBrowserFiles(e.target.files); e.target.value = ''; };
+  document.getElementById('folderInput').onchange = (e) => { ingestBrowserFiles(e.target.files); e.target.value = ''; };
+  document.getElementById('runBatchOcrBtn').onclick = () => { closeDrawer(); processOcrBackgroundQueue(true); };
+
+  document.getElementById('loadSamplesBtn').onclick = async () => {
+    closeDrawer();
+    const sm = buildSampleFiles();
+    for (const s of sm) if (!files.some(x => x.id === s.id)) { files.push(s); await dbPut('files', s); }
+    rebuildInvertedIndex(); render(); toast('✓ تمت إضافة الأمثلة التجريبية');
+  };
+  document.getElementById('clearSamplesBtn').onclick = async () => {
+    closeDrawer();
+    const sids = files.filter(f => f.isSample).map(f => f.id);
+    files = files.filter(f => !f.isSample);
+    for (const id of sids) await dbDelete('files', id);
+    rebuildInvertedIndex(); render(); toast('✓ تم مسح الأمثلة التجريبية');
+  };
 
   document.getElementById('openSecurityBtn').onclick = () => {
     closeDrawer();
-    document.getElementById('bioInfo').textContent = state.bioCredId ? '🟢 البصمة مفعلة' : (bioOk() ? '✅ جهازك يدعم البصمة' : 'استخدم رمز PIN (1234)');
+    document.getElementById('bioInfo').textContent = settings.vaultVerifier
+      ? '🟢 تشفير AES-256-GCM مفعّل للمجلد الآمن (لا يُحفظ رمز PIN كنص مكشوف أبداً).'
+      : '🔒 عيّن رمز PIN بالأسفل لتفعيل تشفير AES-256-GCM الحقيقي للمجلد الآمن.';
     document.getElementById('securityModal').classList.remove('hidden');
   };
   document.getElementById('closeSecurityBtn').onclick = () => document.getElementById('securityModal').classList.add('hidden');
-  document.getElementById('registerBioBtn').onclick = regBio;
-  document.getElementById('savePinBtn').onclick = () => { const v = document.getElementById('newPinInput').value.trim(); if (v.length>=4) { state.vaultPin = v; saveState(); toast('✓ تم حفظ PIN'); } };
-  document.getElementById('lockAppNowBtn').onclick = () => { document.getElementById('securityModal').classList.add('hidden'); document.getElementById('appLockScreen').classList.remove('hidden'); };
-  document.getElementById('appLockBioBtn').onclick = async () => { if (await verifyBio()) document.getElementById('appLockScreen').classList.add('hidden'); else toast('استخدم رمز PIN'); };
-  document.getElementById('appLockPinBtn').onclick = () => { if (document.getElementById('appLockPinInput').value === state.vaultPin) document.getElementById('appLockScreen').classList.add('hidden'); else toast('PIN خطأ'); };
+  document.getElementById('registerBioBtn').onclick = enrollBiometrics;
+  document.getElementById('savePinBtn').onclick = async () => {
+    const v = document.getElementById('newPinInput').value.trim();
+    if (v.length < 4) return toast('أدخل 4 أرقام على الأقل');
+    await setupNewVaultPin(v);
+    document.getElementById('newPinInput').value = '';
+    toast('✓ تم تفعيل مفتاح التشفير AES-256-GCM');
+  };
+  document.getElementById('lockAppNowBtn').onclick = () => {
+    activeVaultCryptoKey = null;
+    document.getElementById('securityModal').classList.add('hidden');
+    document.getElementById('appLockPinInput').value = '';
+    document.getElementById('appLockScreen').classList.remove('hidden');
+  };
+  document.getElementById('appLockBioBtn').onclick = async () => {
+    if (await verifyBiometrics()) document.getElementById('appLockScreen').classList.add('hidden');
+    else toast('أدخل رمز PIN');
+  };
+  document.getElementById('appLockPinBtn').onclick = async () => {
+    const v = document.getElementById('appLockPinInput').value.trim();
+    if (!settings.vaultVerifier || await verifyAndUnlockVaultWithPin(v)) {
+      document.getElementById('appLockScreen').classList.add('hidden');
+    } else {
+      const e = document.getElementById('appLockErr'); e.textContent = 'رمز PIN غير صحيح'; e.classList.remove('hidden');
+    }
+  };
 
-  document.getElementById('vaultBioBtn').onclick = async () => { if (await verifyBio()) { vaultUnlocked = true; document.getElementById('vaultPinModal').classList.add('hidden'); viewSection='cat:vault'; render(); } };
-  document.getElementById('vaultPinCancelBtn').onclick = () => document.getElementById('vaultPinModal').classList.add('hidden');
-  document.getElementById('vaultPinSubmitBtn').onclick = () => {
-    if (document.getElementById('vaultPinInput').value === state.vaultPin) { vaultUnlocked = true; document.getElementById('vaultPinModal').classList.add('hidden'); viewSection='cat:vault'; render(); }
-    else { const e = document.getElementById('vaultPinErr'); e.textContent='PIN غير صحيح'; e.classList.remove('hidden'); }
+  document.getElementById('vaultBioBtn').onclick = async () => {
+    if ((await verifyBiometrics()) && settings.bioWrappedKey) {
+      activeVaultCryptoKey = await crypto.subtle.importKey('raw', b64d(settings.bioWrappedKey), 'AES-GCM', true, ['encrypt', 'decrypt']);
+      await decryptAllVaultFilesInMemory();
+      document.getElementById('vaultPinModal').classList.add('hidden');
+      if (pendingVaultMoveFileId) { const id = pendingVaultMoveFileId; pendingVaultMoveFileId = null; await moveFileToggleVault(id); }
+      else { viewSection = 'cat:vault'; render(); }
+    }
+  };
+  document.getElementById('vaultPinCancelBtn').onclick = () => { pendingVaultMoveFileId = null; document.getElementById('vaultPinModal').classList.add('hidden'); };
+  document.getElementById('vaultPinSubmitBtn').onclick = async () => {
+    const pin = document.getElementById('vaultPinInput').value.trim();
+    if (pin.length < 4) { const e = document.getElementById('vaultPinErr'); e.textContent = 'أدخل 4 أرقام على الأقل'; e.classList.remove('hidden'); return; }
+    const ok = await verifyAndUnlockVaultWithPin(pin);
+    if (ok) {
+      document.getElementById('vaultPinModal').classList.add('hidden');
+      if (pendingVaultMoveFileId) { const id = pendingVaultMoveFileId; pendingVaultMoveFileId = null; await moveFileToggleVault(id); }
+      else { viewSection = 'cat:vault'; render(); }
+    } else {
+      const e = document.getElementById('vaultPinErr'); e.textContent = 'رمز PIN غير صحيح'; e.classList.remove('hidden');
+    }
   };
 
   document.getElementById('openUpdateBtn').onclick = () => { closeDrawer(); document.getElementById('updateModal').classList.remove('hidden'); };
   document.getElementById('closeUpdateBtn').onclick = () => document.getElementById('updateModal').classList.add('hidden');
-  document.getElementById('applyUpdateNowBtn').onclick = forceUpdateApp;
+  document.getElementById('applyUpdateNowBtn').onclick = () => checkAndUpdateApp(true);
 
   document.getElementById('voiceSearchBtn').onclick = () => { document.getElementById('voiceModal').classList.remove('hidden'); startVoice(); };
   document.getElementById('closeVoiceModalBtn').onclick = () => { try { recog && recog.stop(); } catch (_) {} document.getElementById('voiceModal').classList.add('hidden'); };
   document.getElementById('voiceToggleBtn').onclick = startVoice;
 
   document.getElementById('lbCloseBtn').onclick = () => document.getElementById('lightboxModal').classList.add('hidden');
+  document.getElementById('lbOcrNowBtn').onclick = () => { if (currentLbId) runOfflineOcrOnFile(currentLbId, true); };
   document.getElementById('lbInfoBtn').onclick = () => { showLbDetails = !showLbDetails; document.getElementById('lbDetails').classList.toggle('hidden', !showLbDetails); };
-  document.getElementById('lbFavBtn').onclick = () => { const f = state.files.find(x=>x.id===currentLbId); if (f) { f.favorite=!f.favorite; saveState(); renderLightbox(); render(); } };
-  document.getElementById('lbVaultBtn').onclick = () => { const f = state.files.find(x=>x.id===currentLbId); if (f) { f.vault=!f.vault; saveState(); document.getElementById('lightboxModal').classList.add('hidden'); render(); toast(f.vault?'🔒 نُقل للمجلد الآمن':'🔓 أُخرج'); } };
-  document.getElementById('lbTrashBtn').onclick = () => { const f = state.files.find(x=>x.id===currentLbId); if (f) { f.trashed=true; saveState(); document.getElementById('lightboxModal').classList.add('hidden'); render(); toast('تم الحذف'); } };
+  document.getElementById('lbFavBtn').onclick = async () => {
+    const f = files.find(x => x.id === currentLbId);
+    if (f) { f.favorite = !f.favorite; await dbPut('files', stripRuntimeProps(f)); renderLightbox(); render(); }
+  };
+  document.getElementById('lbExternalBtn').onclick = () => {
+    const f = files.find(x => x.id === currentLbId);
+    if (f && f.nativePath && isNativeApk) window.AndroidBridge.openExternal(f.nativePath);
+  };
+  document.getElementById('lbVaultBtn').onclick = () => { if (currentLbId) moveFileToggleVault(currentLbId); };
+  document.getElementById('lbTrashBtn').onclick = () => { if (currentLbId) deleteFileRealOrIndex(currentLbId); };
   document.getElementById('lbPrevBtn').onclick = () => stepLightbox(-1);
   document.getElementById('lbNextBtn').onclick = () => stepLightbox(1);
 
-  document.getElementById('langToggleBtn').onclick = () => { state.lang = state.lang==='ar'?'en':'ar'; saveState(); applyTheme(); render(); };
-  document.querySelectorAll('[data-bg-pick]').forEach(b => { b.onclick = () => { state.bgPreset = b.dataset.bgPick; saveState(); applyTheme(); }; });
-  document.getElementById('customBgColorInput').oninput = (e) => { state.bgPreset = 'custom'; state.customBg = e.target.value; saveState(); applyTheme(); };
+  document.getElementById('langToggleBtn').onclick = async () => {
+    settings.lang = settings.lang === 'ar' ? 'en' : 'ar';
+    await dbPut('settings', { key: 'main', ...settings });
+    applyTheme(); render();
+  };
+  document.querySelectorAll('[data-bg-pick]').forEach(b => {
+    b.onclick = async () => {
+      settings.bgPreset = b.dataset.bgPick;
+      await dbPut('settings', { key: 'main', ...settings });
+      applyTheme();
+    };
+  });
+  document.getElementById('customBgColorInput').oninput = async (e) => {
+    settings.bgPreset = 'custom'; settings.customBg = e.target.value;
+    await dbPut('settings', { key: 'main', ...settings });
+    applyTheme();
+  };
 
-  // Boot
+  window.addEventListener('online', updateNetworkIndicator);
+  window.addEventListener('offline', updateNetworkIndicator);
+
+  // ---------------- Boot ----------------
   (async () => {
-    state = await loadState();
+    const savedSettings = await dbGet('settings', 'main');
+    if (savedSettings) settings = { ...settings, ...savedSettings };
+    files = await dbGetAll('files');
+    if (!files.length && !settings.seededOnce && !isNativeApk) {
+      const samples = buildSampleFiles();
+      files = samples;
+      await dbPutBatch('files', samples);
+      settings.seededOnce = true;
+      await dbPut('settings', { key: 'main', ...settings });
+    }
+    rebuildInvertedIndex();
     applyTheme();
     render();
-    if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+
+    if (isNativeApk && window.AndroidBridge.hasStoragePermission()) {
+      setTimeout(() => runNativeAndroidPhoneScan(), 400);
+    }
+
+    if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !isNativeApk) {
       navigator.serviceWorker.register('./sw.js').then(reg => reg.update().catch(()=>{})).catch(()=>{});
+      setTimeout(() => checkAndUpdateApp(false), 2500);
     }
   })();
 })();

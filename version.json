@@ -1,14 +1,11 @@
 {
-  "version": "2.3.0",
+  "version": "4.0.0",
   "releasedAt": "2026-12-31",
   "highlights_ar": [
-    "إظهار الصور الأصلية الحقيقية بدلاً من الصور الرمزية مع حفظها محلياً",
-    "عارض صور وملفات بلمسة واحدة (Lightbox) أجمل وأسهل مع التنقل بالسهمين",
-    "تأكيد الخلفية الفاتحة الزجاجية افتراضياً مع التحديث التلقائي الفوري"
-  ],
-  "highlights_en": [
-    "Real original photos displayed & persisted locally instead of symbolic icons",
-    "Cleaner, prettier 1-tap Lightbox viewer with next/prev navigation",
-    "Guaranteed Light Glassmorphic theme by default with instant auto-update"
+    "عمل كامل 100% أوفلاين وأونلاين بدون صور Google",
+    "تطبيق أندرويد أصلي APK للبحث الشامل في كل ملفات الهاتف مباشرة",
+    "قارئ نصوص الصور (OCR عربي + إنجليزي) وقارئ ومعاين ملفات PDF أوفلاين بالكامل",
+    "تشفير عسكري حقيقي AES-256-GCM للمجلد الآمن",
+    "قاعدة بيانات IndexedDB منفصلة لكل ملف تدعم آلاف الملفات وتشغيل الفيديو والصوت أوفلاين"
   ]
 }

@@ -1,0 +1,398 @@
+package com.fahras.ai;
+
+import android.Manifest;
+import android.app.Activity;
+import android.app.KeyguardManager;
+import android.content.Context;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.media.ThumbnailUtils;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.Environment;
+import android.os.StrictMode;
+import android.provider.MediaStore;
+import android.provider.Settings;
+import android.speech.RecognizerIntent;
+import android.webkit.JavascriptInterface;
+import android.webkit.PermissionRequest;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.InputStream;
+import java.net.URLConnection;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+public class MainActivity extends Activity {
+    private static final int REQ_FILE_CHOOSER = 1001;
+    private static final int REQ_VOICE = 1002;
+    private static final int REQ_PERMS = 1003;
+    private static final int REQ_KEYGUARD = 1004;
+
+    private WebView webView;
+    private ValueCallback<Uri[]> filePathCallback;
+    private boolean deviceUnlockedSession = false;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        StrictMode.VmPolicy.Builder builder = new StrictMode.VmPolicy.Builder();
+        StrictMode.setVmPolicy(builder.build());
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            getWindow().setStatusBarColor(0xFFF3F6FB);
+            getWindow().getDecorView().setSystemUiVisibility(0x00002000); // SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
+        }
+
+        webView = new WebView(this);
+        WebSettings ws = webView.getSettings();
+        ws.setJavaScriptEnabled(true);
+        ws.setDomStorageEnabled(true);
+        ws.setDatabaseEnabled(true);
+        ws.setAllowFileAccess(false);
+        ws.setMediaPlaybackRequiresUserGesture(false);
+        ws.setCacheMode(WebSettings.LOAD_DEFAULT);
+
+        webView.addJavascriptInterface(new AndroidBridge(), "AndroidBridge");
+
+        webView.setWebViewClient(new WebViewClient() {
+            @Override
+            public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                Uri uri = request.getUrl();
+                if (uri == null || !"fahras.local".equals(uri.getHost())) {
+                    return super.shouldInterceptRequest(view, request);
+                }
+                String path = uri.getPath();
+                if (path == null || path.equals("/") || path.isEmpty()) {
+                    path = "/index.html";
+                }
+                if ("/__phone__".equals(path)) {
+                    return servePhoneFile(uri.getQueryParameter("path"));
+                }
+                if ("/__thumb__".equals(path)) {
+                    return serveNativeThumb(uri.getQueryParameter("path"));
+                }
+                String assetPath = path.startsWith("/") ? path.substring(1) : path;
+                return serveBundledAsset(assetPath);
+            }
+        });
+
+        webView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
+                if (filePathCallback != null) filePathCallback.onReceiveValue(null);
+                filePathCallback = callback;
+                try {
+                    Intent intent = params.createIntent();
+                    intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+                    startActivityForResult(intent, REQ_FILE_CHOOSER);
+                    return true;
+                } catch (Exception e) {
+                    filePathCallback = null;
+                    return false;
+                }
+            }
+
+            @Override
+            public void onPermissionRequest(final PermissionRequest request) {
+                request.grant(request.getResources());
+            }
+        });
+
+        setContentView(webView);
+        webView.loadUrl("https://fahras.local/index.html");
+    }
+
+    private Map<String, String> corsHeaders() {
+        Map<String, String> h = new HashMap<>();
+        h.put("Access-Control-Allow-Origin", "*");
+        h.put("Cache-Control", "no-cache");
+        return h;
+    }
+
+    private String guessMime(String name) {
+        String lower = name.toLowerCase();
+        if (lower.endsWith(".html")) return "text/html";
+        if (lower.endsWith(".js")) return "application/javascript";
+        if (lower.endsWith(".json")) return "application/json";
+        if (lower.endsWith(".svg")) return "image/svg+xml";
+        if (lower.endsWith(".jpg") || lower.endsWith(".jpeg")) return "image/jpeg";
+        if (lower.endsWith(".png")) return "image/png";
+        if (lower.endsWith(".webp")) return "image/webp";
+        if (lower.endsWith(".pdf")) return "application/pdf";
+        if (lower.endsWith(".mp4")) return "video/mp4";
+        if (lower.endsWith(".mp3")) return "audio/mpeg";
+        if (lower.endsWith(".m4a")) return "audio/mp4";
+        if (lower.endsWith(".wasm")) return "application/wasm";
+        if (lower.endsWith(".gz")) return "application/octet-stream";
+        String g = URLConnection.guessContentTypeFromName(name);
+        return g != null ? g : "application/octet-stream";
+    }
+
+    private WebResourceResponse serveBundledAsset(String assetPath) {
+        try {
+            InputStream is = getAssets().open(assetPath);
+            String mime = guessMime(assetPath);
+            String enc = mime.startsWith("text/") || mime.contains("javascript") || mime.contains("json") ? "UTF-8" : null;
+            return new WebResourceResponse(mime, enc, 200, "OK", corsHeaders(), is);
+        } catch (Exception e) {
+            return new WebResourceResponse("text/plain", "UTF-8", 404, "Not Found", corsHeaders(),
+                    new ByteArrayInputStream("Not found".getBytes()));
+        }
+    }
+
+    private boolean isSafeStoragePath(String p) {
+        if (p == null) return false;
+        try {
+            String canon = new File(p).getCanonicalPath();
+            String extRoot = Environment.getExternalStorageDirectory().getCanonicalPath();
+            return canon.startsWith(extRoot) || canon.startsWith("/storage/") || canon.startsWith("/sdcard/");
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    private WebResourceResponse servePhoneFile(String filePath) {
+        if (!isSafeStoragePath(filePath)) {
+            return new WebResourceResponse("text/plain", "UTF-8", 403, "Forbidden", corsHeaders(),
+                    new ByteArrayInputStream("Forbidden".getBytes()));
+        }
+        try {
+            File f = new File(filePath);
+            InputStream is = new FileInputStream(f);
+            return new WebResourceResponse(guessMime(f.getName()), null, 200, "OK", corsHeaders(), is);
+        } catch (Exception e) {
+            return new WebResourceResponse("text/plain", "UTF-8", 404, "Missing", corsHeaders(),
+                    new ByteArrayInputStream("Missing".getBytes()));
+        }
+    }
+
+    private WebResourceResponse serveNativeThumb(String filePath) {
+        if (!isSafeStoragePath(filePath)) return serveBundledAsset("icon.svg");
+        try {
+            File f = new File(filePath);
+            String lower = f.getName().toLowerCase();
+            Bitmap bmp = null;
+            if (lower.endsWith(".mp4") || lower.endsWith(".mov") || lower.endsWith(".mkv") || lower.endsWith(".3gp")) {
+                bmp = ThumbnailUtils.createVideoThumbnail(filePath, MediaStore.Images.Thumbnails.MINI_KIND);
+            } else {
+                BitmapFactory.Options opts = new BitmapFactory.Options();
+                opts.inJustDecodeBounds = true;
+                BitmapFactory.decodeFile(filePath, opts);
+                int sample = 1;
+                int maxDim = Math.max(opts.outWidth, opts.outHeight);
+                while (maxDim / sample > 480) sample *= 2;
+                opts.inJustDecodeBounds = false;
+                opts.inSampleSize = sample;
+                bmp = BitmapFactory.decodeFile(filePath, opts);
+            }
+            if (bmp != null) {
+                ByteArrayOutputStream bos = new ByteArrayOutputStream();
+                bmp.compress(Bitmap.CompressFormat.JPEG, 76, bos);
+                bmp.recycle();
+                return new WebResourceResponse("image/jpeg", null, 200, "OK", corsHeaders(),
+                        new ByteArrayInputStream(bos.toByteArray()));
+            }
+        } catch (Exception ignored) {}
+        return serveBundledAsset("icon.svg");
+    }
+
+    public class AndroidBridge {
+        @JavascriptInterface
+        public boolean hasStoragePermission() {
+            if (Build.VERSION.SDK_INT >= 30) {
+                if (Environment.isExternalStorageManager()) return true;
+            }
+            if (Build.VERSION.SDK_INT >= 33) {
+                return checkSelfPermission(Manifest.permission.READ_MEDIA_IMAGES) == PackageManager.PERMISSION_GRANTED;
+            }
+            return checkSelfPermission(Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED;
+        }
+
+        @JavascriptInterface
+        public void requestStoragePermission() {
+            if (Build.VERSION.SDK_INT >= 30 && !Environment.isExternalStorageManager()) {
+                try {
+                    Intent i = new Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION);
+                    i.setData(Uri.parse("package:" + getPackageName()));
+                    startActivity(i);
+                    return;
+                } catch (Exception e) {
+                    try {
+                        startActivity(new Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION));
+                        return;
+                    } catch (Exception ignored) {}
+                }
+            }
+            if (Build.VERSION.SDK_INT >= 33) {
+                requestPermissions(new String[]{
+                        Manifest.permission.READ_MEDIA_IMAGES,
+                        Manifest.permission.READ_MEDIA_VIDEO,
+                        Manifest.permission.READ_MEDIA_AUDIO
+                }, REQ_PERMS);
+            } else {
+                requestPermissions(new String[]{
+                        Manifest.permission.READ_EXTERNAL_STORAGE,
+                        Manifest.permission.WRITE_EXTERNAL_STORAGE
+                }, REQ_PERMS);
+            }
+        }
+
+        @JavascriptInterface
+        public String scanPhoneFiles() {
+            try {
+                File root = Environment.getExternalStorageDirectory();
+                List<File> found = new ArrayList<>();
+                walkDir(root, found, 0);
+                Collections.sort(found, new Comparator<File>() {
+                    @Override
+                    public int compare(File a, File b) {
+                        return Long.compare(b.lastModified(), a.lastModified());
+                    }
+                });
+                int limit = Math.min(found.size(), 4000);
+                String rootPath = root.getAbsolutePath();
+                JSONArray arr = new JSONArray();
+                for (int i = 0; i < limit; i++) {
+                    File f = found.get(i);
+                    String parent = f.getParent() != null ? f.getParent() : "";
+                    String relFolder = parent.startsWith(rootPath) ? parent.substring(rootPath.length()) : parent;
+                    if (relFolder.startsWith("/")) relFolder = relFolder.substring(1);
+                    if (relFolder.isEmpty()) relFolder = "Internal Storage";
+                    JSONObject obj = new JSONObject();
+                    obj.put("name", f.getName());
+                    obj.put("path", f.getAbsolutePath());
+                    obj.put("folder", relFolder);
+                    obj.put("size", f.length());
+                    obj.put("mtime", f.lastModified());
+                    arr.put(obj);
+                }
+                return arr.toString();
+            } catch (Exception e) {
+                return "[]";
+            }
+        }
+
+        private void walkDir(File dir, List<File> out, int depth) {
+            if (dir == null || depth > 7 || out.size() >= 6000) return;
+            String dName = dir.getName();
+            if (dName.startsWith(".") || "obb".equalsIgnoreCase(dName) || "cache".equalsIgnoreCase(dName)) return;
+            if (depth == 1 && "Android".equals(dName)) return;
+            File[] list = dir.listFiles();
+            if (list == null) return;
+            for (File f : list) {
+                if (f.getName().startsWith(".")) continue;
+                if (f.isDirectory()) {
+                    walkDir(f, out, depth + 1);
+                } else if (f.length() > 0) {
+                    out.add(f);
+                }
+            }
+        }
+
+        @JavascriptInterface
+        public boolean deletePhoneFile(String path) {
+            if (!isSafeStoragePath(path)) return false;
+            try {
+                return new File(path).delete();
+            } catch (Exception e) {
+                return false;
+            }
+        }
+
+        @JavascriptInterface
+        public void openExternal(String path) {
+            if (!isSafeStoragePath(path)) return;
+            try {
+                File f = new File(path);
+                Intent i = new Intent(Intent.ACTION_VIEW);
+                i.setDataAndType(Uri.fromFile(f), guessMime(f.getName()));
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                startActivity(Intent.createChooser(i, f.getName()));
+            } catch (Exception ignored) {}
+        }
+
+        @JavascriptInterface
+        public void startNativeVoice(String lang) {
+            try {
+                Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+                intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+                intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang);
+                startActivityForResult(intent, REQ_VOICE);
+            } catch (Exception ignored) {}
+        }
+
+        @JavascriptInterface
+        public boolean authenticateBiometric() {
+            KeyguardManager km = (KeyguardManager) getSystemService(Context.KEYGUARD_SERVICE);
+            if (km == null || !km.isDeviceSecure()) return true;
+            if (deviceUnlockedSession) return true;
+            Intent i = km.createConfirmDeviceCredentialIntent("فَهْرَس AI", "تحقق بالبصمة أو قفل الشاشة");
+            if (i != null) {
+                startActivityForResult(i, REQ_KEYGUARD);
+            }
+            return deviceUnlockedSession;
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        if (requestCode == REQ_FILE_CHOOSER) {
+            if (filePathCallback == null) return;
+            Uri[] results = null;
+            if (resultCode == Activity.RESULT_OK && data != null) {
+                if (data.getClipData() != null) {
+                    int count = data.getClipData().getItemCount();
+                    results = new Uri[count];
+                    for (int i = 0; i < count; i++) results[i] = data.getClipData().getItemAt(i).getUri();
+                } else if (data.getData() != null) {
+                    results = new Uri[]{data.getData()};
+                }
+            }
+            filePathCallback.onReceiveValue(results);
+            filePathCallback = null;
+        } else if (requestCode == REQ_VOICE && resultCode == Activity.RESULT_OK && data != null) {
+            ArrayList<String> matches = data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
+            if (matches != null && !matches.isEmpty()) {
+                final String spoken = JSONObject.quote(matches.get(0));
+                webView.post(new Runnable() {
+                    @Override
+                    public void run() {
+                        webView.evaluateJavascript("window.onNativeVoiceResult && window.onNativeVoiceResult(" + spoken + ");", null);
+                    }
+                });
+            }
+        } else if (requestCode == REQ_KEYGUARD && resultCode == Activity.RESULT_OK) {
+            deviceUnlockedSession = true;
+        }
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (webView != null && webView.canGoBack()) {
+            webView.goBack();
+        } else {
+            super.onBackPressed();
+        }
+    }
+}
