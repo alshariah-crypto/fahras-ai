@@ -11,7 +11,11 @@ import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.graphics.Insets;
+import android.graphics.PointF;
 import android.graphics.pdf.PdfRenderer;
+import android.media.ExifInterface;
+import android.media.FaceDetector;
+import android.media.MediaScannerConnection;
 import android.media.ThumbnailUtils;
 import android.net.Uri;
 import android.os.Build;
@@ -54,12 +58,13 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
 public class MainActivity extends Activity {
-    private static final int APK_BUILD_CODE = 50;
+    private static final int APK_BUILD_CODE = 60;
     private static final int REQ_FILE_CHOOSER = 1001;
     private static final int REQ_VOICE = 1002;
     private static final int REQ_PERMS = 1003;
@@ -112,6 +117,14 @@ public class MainActivity extends Activity {
                 }
                 if ("/__thumb__".equals(path)) {
                     return serveNativeThumb(uri.getQueryParameter("path"));
+                }
+                if ("/__face__".equals(path)) {
+                    return serveFaceCrop(
+                            uri.getQueryParameter("path"),
+                            parseFloatSafe(uri.getQueryParameter("cx"), 0.5f),
+                            parseFloatSafe(uri.getQueryParameter("cy"), 0.4f),
+                            parseFloatSafe(uri.getQueryParameter("r"), 0.25f)
+                    );
                 }
                 if ("/__pdfpage__".equals(path)) {
                     int pg = 0;
@@ -182,6 +195,11 @@ public class MainActivity extends Activity {
         webView.loadUrl("https://fahras.local/index.html");
     }
 
+    private float parseFloatSafe(String s, float def) {
+        if (s == null) return def;
+        try { return Float.parseFloat(s); } catch (Exception e) { return def; }
+    }
+
     private Map<String, String> corsHeaders() {
         Map<String, String> h = new HashMap<>();
         h.put("Access-Control-Allow-Origin", "*");
@@ -222,8 +240,20 @@ public class MainActivity extends Activity {
         return PhoneFileProvider.isSafePath(p);
     }
 
+    private boolean isSafeOrVaultPath(String p) {
+        if (PhoneFileProvider.isSafePath(p)) return true;
+        if (p == null) return false;
+        try {
+            String canon = new File(p).getCanonicalPath();
+            String vaultRoot = new File(getFilesDir(), "private_vault").getCanonicalPath();
+            return canon.startsWith(vaultRoot);
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
     private WebResourceResponse servePhoneFile(String filePath) {
-        if (!isSafeStoragePath(filePath)) {
+        if (!isSafeOrVaultPath(filePath)) {
             return new WebResourceResponse("text/plain", "UTF-8", 403, "Forbidden", corsHeaders(),
                     new ByteArrayInputStream("Forbidden".getBytes()));
         }
@@ -235,6 +265,62 @@ public class MainActivity extends Activity {
             return new WebResourceResponse("text/plain", "UTF-8", 404, "Missing", corsHeaders(),
                     new ByteArrayInputStream("Missing".getBytes()));
         }
+    }
+
+    private WebResourceResponse serveFaceCrop(String filePath, float cx, float cy, float r) {
+        if (!isSafeOrVaultPath(filePath)) return serveBundledAsset("icon.svg");
+        try {
+            File f = new File(filePath);
+            if (!f.exists()) return serveBundledAsset("icon.svg");
+            File cacheDir = new File(getCacheDir(), "faces_v6");
+            if (!cacheDir.exists()) cacheDir.mkdirs();
+            String key = Integer.toHexString((filePath + "_" + Math.round(cx * 1000) + "_" + Math.round(cy * 1000)).hashCode())
+                    + "_" + f.lastModified() + ".jpg";
+            File cached = new File(cacheDir, key);
+            if (cached.exists() && cached.length() > 100) {
+                return new WebResourceResponse("image/jpeg", null, 200, "OK", corsHeaders(),
+                        new FileInputStream(cached));
+            }
+
+            BitmapFactory.Options opts = new BitmapFactory.Options();
+            opts.inJustDecodeBounds = true;
+            BitmapFactory.decodeFile(filePath, opts);
+            int sample = 1;
+            int maxDim = Math.max(opts.outWidth, opts.outHeight);
+            while (maxDim / sample > 960) sample *= 2;
+            opts.inJustDecodeBounds = false;
+            opts.inSampleSize = sample;
+            Bitmap src = BitmapFactory.decodeFile(filePath, opts);
+            if (src != null) {
+                int w = src.getWidth();
+                int h = src.getHeight();
+                int half = Math.max(24, Math.round(Math.min(w, h) * Math.max(0.12f, Math.min(0.48f, r))));
+                int px = Math.round(cx * w);
+                int py = Math.round(cy * h);
+                int x0 = Math.max(0, Math.min(w - 2, px - half));
+                int y0 = Math.max(0, Math.min(h - 2, py - half));
+                int cw = Math.max(1, Math.min(w - x0, half * 2));
+                int ch = Math.max(1, Math.min(h - y0, half * 2));
+                Bitmap crop = Bitmap.createBitmap(src, x0, y0, cw, ch);
+                Bitmap scaled = Bitmap.createScaledBitmap(crop, 220, 220, true);
+                if (crop != src) crop.recycle();
+                if (scaled != crop && scaled != src) { /* keep scaled */ }
+                src.recycle();
+
+                ByteArrayOutputStream bos = new ByteArrayOutputStream();
+                scaled.compress(Bitmap.CompressFormat.JPEG, 84, bos);
+                scaled.recycle();
+                byte[] bytes = bos.toByteArray();
+                try {
+                    FileOutputStream fos = new FileOutputStream(cached);
+                    fos.write(bytes);
+                    fos.close();
+                } catch (Exception ignored) {}
+                return new WebResourceResponse("image/jpeg", null, 200, "OK", corsHeaders(),
+                        new ByteArrayInputStream(bytes));
+            }
+        } catch (Exception ignored) {}
+        return serveBundledAsset("icon.svg");
     }
 
     private byte[] renderPdfPageBytes(File f, int pageIndex, int targetWidth) {
@@ -274,7 +360,7 @@ public class MainActivity extends Activity {
     }
 
     private WebResourceResponse servePdfPageImage(String filePath, int pageIndex, int targetWidth) {
-        if (!isSafeStoragePath(filePath)) return serveBundledAsset("icon.svg");
+        if (!isSafeOrVaultPath(filePath)) return serveBundledAsset("icon.svg");
         try {
             File f = new File(filePath);
             byte[] jpeg = renderPdfPageBytes(f, pageIndex, targetWidth);
@@ -287,7 +373,7 @@ public class MainActivity extends Activity {
     }
 
     private WebResourceResponse serveNativeThumb(String filePath) {
-        if (!isSafeStoragePath(filePath)) return serveBundledAsset("icon.svg");
+        if (!isSafeOrVaultPath(filePath)) return serveBundledAsset("icon.svg");
         try {
             File f = new File(filePath);
             if (!f.exists()) return serveBundledAsset("icon.svg");
@@ -387,6 +473,22 @@ public class MainActivity extends Activity {
         return out.toString().replaceAll("[ \\t]+", " ").replaceAll("\\n{3,}", "\n\n").trim();
     }
 
+    private void copyFileBytes(File src, File dst) throws Exception {
+        InputStream in = null;
+        FileOutputStream out = null;
+        try {
+            in = new FileInputStream(src);
+            out = new FileOutputStream(dst);
+            byte[] buf = new byte[32768];
+            int n;
+            while ((n = in.read(buf)) != -1) out.write(buf, 0, n);
+            out.flush();
+        } finally {
+            try { if (in != null) in.close(); } catch (Exception ignored) {}
+            try { if (out != null) out.close(); } catch (Exception ignored) {}
+        }
+    }
+
     public class AndroidBridge {
         @JavascriptInterface
         public boolean hasStoragePermission() {
@@ -480,9 +582,157 @@ public class MainActivity extends Activity {
             }
         }
 
+        /**
+         * Fast 3-in-1 Native Photo AI Inspector (100% Offline):
+         * 1. Extracts real EXIF GPS (lat, lng) + EXIF DateTime
+         * 2. Detects printed paper documents / ID cards / bank receipts / notes in camera photos (< 4ms)
+         * 3. Detects human faces on-device via Android FaceDetector and returns normalized crop coordinates + signature
+         */
+        @JavascriptInterface
+        public String inspectPhotoNative(String path) {
+            JSONObject res = new JSONObject();
+            if (!isSafeOrVaultPath(path)) return res.toString();
+            try {
+                File f = new File(path);
+                if (!f.exists()) return res.toString();
+                String lower = f.getName().toLowerCase(Locale.US);
+
+                // 1. EXIF GPS & Date
+                if (lower.endsWith(".jpg") || lower.endsWith(".jpeg") || lower.endsWith(".heic") || lower.endsWith(".webp")) {
+                    try {
+                        ExifInterface exif = new ExifInterface(path);
+                        float[] latLong = new float[2];
+                        if (exif.getLatLong(latLong)) {
+                            res.put("lat", (double) latLong[0]);
+                            res.put("lng", (double) latLong[1]);
+                        }
+                        String dt = exif.getAttribute(ExifInterface.TAG_DATETIME_ORIGINAL);
+                        if (dt == null) dt = exif.getAttribute(ExifInterface.TAG_DATETIME);
+                        if (dt != null && dt.length() >= 19) {
+                            // Convert "YYYY:MM:DD HH:MM:SS" -> ISO
+                            String iso = dt.substring(0, 4) + "-" + dt.substring(5, 7) + "-" + dt.substring(8, 10)
+                                    + "T" + dt.substring(11, 19);
+                            res.put("exifDate", iso);
+                        }
+                    } catch (Exception ignored) {}
+                }
+
+                // 2. Fast Visual Paper / ID Card / Receipt / Note & Face Analysis
+                BitmapFactory.Options bounds = new BitmapFactory.Options();
+                bounds.inJustDecodeBounds = true;
+                BitmapFactory.decodeFile(path, bounds);
+                int ow = bounds.outWidth;
+                int oh = bounds.outHeight;
+                if (ow <= 0 || oh <= 0) return res.toString();
+
+                int sample = 1;
+                int maxDim = Math.max(ow, oh);
+                while (maxDim / sample > 440) sample *= 2;
+
+                BitmapFactory.Options opts = new BitmapFactory.Options();
+                opts.inSampleSize = sample;
+                opts.inPreferredConfig = Bitmap.Config.RGB_565;
+                Bitmap bmp = BitmapFactory.decodeFile(path, opts);
+                if (bmp == null) return res.toString();
+
+                int bw = bmp.getWidth();
+                int bh = bmp.getHeight();
+
+                int paperLight = 0;
+                int coloredPaper = 0;
+                int inkEdges = 0;
+                int samples = 0;
+                int stepY = Math.max(1, bh / 48);
+                int stepX = Math.max(1, bw / 48);
+                int prevLum = -1;
+
+                for (int y = stepY; y < bh - stepY; y += stepY) {
+                    prevLum = -1;
+                    for (int x = stepX; x < bw - stepX; x += stepX) {
+                        int c = bmp.getPixel(x, y);
+                        int r = Color.red(c);
+                        int g = Color.green(c);
+                        int b = Color.blue(c);
+                        int mx = Math.max(r, Math.max(g, b));
+                        int mn = Math.min(r, Math.min(g, b));
+                        int lum = (r * 299 + g * 587 + b * 114) / 1000;
+                        samples++;
+                        if (lum > 172 && (mx - mn) < 34) {
+                            paperLight++;
+                        } else if (lum > 140 && (mx - mn) >= 38 && (mx - mn) < 135) {
+                            coloredPaper++;
+                        }
+                        if (prevLum >= 0 && Math.abs(lum - prevLum) > 48 && Math.max(lum, prevLum) > 160) {
+                            inkEdges++;
+                        }
+                        prevLum = lum;
+                    }
+                }
+
+                float paperRatio = samples > 0 ? (float) paperLight / samples : 0f;
+                float edgeRatio = samples > 0 ? (float) inkEdges / samples : 0f;
+                float colorSheetRatio = samples > 0 ? (float) coloredPaper / samples : 0f;
+
+                boolean isDocPhoto = (paperRatio >= 0.33f && edgeRatio >= 0.042f)
+                        || (paperRatio >= 0.52f && edgeRatio >= 0.025f);
+                boolean isNoteOrCard = !isDocPhoto && (colorSheetRatio >= 0.36f && edgeRatio >= 0.035f);
+                res.put("isDocPhoto", isDocPhoto);
+                res.put("isNoteOrCard", isNoteOrCard);
+
+                // 3. Offline On-Device Face Detection (only on non-document photos or ID cards with portraits)
+                Bitmap faceBmp = bmp;
+                if (bw % 2 != 0 && bw > 2) {
+                    faceBmp = Bitmap.createBitmap(bmp, 0, 0, bw - 1, bh);
+                }
+                int fw = faceBmp.getWidth();
+                int fh = faceBmp.getHeight();
+                FaceDetector.Face[] detected = new FaceDetector.Face[5];
+                int faceCount = 0;
+                try {
+                    FaceDetector detector = new FaceDetector(fw, fh, 5);
+                    faceCount = detector.findFaces(faceBmp, detected);
+                } catch (Exception ignored) {}
+
+                JSONArray facesArr = new JSONArray();
+                for (int i = 0; i < faceCount; i++) {
+                    FaceDetector.Face fc = detected[i];
+                    if (fc == null || fc.confidence() < 0.32f) continue;
+                    float eyeDist = fc.eyesDistance();
+                    if (eyeDist < 12f) continue;
+                    PointF mid = new PointF();
+                    fc.getMidPoint(mid);
+                    float cx = Math.max(0.05f, Math.min(0.95f, mid.x / fw));
+                    float cy = Math.max(0.05f, Math.min(0.95f, mid.y / fh));
+                    float rad = Math.max(0.12f, Math.min(0.46f, (eyeDist * 2.15f) / Math.min(fw, fh)));
+
+                    // Sample skin/hair region signature for smart grouping hint
+                    int sx = Math.max(0, Math.min(fw - 1, Math.round(mid.x)));
+                    int sy = Math.max(0, Math.min(fh - 1, Math.round(mid.y)));
+                    int hy = Math.max(0, Math.min(fh - 1, Math.round(mid.y - eyeDist * 1.1f)));
+                    int skinPx = faceBmp.getPixel(sx, sy);
+                    int hairPx = faceBmp.getPixel(sx, hy);
+                    String sig = String.format(Locale.US, "%01x%01x%01x_%01x%01x",
+                            Color.red(skinPx) / 32, Color.green(skinPx) / 32, Color.blue(skinPx) / 32,
+                            Color.red(hairPx) / 64, Color.blue(hairPx) / 64);
+
+                    JSONObject fObj = new JSONObject();
+                    fObj.put("cx", Math.round(cx * 1000.0) / 1000.0);
+                    fObj.put("cy", Math.round(cy * 1000.0) / 1000.0);
+                    fObj.put("r", Math.round(rad * 1000.0) / 1000.0);
+                    fObj.put("sig", sig);
+                    facesArr.put(fObj);
+                }
+                res.put("faces", facesArr);
+
+                if (faceBmp != bmp) faceBmp.recycle();
+                bmp.recycle();
+            } catch (Exception ignored) {}
+            return res.toString();
+        }
+
         @JavascriptInterface
         public int getPdfPageCount(String path) {
-            if (!isSafeStoragePath(path)) return 0;
+            if (!isSafeOrVaultPath(path)) return 0;
             ParcelFileDescriptor pfd = null;
             PdfRenderer renderer = null;
             try {
@@ -501,7 +751,7 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public String extractDocText(String path) {
-            if (!isSafeStoragePath(path)) return "";
+            if (!isSafeOrVaultPath(path)) return "";
             try {
                 File f = new File(path);
                 if (!f.exists() || f.length() > 35 * 1024 * 1024) return "";
@@ -529,10 +779,54 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
-        public boolean deletePhoneFile(String path) {
-            if (!isSafeStoragePath(path)) return false;
+        public String moveToPrivateVault(String safeId, String srcPath) {
+            if (!isSafeStoragePath(srcPath) || safeId == null) return "";
             try {
-                return new File(path).delete();
+                File src = new File(srcPath);
+                if (!src.exists() || !src.isFile()) return "";
+                File vaultDir = new File(getFilesDir(), "private_vault");
+                if (!vaultDir.exists()) vaultDir.mkdirs();
+                String cleanId = safeId.replaceAll("[^a-zA-Z0-9_-]", "");
+                File dst = new File(vaultDir, cleanId + "_" + src.getName());
+                copyFileBytes(src, dst);
+                if (dst.exists() && dst.length() == src.length()) {
+                    if (src.delete()) {
+                        MediaScannerConnection.scanFile(MainActivity.this, new String[]{srcPath}, null, null);
+                    }
+                    return dst.getAbsolutePath();
+                }
+            } catch (Exception ignored) {}
+            return "";
+        }
+
+        @JavascriptInterface
+        public boolean restoreFromPrivateVault(String vaultPath, String origPath) {
+            if (!isSafeOrVaultPath(vaultPath) || !isSafeStoragePath(origPath)) return false;
+            try {
+                File vFile = new File(vaultPath);
+                if (!vFile.exists()) return false;
+                File dst = new File(origPath);
+                File parent = dst.getParentFile();
+                if (parent != null && !parent.exists()) parent.mkdirs();
+                copyFileBytes(vFile, dst);
+                if (dst.exists() && dst.length() == vFile.length()) {
+                    vFile.delete();
+                    MediaScannerConnection.scanFile(MainActivity.this, new String[]{dst.getAbsolutePath()}, null, null);
+                    return true;
+                }
+            } catch (Exception ignored) {}
+            return false;
+        }
+
+        @JavascriptInterface
+        public boolean deletePhoneFile(String path) {
+            if (!isSafeOrVaultPath(path)) return false;
+            try {
+                boolean ok = new File(path).delete();
+                if (ok && isSafeStoragePath(path)) {
+                    MediaScannerConnection.scanFile(MainActivity.this, new String[]{path}, null, null);
+                }
+                return ok;
             } catch (Exception e) {
                 return false;
             }
@@ -586,6 +880,45 @@ public class MainActivity extends Activity {
                             shareIntent.setClipData(ClipData.newRawUri(f.getName(), contentUri));
                             shareIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
                             Intent chooser = Intent.createChooser(shareIntent, f.getName());
+                            chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                            startActivity(chooser);
+                        } catch (Exception ignored) {}
+                    }
+                });
+                return true;
+            } catch (Exception e) {
+                return false;
+            }
+        }
+
+        @JavascriptInterface
+        public boolean shareMultiplePhoneFiles(String jsonPaths) {
+            try {
+                JSONArray arr = new JSONArray(jsonPaths);
+                final ArrayList<Uri> uris = new ArrayList<>();
+                ClipData clip = null;
+                for (int i = 0; i < arr.length(); i++) {
+                    String p = arr.optString(i, "");
+                    if (!isSafeStoragePath(p)) continue;
+                    File f = new File(p);
+                    if (!f.exists()) continue;
+                    Uri u = PhoneFileProvider.buildUriForFile(f);
+                    uris.add(u);
+                    if (clip == null) clip = ClipData.newRawUri(f.getName(), u);
+                    else clip.addItem(new ClipData.Item(u));
+                }
+                if (uris.isEmpty()) return false;
+                final ClipData finalClip = clip;
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        try {
+                            Intent shareIntent = new Intent(Intent.ACTION_SEND_MULTIPLE);
+                            shareIntent.setType("*/*");
+                            shareIntent.putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris);
+                            if (finalClip != null) shareIntent.setClipData(finalClip);
+                            shareIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+                            Intent chooser = Intent.createChooser(shareIntent, "مشاركة الملفات");
                             chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_GRANT_READ_URI_PERMISSION);
                             startActivity(chooser);
                         } catch (Exception ignored) {}

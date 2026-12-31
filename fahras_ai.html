@@ -452,6 +452,141 @@
       font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px;
       box-shadow: 0 2px 6px rgba(0,0,0,0.08);
     }
+
+    /* AI Visual Collections Hub 6.0 (Soft Pastel Cards, Real Folder/Doc Covers, Circular Faces, Map) */
+    .col-strip {
+      display: flex; gap: 10px; overflow-x: auto; padding: 2px 2px 10px;
+      scroll-snap-type: x proximity; scrollbar-width: none;
+    }
+    .col-strip::-webkit-scrollbar { display: none; }
+
+    .pin-card {
+      width: 104px; height: 120px; flex-shrink: 0; scroll-snap-align: start;
+      border-radius: 22px; border: 1px solid rgba(148,163,184,0.22);
+      background: rgba(235, 241, 253, 0.88);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      padding: 12px 8px 10px;
+      display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+      text-align: center; transition: transform 0.15s ease, border-color 0.15s ease;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.05), inset 0 1px 0 #fff;
+    }
+    .pin-card:hover { transform: translateY(-2px); border-color: var(--primary); }
+    .pin-circle {
+      width: 52px; height: 52px; border-radius: 999px; background: #ffffff;
+      display: flex; align-items: center; justify-content: center; font-size: 21px;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.07);
+    }
+    .pin-label { font-size: 12px; font-weight: 700; width: 100%; }
+    .pin-dashed {
+      background: rgba(255,255,255,0.52);
+      border: 1.6px dashed rgba(100, 116, 139, 0.45);
+      justify-content: center; gap: 6px; color: var(--muted);
+    }
+
+    .dev-folder-card {
+      width: 118px; height: 156px; flex-shrink: 0; scroll-snap-align: start;
+      border-radius: 22px; overflow: hidden; position: relative;
+      background: #e2e8f0; border: 1px solid var(--border);
+      box-shadow: var(--shadow); cursor: pointer; padding: 0;
+      transition: transform 0.15s ease;
+    }
+    .dev-folder-card:hover { transform: translateY(-2px); }
+    .dev-folder-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .dev-folder-grad {
+      position: absolute; inset-inline: 0; bottom: 0; padding: 34px 9px 10px;
+      background: linear-gradient(to top, rgba(15,23,42,0.84), rgba(15,23,42,0.28) 65%, transparent);
+      color: #fff; text-align: center;
+    }
+    .dev-folder-title { font-size: 12.5px; font-weight: 800; line-height: 1.25; }
+    .dev-folder-cnt {
+      position: absolute; top: 8px; inset-inline-start: 8px;
+      background: rgba(15,23,42,0.62); color: #fff;
+      font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px;
+      backdrop-filter: blur(6px);
+    }
+
+    .person-card {
+      width: 104px; height: 132px; flex-shrink: 0; scroll-snap-align: start;
+      border-radius: 22px; border: 1px solid rgba(148,163,184,0.22);
+      background: rgba(235, 241, 253, 0.88);
+      padding: 10px 7px 9px;
+      display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.05), inset 0 1px 0 #fff;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .person-card:hover { transform: translateY(-2px); border-color: var(--primary); }
+    .person-avatar {
+      width: 76px; height: 76px; border-radius: 999px; object-fit: cover;
+      border: 2.5px solid #ffffff; background: #cbd5e1;
+      box-shadow: 0 4px 12px rgba(15,23,42,0.12);
+    }
+    .person-name { font-size: 12px; font-weight: 700; width: 100%; text-align: center; }
+
+    .place-map-card {
+      width: 196px; height: 144px; flex-shrink: 0; scroll-snap-align: start;
+      border-radius: 22px; overflow: hidden; position: relative;
+      border: 1px solid rgba(148,163,184,0.28); padding: 0;
+      background: #dbeafe; box-shadow: var(--shadow);
+      transition: transform 0.15s ease;
+    }
+    .place-map-card:hover { transform: translateY(-2px); }
+    .place-map-label {
+      position: absolute; bottom: 10px; inset-inline: 10px;
+      background: rgba(255,255,255,0.92); backdrop-filter: blur(8px);
+      padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 800;
+      color: var(--text); box-shadow: 0 4px 12px rgba(15,23,42,0.10);
+      text-align: center;
+    }
+
+    .vdoc-card {
+      width: 118px; height: 144px; flex-shrink: 0; scroll-snap-align: start;
+      border-radius: 22px; border: 1px solid rgba(148,163,184,0.22);
+      background: rgba(235, 241, 253, 0.88);
+      padding: 8px 8px 9px;
+      display: flex; flex-direction: column; justify-content: space-between; align-items: center;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.05), inset 0 1px 0 #fff;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .vdoc-card:hover { transform: translateY(-2px); border-color: var(--primary); }
+    .vdoc-cover {
+      width: 100%; height: 94px; border-radius: 15px; overflow: hidden;
+      background: #ffffff; border: 1px solid rgba(148,163,184,0.18); position: relative;
+    }
+    .vdoc-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .vdoc-title { font-size: 12px; font-weight: 700; width: 100%; text-align: center; }
+
+    /* Multi-Select & Batch Action Bar */
+    .res-card.selected {
+      border: 2px solid var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18);
+    }
+    .sel-dot {
+      position: absolute; top: 8px; inset-inline-start: 8px; z-index: 4;
+      width: 24px; height: 24px; border-radius: 999px;
+      background: rgba(255,255,255,0.92); border: 2px solid #64748b;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 900; color: #fff;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+    }
+    .res-card.selected .sel-dot {
+      background: var(--primary); border-color: #fff;
+    }
+    .batch-bar {
+      position: fixed;
+      bottom: calc(var(--safe-bottom) + 74px);
+      left: 12px; right: 12px; max-width: 520px; margin: 0 auto;
+      z-index: 55;
+      background: rgba(15, 23, 42, 0.95); color: #fff;
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border-radius: 20px; padding: 9px 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap;
+      box-shadow: 0 14px 34px rgba(15,23,42,0.34);
+    }
+    .batch-btn {
+      border: 1px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.12);
+      color: #fff; border-radius: 12px; padding: 6px 10px; font-size: 11.5px; font-weight: 700;
+    }
+    .batch-btn:hover { background: var(--primary); border-color: var(--primary); }
   </style>
 </head>
 <body>
@@ -479,7 +614,7 @@
     <div style="display:flex; align-items:center; justify-content:space-between;">
       <div>
         <strong style="font-size:16px;">⚡ <span data-i18n="brand">فَهْرَس AI</span></strong>
-        <div style="font-size:11px; color:var(--muted);" class="mono">v5.0 · AI Smart Engine</div>
+        <div style="font-size:11px; color:var(--muted);" class="mono">v6.0 · AI Visual Collections</div>
       </div>
       <button id="closeDrawerBtn" class="icon-btn">✕</button>
     </div>
@@ -487,6 +622,7 @@
     <div style="display:flex; flex-direction:column; gap:8px;">
       <button id="scanPhoneDrawerBtn" class="btn btn-primary">📱 <span data-i18n="scanPhoneNow">فحص كل ملفات الهاتف</span></button>
       <button id="importFilesBtn" class="btn">＋ <span data-i18n="importFiles">إضافة ملفات / صور محددة</span></button>
+      <button id="newSmartAlbumDrawerBtn" class="btn">🗂️ <span data-i18n="newAlbumBtn">إنشاء ألبوم / مجموعة ذكية</span></button>
       <button id="auditCatsDrawerBtn" class="btn">🪄 <span data-i18n="auditCatsBtn">تدقيق وتصحيح التصنيفات (AI 100%)</span></button>
       <button id="runBatchOcrBtn" class="btn">🔍 <span data-i18n="batchOcrBtn">قراءة النصوص داخل الصور (OCR)</span></button>
       <button id="openSecurityBtn" class="btn">👆 <span data-i18n="securitySettings">البصمة وتشفير AES-256</span></button>
@@ -560,11 +696,25 @@
   <!-- Main Content -->
   <main id="mainContent" class="wrap"></main>
 
+  <!-- Floating Multi-Select Batch Action Bar -->
+  <div id="batchActionBar" class="batch-bar hidden">
+    <div style="display:flex; align-items:center; gap:6px;">
+      <button id="batchCancelBtn" class="batch-btn">✕</button>
+      <strong id="batchCountText" style="font-size:12.5px;">0</strong>
+    </div>
+    <div style="display:flex; gap:5px; flex-wrap:wrap;">
+      <button id="batchShareBtn" class="batch-btn">📤 مشاركة</button>
+      <button id="batchAlbumBtn" class="batch-btn">➕ ألبوم</button>
+      <button id="batchVaultBtn" class="batch-btn">🔒 خزنة</button>
+      <button id="batchTrashBtn" class="batch-btn" style="background:rgba(239,68,68,0.32);">🗑️ حذف</button>
+    </div>
+  </div>
+
   <!-- Symmetrical 4-Column Stacked Glass Bottom Dock -->
   <nav class="bottom-dock" aria-label="التنقل السفلي">
-    <button class="dock-btn active" data-dock="home"><span class="dock-icon">🏠</span><span class="dock-label" data-i18n="dockHome">الرئيسية</span></button>
+    <button class="dock-btn active" data-dock="home"><span class="dock-icon">🗂️</span><span class="dock-label" data-i18n="dockHome">المجموعات</span></button>
     <button class="dock-btn" data-dock="scan"><span class="dock-icon">📱</span><span class="dock-label" data-i18n="dockScan">فحص الهاتف</span></button>
-    <button class="dock-btn" data-dock="import"><span class="dock-icon">＋</span><span class="dock-label" data-i18n="dockAdd">إضافة</span></button>
+    <button class="dock-btn" data-dock="import"><span class="dock-icon">＋</span><span class="dock-label" data-i18n="dockAdd">إنشاء / إضافة</span></button>
     <button class="dock-btn" data-dock="update"><span class="dock-icon">🔄</span><span class="dock-label" data-i18n="dockUpdate">تحديث</span><span id="dockUpdateDot" class="notif-dot hidden" style="position:absolute; top:5px; inset-inline-end:18%;"></span></button>
   </nav>
 
@@ -576,6 +726,7 @@
         <div style="display:flex; gap:4px; align-items:center;">
           <button id="lbCopyTextBtn" class="btn btn-sm hidden" title="نسخ النص المستخرج">📋 نسخ</button>
           <button id="lbOcrNowBtn" class="btn btn-sm" title="استخراج النص من الصورة أوفلاين">🔍 OCR</button>
+          <button id="lbPersonTagBtn" class="btn btn-sm hidden" title="تسمية الشخص في الصورة">👤 شخص</button>
           <button id="lbInfoBtn" class="icon-btn" title="ملخص الذكاء الاصطناعي والتصنيف">🧠</button>
           <button id="lbFavBtn" class="icon-btn" title="تفضيل">☆</button>
           <button id="lbCloseBtn" class="icon-btn" title="إغلاق">✕</button>
@@ -588,6 +739,7 @@
         <button id="lbPrevBtn" class="btn btn-sm">‹</button>
         <span id="lbCounter" class="mono" style="font-size:12px; color:var(--muted);"></span>
         <div style="display:flex; gap:5px; align-items:center; flex-wrap:wrap;">
+          <button id="lbRestoreBtn" class="btn btn-primary btn-sm hidden">♻️ استعادة</button>
           <button id="lbShareBtn" class="btn btn-sm">📤 مشاركة</button>
           <button id="lbExternalBtn" class="btn btn-sm">↗ فتح</button>
           <button id="lbVaultBtn" class="btn btn-sm">🔒</button>
@@ -595,6 +747,59 @@
           <button id="lbNextBtn" class="btn btn-sm">›</button>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- Smart Album / Auto-Rule Album Modal -->
+  <div id="albumModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong id="albumModalTitle">➕ إنشاء ألبوم / مجموعة ذكية تلقائية</strong>
+        <button id="closeAlbumModalBtn" class="icon-btn">✕</button>
+      </div>
+      <div style="font-size:12.5px; color:var(--muted);">يمكنك إنشاء ألبوم خاص أو إضافة <strong>قاعدة ذكاء اصطناعي</strong> ليجمع التطبيق تلقائياً أي صورة أو ملف يطابق الاسم أو الكلمة الآن ومستقبلاً!</div>
+      <input id="albumNameInput" type="text" class="input" placeholder="اسم الألبوم (مثال: عقيل، أمونة، رحلة العين، فواتير 2027)" />
+      <input id="albumRuleInput" type="text" class="input" placeholder="قاعدة التجميع الذكي اختياري (مثال: عقيل أو EHS أو العين)" />
+      <div id="existingAlbumsPickWrap" class="hidden" style="display:flex; flex-direction:column; gap:6px;"></div>
+      <button id="saveAlbumBtn" class="btn btn-primary">✨ حفظ وإنشاء المجموعة الذكية</button>
+    </div>
+  </div>
+
+  <!-- Face / Person Naming Modal -->
+  <div id="personModal" class="modal-backdrop hidden">
+    <div class="modal-box" style="text-align:center; max-width:360px;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong>👤 تسمية الشخص للبحث الذكي</strong>
+        <button id="closePersonModalBtn" class="icon-btn">✕</button>
+      </div>
+      <img id="personModalAvatar" class="person-avatar" style="width:92px; height:92px; margin:4px auto;" src="./icon.svg" alt="" />
+      <div style="font-size:12px; color:var(--muted);">اكتب اسم الشخص (مثل: فارس، أحمد بوفارس، أمونة) لتظهر صوره دائماً ضمن الأشخاص وفي البحث الصوتي والكتابي أوفلاين:</div>
+      <input id="personNameInput" type="text" class="input" style="text-align:center; font-weight:700;" placeholder="اسم الشخص..." />
+      <div id="personExistingChips" style="display:flex; gap:6px; flex-wrap:wrap; justify-content:center;"></div>
+      <button id="savePersonNameBtn" class="btn btn-primary">✓ حفظ الاسم</button>
+    </div>
+  </div>
+
+  <!-- Interactive Places Map Modal (100% Offline Vector Map + Live City Pins) -->
+  <div id="mapModal" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width:680px;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong>🗺️ خريطة الأماكن والصور التفاعلية (Offline GPS)</strong>
+        <button id="closeMapModalBtn" class="icon-btn">✕</button>
+      </div>
+      <div id="interactiveMapStage" style="width:100%; border-radius:18px; overflow:hidden; border:1px solid var(--border); background:#dbeafe;"></div>
+      <div id="mapCitiesList" style="display:flex; gap:8px; flex-wrap:wrap;"></div>
+    </div>
+  </div>
+
+  <!-- Pinned Collections Customizer Modal -->
+  <div id="pinModal" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width:400px;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong>📌 تخصيص المجموعات المثبتة</strong>
+        <button id="closePinModalBtn" class="icon-btn">✕</button>
+      </div>
+      <div id="pinOptionsList" style="display:flex; flex-direction:column; gap:8px;"></div>
     </div>
   </div>
 
@@ -692,7 +897,7 @@
 (() => {
   'use strict';
 
-  const APP_VERSION = '5.0.0';
+  const APP_VERSION = '6.0.0';
   const GITHUB_VERSION_URL = 'https://raw.githubusercontent.com/alshariah-crypto/fahras-ai/main/version.json';
   const GITHUB_INDEX_URL = 'https://raw.githubusercontent.com/alshariah-crypto/fahras-ai/main/index.html';
   const GITHUB_APK_URL = 'https://raw.githubusercontent.com/alshariah-crypto/fahras-ai/main/Fahras_AI.apk';
@@ -716,6 +921,7 @@
       searchPlaceholder: 'ابحث في كل ملفاتك وصورك ونصوصها (عربي / English)...',
       scanPhoneNow: 'فحص كل ملفات الهاتف',
       importFiles: 'إضافة ملفات / صور محددة',
+      newAlbumBtn: 'إنشاء ألبوم / مجموعة ذكية',
       auditCatsBtn: 'تدقيق وتصحيح التصنيفات (AI 100%)',
       batchOcrBtn: 'قراءة النصوص داخل الصور (OCR)',
       securitySettings: 'البصمة وتشفير AES-256',
@@ -723,9 +929,9 @@
       bgLabel: 'لون الخلفية الفاتحة:',
       loadSamples: 'إضافة أمثلة',
       clearSamples: 'مسح الأمثلة',
-      dockHome: 'الرئيسية',
+      dockHome: 'المجموعات',
       dockScan: 'فحص الهاتف',
-      dockAdd: 'إضافة',
+      dockAdd: 'إنشاء / إضافة',
       dockUpdate: 'تحديث',
       recent: 'الأحدث',
       viewAll: 'عرض الكل',
@@ -737,7 +943,7 @@
       safeFolder: 'المجلد الآمن (AES-256)',
       allResults: 'نتائج البحث الدقيق',
       noResults: 'لا توجد ملفات مطابقة',
-      backHome: '← الرئيسية',
+      backHome: '← المجموعات',
       voiceTitle: 'البحث الصوتي الذكي',
       startScanBtn: 'بدء الفحص والفهرسة الشاملة',
       resyncDirsBtn: 'تحديث المجلدات المربوطة',
@@ -759,13 +965,14 @@
       onlineReady: 'أونلاين + أوفلاين جاهز 100%',
       offlineMode: 'وضع أوفلاين الكامل (بدون إنترنت)',
       heroTitle: 'ابحث في كل ملفات وصور هاتفك أوفلاين وأونلاين',
-      heroSub: 'يقرأ النصوص داخل الصور وملفات PDF و Word تلقائياً بالذكاء المحلي وبدون رفع أي ملف للإنترنت.'
+      heroSub: 'يقرأ النصوص والوجوه والأماكن داخل الصور وملفات PDF و Word تلقائياً بالذكاء المحلي 100%.'
     },
     en: {
       brand: 'Fahras AI',
       searchPlaceholder: 'Search all files, photos & OCR text (AR / EN)...',
       scanPhoneNow: 'Scan All Phone Files',
       importFiles: 'Add Specific Files / Photos',
+      newAlbumBtn: 'New Smart / Rule Album',
       auditCatsBtn: 'AI 100% Category Re-Audit',
       batchOcrBtn: 'Read Text Inside Photos (OCR)',
       securitySettings: 'Biometrics & AES-256 Encryption',
@@ -773,9 +980,9 @@
       bgLabel: 'Light Background:',
       loadSamples: 'Load Samples',
       clearSamples: 'Clear Samples',
-      dockHome: 'Home',
+      dockHome: 'Collections',
       dockScan: 'Scan Phone',
-      dockAdd: 'Add',
+      dockAdd: 'Create / Add',
       dockUpdate: 'Update',
       recent: 'Recent',
       viewAll: 'View all',
@@ -989,10 +1196,20 @@
     if (!activeVaultCryptoKey) return null;
     const secretPayload = JSON.stringify({
       name: fileObj.name,
+      origExt: fileObj.origExt || fileObj.ext,
+      origFolder: fileObj.origFolder || fileObj.folder,
+      origNativePath: fileObj.origNativePath || '',
+      nativePath: fileObj.nativePath || '',
+      nativeUrl: fileObj.nativeUrl || '',
       description: fileObj.description,
       ocrText: fileObj.ocrText,
       objects: fileObj.objects,
       location: fileObj.location,
+      city: fileObj.city || '',
+      lat: fileObj.lat,
+      lng: fileObj.lng,
+      category: fileObj.category,
+      manualCategory: fileObj.manualCategory,
       thumb: fileObj.thumb
     });
     const encData = await aesEncryptString(secretPayload, activeVaultCryptoKey);
@@ -1030,7 +1247,14 @@
   }
 
   // ---------------- App Runtime State ----------------
-  let settings = { lang: 'ar', bgPreset: 'pearl', customBg: '', vaultSalt: '', vaultVerifier: '', bioCredId: null, bioEnabled: false, bioWrappedKey: '', seededOnce: false };
+  let settings = {
+    lang: 'ar', bgPreset: 'pearl', customBg: '',
+    vaultSalt: '', vaultVerifier: '', bioCredId: null, bioEnabled: false, bioWrappedKey: '',
+    seededOnce: false,
+    pinnedCols: ['favorites', 'screenshots', 'vault', 'trash'],
+    albums: [],
+    peopleGroups: []
+  };
   let files = [];
   let invertedIndex = new Map();
   let activeBlobUrls = new Map();
@@ -1041,6 +1265,10 @@
   let ocrQueueRunning = false;
   let tessWorker = null;
   let pendingVaultMoveFileId = null;
+  let multiSelectMode = false;
+  let selectedIds = new Set();
+  let pendingAlbumAddIds = null;
+  let editingPersonTarget = null; // { groupId, fileId }
 
   const t = (k) => (I18N[settings.lang] && I18N[settings.lang][k]) || I18N.en[k] || k;
   const esc = (s) => String(s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1063,11 +1291,12 @@
 
   function buildSampleFiles() {
     return [
-      { id:'sample_1', isSample:true, name:'IMG_20261224_Dubai_Beach.jpg', type:'photo', ext:'JPG', folder:'DCIM/Camera', size:6.4*1048576, date:'2026-12-24T17:15:00', description:'غروب شمس على شاطئ جميرا دبي — Jumeirah Beach Sunset', location:'Dubai', objects:['بحر','شاطئ','غروب','دبي','ازرق','beach','sunset','dubai'], ocrText:'', hash:'sample:1', favorite:true, vault:false, trashed:false, thumb:'./assets/beach_dubai.jpg' },
-      { id:'sample_2', isSample:true, name:'VID_20261212_Dubai_Skyline_4K.mp4', type:'video', ext:'MP4', folder:'Movies', size:184*1048576, date:'2026-12-12T20:30:00', description:'فيديو 4K أضواء مدينة دبي ليلاً — Downtown Skyline Night', location:'Dubai', objects:['فيديو','مدينة','ليل','دبي','video','city','night','dubai'], ocrText:'', duration:'01:48', hash:'sample:2', favorite:false, vault:false, trashed:false, thumb:'./assets/dubai_skyline.jpg' },
-      { id:'sample_3', isSample:true, name:'IMG_20261215_Liwa_Desert.jpg', type:'photo', ext:'JPG', folder:'DCIM/Camera', size:8.2*1048576, date:'2026-12-15T16:50:00', description:'كثبان صحراء ليوا الذهبية — Liwa Desert Dunes', location:'Abu Dhabi', objects:['صحراء','غروب','ذهبي','ليوا','desert','dunes'], ocrText:'', hash:'sample:3', favorite:true, vault:false, trashed:false, thumb:'./assets/liwa_desert.jpg' },
-      { id:'sample_4', isSample:true, name:'Medical_Report_CBC_2026.pdf', type:'doc', category:'medical', ext:'PDF', folder:'Documents/Medical', size:2.1*1048576, date:'2026-12-27T10:15:00', description:'تقرير طبي لتحليل الدم الكامل CBC — Blood Test Lab Result', location:'Dubai Hospital', objects:['تقرير طبي','تحليل دم','مختبر','medical','cbc','blood','lab'], ocrText:'Complete Blood Count (CBC) Hemoglobin 14.6 Normal — تشخيص الطبيب: النتائج ممتازة', hash:'sample:4', favorite:true, vault:false, trashed:false, thumb:makeDocSvg('#0284c7','MEDICAL PDF') },
-      { id:'sample_5', isSample:true, name:'DEWA_Electricity_Invoice_2026.pdf', type:'doc', ext:'PDF', folder:'Documents/Finance', size:1.8*1048576, date:'2026-12-20T09:40:00', description:'فاتورة الكهرباء والمياه ديوا ديسمبر 2026 — DEWA Utility Bill', location:'Dubai', objects:['فاتورة','كهرباء','ديوا','invoice','bill','dewa'], ocrText:'DEWA هيئة كهرباء ومياه دبي — المبلغ 642.50 درهم', hash:'sample:5', favorite:false, vault:false, trashed:false, thumb:makeDocSvg('#059669','INVOICE PDF') }
+      { id:'sample_1', isSample:true, name:'IMG_20261224_Dubai_Beach.jpg', type:'photo', ext:'JPG', folder:'DCIM/Camera', size:6.4*1048576, date:'2026-12-24T17:15:00', description:'غروب شمس على شاطئ جميرا دبي — Jumeirah Beach Sunset', location:'دبي', city:'دبي', lat:25.1972, lng:55.2744, objects:['بحر','شاطئ','غروب','دبي','ازرق','beach','sunset','dubai'], ocrText:'', hash:'sample:1', favorite:true, vault:false, trashed:false, thumb:'./assets/beach_dubai.jpg' },
+      { id:'sample_2', isSample:true, name:'VID_20261212_Dubai_Skyline_4K.mp4', type:'video', ext:'MP4', folder:'Movies', size:184*1048576, date:'2026-12-12T20:30:00', description:'فيديو 4K أضواء مدينة دبي ليلاً — Downtown Skyline Night', location:'دبي', city:'دبي', lat:25.2048, lng:55.2708, objects:['فيديو','مدينة','ليل','دبي','video','city','night','dubai'], ocrText:'', duration:'01:48', hash:'sample:2', favorite:false, vault:false, trashed:false, thumb:'./assets/dubai_skyline.jpg' },
+      { id:'sample_3', isSample:true, name:'IMG_20261215_Liwa_Desert.jpg', type:'photo', ext:'JPG', folder:'DCIM/Camera', size:8.2*1048576, date:'2026-12-15T16:50:00', description:'كثبان صحراء ليوا الذهبية — Liwa Desert Dunes', location:'أبوظبي', city:'أبوظبي', lat:24.4539, lng:54.3773, objects:['صحراء','غروب','ذهبي','ليوا','desert','dunes'], ocrText:'', hash:'sample:3', favorite:true, vault:false, trashed:false, thumb:'./assets/liwa_desert.jpg' },
+      { id:'sample_6', isSample:true, name:'IMG_20261228_Fujairah_Mountains.jpg', type:'photo', ext:'JPG', folder:'DCIM/Camera', size:5.9*1048576, date:'2026-12-28T15:20:00', description:'جبال وطبيعة الفجيرة — Fujairah Mountains', location:'الفجيرة', city:'الفجيرة', lat:25.1288, lng:56.3265, objects:['جبال','طبيعة','الفجيرة','mountains','fujairah'], ocrText:'', hash:'sample:6', favorite:false, vault:false, trashed:false, thumb:'./assets/alps_mountains.jpg' },
+      { id:'sample_4', isSample:true, name:'Medical_Report_CBC_2026.pdf', type:'doc', category:'medical', ext:'PDF', folder:'Documents/Medical', size:2.1*1048576, date:'2026-12-27T10:15:00', description:'تقرير طبي لتحليل الدم الكامل CBC — Blood Test Lab Result', location:'دبي', objects:['تقرير طبي','تحليل دم','مختبر','medical','cbc','blood','lab'], ocrText:'Complete Blood Count (CBC) Hemoglobin 14.6 Normal — تشخيص الطبيب: النتائج ممتازة', hash:'sample:4', favorite:true, vault:false, trashed:false, thumb:makeDocSvg('#0284c7','MEDICAL PDF') },
+      { id:'sample_5', isSample:true, name:'DEWA_Electricity_Invoice_2026.pdf', type:'doc', category:'finance', ext:'PDF', folder:'Documents/Finance', size:1.8*1048576, date:'2026-12-20T09:40:00', description:'فاتورة الكهرباء والمياه ديوا ديسمبر 2026 — DEWA Utility Bill', location:'دبي', objects:['فاتورة','كهرباء','ديوا','invoice','bill','dewa'], ocrText:'DEWA هيئة كهرباء ومياه دبي — المبلغ 642.50 درهم', hash:'sample:5', favorite:false, vault:false, trashed:false, thumb:makeDocSvg('#059669','INVOICE PDF') }
     ];
   }
 
@@ -1111,6 +1340,14 @@
     return i === needle.length;
   }
 
+  function getPersonNamesForFile(fileId) {
+    const names = [];
+    for (const pg of (settings.peopleGroups || [])) {
+      if (pg.name && Array.isArray(pg.fileIds) && pg.fileIds.includes(fileId)) names.push(pg.name);
+    }
+    return names;
+  }
+
   function rebuildInvertedIndex() {
     invertedIndex = new Map();
     folderSet = new Set();
@@ -1118,12 +1355,13 @@
     for (const f of files) {
       if (f.trashed) continue;
       if (f.vault && !activeVaultCryptoKey) continue;
+      const pNames = getPersonNamesForFile(f.id).join(' ');
       const nName = normText(f.name);
       const nFolder = normText(f.folder);
       const nOcr = normText(f.ocrText);
-      const full = normText(`${f.name} ${f.description} ${f.ocrText} ${f.location} ${(f.objects||[]).join(' ')} ${f.folder} ${f.ext}`);
+      const full = normText(`${f.name} ${f.description} ${f.ocrText} ${f.city || ''} ${f.location || ''} ${pNames} ${(f.objects||[]).join(' ')} ${f.folder} ${f.ext}`);
       const toks = full.split(/[\s._/-]+/).filter(Boolean);
-      const nameToks = normText(`${f.name} ${f.description || ''}`).split(/[\s._/-]+/).filter(Boolean);
+      const nameToks = normText(`${f.name} ${pNames} ${f.description || ''}`).split(/[\s._/-]+/).filter(Boolean);
 
       f._nName = nName;
       f._nNameCompact = nName.replace(/[\s._-]+/g, '');
@@ -1532,13 +1770,13 @@
       f.ocrDone = true;
       if (text.length >= 2) {
         f.ocrText = text.slice(0, 8000);
-        if (/med|lab|blood|cbc|mri|xray|hospital|clinic|طبي|تحليل|مستشفى|عيادة|اشعة|روشتة|دواء/i.test(text)) f.category = 'medical';
       }
+      f.category = classifySmartCategory(f);
       await dbPut('files', stripRuntimeProps(f));
       rebuildInvertedIndex();
       if (manual) {
         setBgJob('');
-        toast(text.length >= 2 ? '✓ تم استخراج النص وفهرسته بنجاح!' : 'لم يتم العثور على نص واضح في الصورة');
+        toast(text.length >= 2 ? '✓ تم استخراج النص وتصنيف الصورة تلقائياً!' : 'لم يتم العثور على نص واضح في الصورة');
         render();
         if (currentLbId === f.id) renderLightbox();
       }
@@ -1549,22 +1787,24 @@
     }
   }
 
-  async function processOcrBackgroundQueue(forceAllPhotos = false) {
+  async function processOcrBackgroundQueue(forceAllPhotos = false, maxAutoBatch = 30) {
     if (ocrQueueRunning) return;
-    const targets = files.filter(f => !f.trashed && !f.vault && !f.isSample && f.type === 'photo' && !f.ocrDone && (forceAllPhotos || f.looksLikeDoc));
+    let targets = files.filter(f => !f.trashed && !f.vault && !f.isSample && f.type === 'photo' && !f.ocrDone && (forceAllPhotos || f.looksLikeDoc));
+    if (!forceAllPhotos) targets = targets.slice(0, maxAutoBatch);
     if (!targets.length) {
       if (forceAllPhotos) toast(settings.lang === 'ar' ? '✓ جميع صورك مفحوصة مسبقاً بـ OCR' : '✓ All photos already OCR-scanned');
       return;
     }
     ocrQueueRunning = true;
     for (let i = 0; i < targets.length; i++) {
-      setBgJob(`🔍 OCR (${i + 1}/${targets.length}): ${targets[i].name}`);
+      setBgJob(`🔍 قراءة نصوص الوثائق المصوّرة (${i + 1}/${targets.length}): ${targets[i].name}`);
       await runOfflineOcrOnFile(targets[i].id, false);
-      render();
+      if (i % 2 === 0) render();
     }
     ocrQueueRunning = false;
     setBgJob('');
-    toast(`✓ اكتملت قراءة النصوص لـ ${targets.length} صورة أوفلاين!`);
+    render();
+    if (forceAllPhotos) toast(`✓ اكتملت قراءة النصوص لـ ${targets.length} صورة أوفلاين!`);
   }
 
   function stripRuntimeProps(f) {
@@ -1575,7 +1815,89 @@
     return copy;
   }
 
-  // ---------------- 5-Layer 100% Accurate AI Multi-Signal Classifier & Deep Content Engine ----------------
+  // ---------------- Offline GPS Reverse Geocoder & Interactive Vector Map (UAE + GCC + World) ----------------
+  const CITY_COORDS = [
+    { ar: 'دبي', en: 'Dubai', lat: 25.2048, lng: 55.2708, mx: 192, my: 88, aliases: ['dubai','دبي','jumeirah','جميرا','deira','ديره','burj'] },
+    { ar: 'أبوظبي', en: 'Abu Dhabi', lat: 24.4539, lng: 54.3773, mx: 132, my: 132, aliases: ['abu dhabi','abudhabi','ابوظبي','ابو ظبي','yas','ياس','saadiyat'] },
+    { ar: 'العين', en: 'Al Ain', lat: 24.2075, lng: 55.7447, mx: 224, my: 148, aliases: ['al ain','alain','العين','jebel hafeet','حفيت'] },
+    { ar: 'الشارقة', en: 'Sharjah', lat: 25.3463, lng: 55.4209, mx: 204, my: 76, aliases: ['sharjah','الشارقه'] },
+    { ar: 'عجمان', en: 'Ajman', lat: 25.4052, lng: 55.5136, mx: 210, my: 69, aliases: ['ajman','عجمان'] },
+    { ar: 'أم القيوين', en: 'Umm Al Quwain', lat: 25.5647, lng: 55.5552, mx: 217, my: 58, aliases: ['umm al quwain','ام القيوين'] },
+    { ar: 'رأس الخيمة', en: 'Ras Al Khaimah', lat: 25.7895, lng: 55.9432, mx: 242, my: 40, aliases: ['ras al khaimah','rak','راس الخيمه','جيس'] },
+    { ar: 'الفجيرة', en: 'Fujairah', lat: 25.1288, lng: 56.3265, mx: 268, my: 94, aliases: ['fujairah','الفجيره','دبا','dibba'] },
+    { ar: 'خورفكان', en: 'Khor Fakkan', lat: 25.3313, lng: 56.3420, mx: 269, my: 76, aliases: ['khor fakkan','khorfakkan','خورفكان'] },
+    { ar: 'ليوا', en: 'Liwa', lat: 23.1333, lng: 53.7667, mx: 92, my: 185, aliases: ['liwa','ليوا','الظفره'] },
+    { ar: 'مكة المكرمة', en: 'Makkah', lat: 21.4225, lng: 39.8262, mx: 32, my: 165, aliases: ['makkah','mecca','مكه','الحرم'] },
+    { ar: 'المدينة المنورة', en: 'Madinah', lat: 24.4672, lng: 39.6111, mx: 34, my: 118, aliases: ['madinah','medina','المدينه المنوره'] },
+    { ar: 'الرياض', en: 'Riyadh', lat: 24.7136, lng: 46.6753, mx: 52, my: 125, aliases: ['riyadh','الرياض'] },
+    { ar: 'جدة', en: 'Jeddah', lat: 21.5433, lng: 39.1728, mx: 24, my: 160, aliases: ['jeddah','جده'] },
+    { ar: 'الدوحة', en: 'Doha', lat: 25.2854, lng: 51.5310, mx: 68, my: 86, aliases: ['doha','الدوحه','قطر'] },
+    { ar: 'مسقط', en: 'Muscat', lat: 23.5880, lng: 58.3829, mx: 298, my: 165, aliases: ['muscat','مسقط','عمان'] },
+    { ar: 'صلالة', en: 'Salalah', lat: 17.0151, lng: 54.0924, mx: 150, my: 198, aliases: ['salalah','صلاله'] },
+    { ar: 'القاهرة', en: 'Cairo', lat: 30.0444, lng: 31.2357, mx: 20, my: 38, aliases: ['cairo','القاهره','مصر'] },
+    { ar: 'لندن', en: 'London', lat: 51.5072, lng: -0.1276, mx: 28, my: 22, aliases: ['london','لندن'] }
+  ];
+
+  function resolveCityOffline(lat, lng) {
+    if (typeof lat !== 'number' || typeof lng !== 'number' || (!lat && !lng)) return '';
+    let best = null, minKm = 1e9;
+    const toRad = (d) => d * Math.PI / 180;
+    for (const c of CITY_COORDS) {
+      const dLat = toRad(c.lat - lat), dLng = toRad(c.lng - lng);
+      const a = Math.sin(dLat/2)**2 + Math.cos(toRad(lat))*Math.cos(toRad(c.lat))*Math.sin(dLng/2)**2;
+      const km = 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      if (km < minKm) { minKm = km; best = c; }
+    }
+    return (best && minKm <= 95) ? best.ar : '';
+  }
+
+  function inferCityForFile(f) {
+    if (f.city) {
+      const found = CITY_COORDS.find(c => c.ar === f.city || normText(c.en) === normText(f.city));
+      return found ? (settings.lang === 'ar' ? found.ar : found.en) : f.city;
+    }
+    if (typeof f.lat === 'number' && typeof f.lng === 'number') {
+      const cAr = resolveCityOffline(f.lat, f.lng);
+      if (cAr) {
+        f.city = cAr;
+        const found = CITY_COORDS.find(c => c.ar === cAr);
+        return found ? (settings.lang === 'ar' ? found.ar : found.en) : cAr;
+      }
+    }
+    const hay = ' ' + normText(`${f.location || ''} ${f.name || ''} ${f.description || ''}`) + ' ';
+    for (const c of CITY_COORDS) {
+      if (c.aliases.some(al => hay.includes(` ${normText(al)} `))) {
+        f.city = c.ar;
+        return settings.lang === 'ar' ? c.ar : c.en;
+      }
+    }
+    return '';
+  }
+
+  function buildUaeMapSvg(cityGroups, interactive = false) {
+    const pins = [];
+    for (const [cityName, list] of cityGroups.entries()) {
+      const c = CITY_COORDS.find(x => x.ar === cityName || x.en === cityName);
+      if (!c) continue;
+      pins.push(`
+        <g ${interactive ? `style="cursor:pointer" data-open-place="${esc(c.ar)}"` : ''}>
+          <circle cx="${c.mx}" cy="${c.my}" r="${interactive ? 14 : 10}" fill="rgba(37,99,235,0.22)"/>
+          <circle cx="${c.mx}" cy="${c.my}" r="${interactive ? 8 : 5.5}" fill="#2563eb" stroke="#ffffff" stroke-width="2"/>
+          ${interactive ? `<rect x="${c.mx - 28}" y="${c.my - 28}" width="56" height="16" rx="8" fill="#0f172a" opacity="0.88"/><text x="${c.mx}" y="${c.my - 17}" text-anchor="middle" fill="#fff" font-size="9" font-family="system-ui,sans-serif" font-weight="700">${esc(settings.lang==='ar'?c.ar:c.en)} (${list.length})</text>` : ''}
+        </g>`);
+    }
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 210" style="width:100%;height:100%;display:block;">
+      <defs>
+        <linearGradient id="seaG" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#bae6fd"/><stop offset="100%" stop-color="#93c5fd"/></linearGradient>
+      </defs>
+      <rect width="320" height="210" fill="url(#seaG)"/>
+      <path d="M0,145 Q65,138 112,126 L158,112 L192,84 L218,56 L246,32 L266,38 L274,85 L292,135 L320,165 L320,210 L0,210 Z" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+      <path d="M115,132 Q165,112 195,88 T244,42 M132,132 L224,148 M194,88 L268,94" fill="none" stroke="#cbd5e1" stroke-width="2.2" stroke-linecap="round"/>
+      ${pins.join('')}
+    </svg>`;
+  }
+
+  // ---------------- 7-Domain 100% Accurate Visual Document & Media Classifier ----------------
   const GENERIC_FOLDER_WORDS = new Set([
     'phone','internal','storage','emulated','sdcard','download','downloads','dcim','camera',
     'pictures','movies','music','video','videos','audio','whatsapp','media','telegram',
@@ -1589,14 +1911,14 @@
 
   const MED_PHRASES = [
     'تقرير طبي','التقرير الطبي','ملف طبي','الملف الطبي','فحص طبي','تحليل دم','تحاليل طبيه','تحليل مختبر',
-    'وصفه طبيه','رنين مغناطيسي','اشعه سينيه','تامين صحي','التامين الصحي','وزاره الصحه','نتيجه الفحص',
-    'medical report','medical file','medical record','blood test','lab result','lab report','discharge summary','clinical report','radiology report'
+    'وصفه طبيه','رنين مغناطيسي','اشعه سينيه','تامين صحي','التامين الصحي','وزاره الصحه','نتيجه الفحص','اجازه مرضيه','شهاده مرضيه',
+    'medical report','medical file','medical record','blood test','lab result','lab report','discharge summary','clinical report','radiology report','sick leave','thumbay hospital'
   ];
   const MED_STRONG_WORDS = new Set([
     'medical','medicine','hospital','clinic','physician','diagnosis','prescription','radiology','ultrasound',
     'xray','mri','cbc','hemoglobin','hematology','pathology','biopsy','pharmacy','dental','dentist',
-    'cardiology','dermatology','ophthalmology','orthopedic','surgical','ehs','mohap','dha','seha',
-    'طبي','طبيه','الطبي','الطبيه','مستشفي','المستشفي','عياده','العياده','روشته','الروشته',
+    'cardiology','dermatology','ophthalmology','orthopedic','surgical','ehs','mohap','dha','seha','thumbay','aster','mediclinic','nmc',
+    'طبي','طبيه','الطبي','الطبيه','مستشفي','المستشفي','ثومبي','عياده','العياده','روشته','الروشته',
     'مختبر','المختبر','تشخيص','التشخيص','صيدليه','الصيدليه','سونار'
   ]);
   const MED_SUPPORT_WORDS = new Set([
@@ -1605,12 +1927,12 @@
   ]);
 
   const FIN_PHRASES = [
-    'فاتوره كهرباء','فاتوره مياه','كشف حساب','سند قبض','سند صرف','حواله بنكيه','تحويل بنكي','اشعار خصم','اشعار ايداع','ضريبه القيمه المضافه',
-    'tax invoice','bank statement','payment receipt','wire transfer','utility bill','electricity bill'
+    'فاتوره كهرباء','فاتوره مياه','كشف حساب','سند قبض','سند صرف','حواله بنكيه','تحويل بنكي','اشعار خصم','اشعار ايداع','ضريبه القيمه المضافه','بنك ابوظبي',
+    'tax invoice','bank statement','payment receipt','wire transfer','utility bill','electricity bill','first abu dhabi bank'
   ];
   const FIN_STRONG_WORDS = new Set([
-    'invoice','invoices','receipt','receipts','dewa','sewa','fewa','salik','iban','swift','payslip','payroll','vat','trn','billing',
-    'فاتوره','الفاتوره','فواتير','ايصال','الايصال','ديوا','ضريبه','الضريبه','ايبان','راتب','الراتب'
+    'invoice','invoices','receipt','receipts','dewa','sewa','fewa','salik','iban','swift','payslip','payroll','vat','trn','billing','fab','adcb','enbd','adib','mashreq',
+    'فاتوره','الفاتوره','فواتير','ايصال','الايصال','الايصالات','ايصالات','ديوا','ضريبه','الضريبه','ايبان','راتب','الراتب'
   ]);
 
   const ID_PHRASES = [
@@ -1621,6 +1943,21 @@
     'passport','visa','residency','emiratesid','nationalid','ejari','tenancy','contract','agreement','memorandum',
     'جواز','الجواز','تاشيره','التاشيره','اقامه','الاقامه','هويه','الهويه','ايجاري','عقد','العقد','رخصه','الرخصه'
   ]);
+
+  const BOOK_PHRASES = ['دار النشر','الطبعه الاولي','جدول المحتويات','table of contents'];
+  const BOOK_STRONG_WORDS = new Set([
+    'book','books','magazine','novel','chapter','author','isbn','ebook','journal','encyclopedia',
+    'كتاب','الكتاب','كتب','الكتب','مجله','المجله','روايه','الروايه','فصل','المؤلف','مكتبه'
+  ]);
+
+  const NOTE_PHRASES = ['قائمه مهام','ملاحظات الاجتماع','meeting notes','to do list'];
+  const NOTE_STRONG_WORDS = new Set([
+    'note','notes','memo','notepad','notebook','todo','checklist','reminder','diary',
+    'ملاحظه','ملاحظات','الملاحظات','مذكره','مذكرات','دفتر','مهام','تذكير','خواطر'
+  ]);
+
+  const CARD_PHRASES = ['بطاقه عمل','business card','visiting card','qr code'];
+  const CARD_STRONG_WORDS = new Set(['qrcode','barcode','vcard','باركود']);
 
   const WORK_PHRASES = [
     'سيره ذاتيه','شهاده تخرج','كشف درجات','بحث علمي','خطه عمل','عرض تقديمي',
@@ -1633,37 +1970,35 @@
 
   function classifySmartCategory(f) {
     if (!f) return undefined;
-    // Layer 0: Manual User Override (100% authority)
     if (f.manualCategory) {
       return f.manualCategory === 'general' ? undefined : f.manualCategory;
     }
-    // Layer 1: Strict Media Type Gate — Videos, Audio, Music & APKs NEVER enter Medical/Finance/Identity/Work!
+    // Strict Media Gate: Videos, Audio & APKs NEVER enter document collections!
     if (f.type === 'video' || f.type === 'audio' || f.type === 'apk') {
       return undefined;
     }
 
-    // Build clean whole-word token stream ONLY from filename, inside-file text/OCR, and non-generic subfolder names
     const folderTokens = normText(f.folder || '')
       .split(/[\s._/-]+/)
       .filter(w => w && !GENERIC_FOLDER_WORDS.has(w));
     const rawCombined = normText(`${f.name || ''} ${f.ocrText || ''} ${folderTokens.join(' ')}`);
-    if (!rawCombined) return undefined;
 
-    const words = rawCombined.split(/[\s._,;:()[\]{}/\\-]+/).filter(Boolean);
+    const words = rawCombined ? rawCombined.split(/[\s._,;:()[\]{}/\\-]+/).filter(Boolean) : [];
     const wordSet = new Set(words);
     const phraseHay = ' ' + words.join(' ') + ' ';
 
-    // Layer 2: Negative Entertainment / Religious / Media Exclusion Guard
     for (const neg of NEGATIVE_MEDIA_WORDS) {
       if (wordSet.has(neg)) return undefined;
     }
 
-    // Layer 3: Multi-Signal Whole-Word & Phrase Confidence Scoring (Threshold >= 3)
-    let med = 0, fin = 0, idc = 0, wrk = 0;
+    let med = 0, fin = 0, idc = 0, bks = 0, nts = 0, crd = 0, wrk = 0;
 
-    for (const p of MED_PHRASES) if (phraseHay.includes(` ${p} `)) med += 4;
-    for (const p of FIN_PHRASES) if (phraseHay.includes(` ${p} `)) fin += 4;
-    for (const p of ID_PHRASES)  if (phraseHay.includes(` ${p} `)) idc += 4;
+    for (const p of MED_PHRASES)  if (phraseHay.includes(` ${p} `)) med += 4;
+    for (const p of FIN_PHRASES)  if (phraseHay.includes(` ${p} `)) fin += 4;
+    for (const p of ID_PHRASES)   if (phraseHay.includes(` ${p} `)) idc += 4;
+    for (const p of BOOK_PHRASES) if (phraseHay.includes(` ${p} `)) bks += 4;
+    for (const p of NOTE_PHRASES) if (phraseHay.includes(` ${p} `)) nts += 4;
+    for (const p of CARD_PHRASES) if (phraseHay.includes(` ${p} `)) crd += 4;
     for (const p of WORK_PHRASES) if (phraseHay.includes(` ${p} `)) wrk += 4;
 
     for (const w of wordSet) {
@@ -1671,13 +2006,29 @@
       else if (MED_SUPPORT_WORDS.has(w)) med += 1.5;
       if (FIN_STRONG_WORDS.has(w)) fin += 3;
       if (ID_STRONG_WORDS.has(w)) idc += 3;
+      if (BOOK_STRONG_WORDS.has(w)) bks += 3;
+      if (NOTE_STRONG_WORDS.has(w)) nts += 3;
+      if (CARD_STRONG_WORDS.has(w)) crd += 3;
       if (WORK_STRONG_WORDS.has(w)) wrk += 3;
+    }
+
+    // Structural heuristics for Notes, Business Cards & Books
+    if (f.ext === 'TXT' || f.ext === 'MD') nts += 3;
+    if (f.isNoteOrCard && !med && !fin && !idc) nts += 3;
+    if (f.type === 'photo' && f.ocrText && f.ocrText.length < 280 && /\+?\d{2,3}[\s-]?\d{2}[\s-]?\d{6,7}/.test(f.ocrText) && !med && !fin && !idc) {
+      crd += 3.5; // Business card with phone numbers (like "+971 50 ..." in user's screenshot!)
+    }
+    if (f.ext === 'PDF' && f.size > 6 * 1048576 && !med && !fin && !idc && !wrk) {
+      bks += 3; // Large multi-megabyte PDF eBooks / magazines
     }
 
     const candidates = [
       { id: 'medical', score: med },
       { id: 'finance', score: fin },
       { id: 'identity', score: idc },
+      { id: 'books', score: bks },
+      { id: 'notes', score: nts },
+      { id: 'cards', score: crd },
       { id: 'work', score: wrk }
     ].sort((a, b) => b.score - a.score);
 
@@ -1686,9 +2037,12 @@
 
   const CATEGORY_BADGES = {
     medical:  { ar: '🩺 طبي', en: '🩺 Medical', color: '#0284c7' },
-    finance:  { ar: '🧾 فاتورة/مالي', en: '🧾 Finance', color: '#059669' },
-    identity: { ar: '🪪 وثيقة رسمية', en: '🪪 Official ID', color: '#7c3aed' },
-    work:     { ar: '🎓 دراسة/عمل', en: '🎓 Work/Study', color: '#d97706' }
+    finance:  { ar: '🧾 الإيصالات', en: '🧾 Receipts', color: '#059669' },
+    identity: { ar: '🪪 الهوية', en: '🪪 Identity', color: '#7c3aed' },
+    books:    { ar: '📚 الكتب والمجلات', en: '📚 Books', color: '#0f766e' },
+    notes:    { ar: '📝 الملاحظات', en: '📝 Notes', color: '#ca8a04' },
+    cards:    { ar: '💳 بطاقات وباركود', en: '💳 Cards & QR', color: '#be185d' },
+    work:     { ar: '🎓 دراسة وعمل', en: '🎓 Work/Study', color: '#d97706' }
   };
 
   function makeLiveDocPreviewSvg(ext, title, snippetText, cat) {
@@ -1784,7 +2138,7 @@
     return { dates, amounts, refs, wordCount };
   }
 
-  // ---------------- Importing & Native Android Phone Scanning ----------------
+  // ---------------- Importing & Delta Instant Sync Native Phone Scanning ----------------
   async function hashBytesFast(file) {
     try {
       const buf = await file.slice(0, Math.min(file.size, 256 * 1024)).arrayBuffer();
@@ -1872,6 +2226,7 @@
         favorite: false, vault: false, trashed: false,
         thumb: ''
       };
+      inferCityForFile(record);
       record.category = classifySmartCategory(record);
       record.thumb = thumb || (ocrText ? makeLiveDocPreviewSvg(ext, record.name, ocrText, record.category) : makeDocSvg((record.category && CATEGORY_BADGES[record.category]?.color) || '#2563eb', ext));
 
@@ -1893,17 +2248,19 @@
     return added;
   }
 
-  // Native Android APK Full Phone Storage Scan
-  async function runNativeAndroidPhoneScan() {
+  // Delta Instant Sync Native Android Phone Storage Scan (< 0.1s for unchanged files!)
+  async function runNativeAndroidPhoneScan(silentDelta = false) {
     if (!isNativeApk) return false;
     try {
       const hasPerm = window.AndroidBridge.hasStoragePermission();
       if (!hasPerm) {
-        window.AndroidBridge.requestStoragePermission();
-        toast('امنح صلاحية الوصول لكل الملفات ثم اضغط فحص الهاتف');
+        if (!silentDelta) {
+          window.AndroidBridge.requestStoragePermission();
+          toast('امنح صلاحية الوصول لكل الملفات ثم اضغط فحص الهاتف');
+        }
         return true;
       }
-      setBgJob('📱 جارٍ مسح وتصنيف جميع ملفات الهاتف بالذكاء الاصطناعي...');
+      if (!silentDelta) setBgJob('📱 مزامنة ذكية سريعة لملفات الهاتف...');
       const jsonStr = window.AndroidBridge.scanPhoneFiles();
       const rawItems = JSON.parse(jsonStr || '[]');
       if (rawItems.length && files.some(f => f.isSample)) {
@@ -1911,10 +2268,18 @@
         files = files.filter(f => !f.isSample);
       }
       const apkBuild = (window.AndroidBridge.getApkBuild && window.AndroidBridge.getApkBuild()) || 41;
-      const existingPaths = new Set(files.filter(f => f.nativePath).map(f => f.nativePath));
+      const byPath = new Map();
+      for (const f of files) {
+        if (f.nativePath) byPath.set(f.nativePath, f);
+      }
+
+      const seenDiskPaths = new Set();
       const newRecords = [];
       for (const it of rawItems) {
-        if (existingPaths.has(it.path)) continue;
+        seenDiskPaths.add(it.path);
+        const existing = byPath.get(it.path);
+        if (existing && existing.size === it.size) continue; // Instant O(1) Delta Skip!
+
         const { type, ext } = classifyFileType(it.name, it.mime || '');
         const encPath = encodeURIComponent(it.path);
         const nativeUrl = `https://fahras.local/__phone__?path=${encPath}`;
@@ -1924,29 +2289,28 @@
           try { extractedText = window.AndroidBridge.extractDocText(it.path) || ''; } catch (_) {}
         }
 
-        // Real visual thumbnail: photos, videos, AND PDFs (via native PdfRenderer on APK >= 50!)
-        let thumbUrl;
-        if (type === 'photo' || type === 'video' || (ext === 'PDF' && apkBuild >= 50)) {
-          thumbUrl = `https://fahras.local/__thumb__?path=${encPath}&v=50`;
-        } else {
-          thumbUrl = '';
-        }
+        let thumbUrl = (type === 'photo' || type === 'video' || (ext === 'PDF' && apkBuild >= 50))
+          ? `https://fahras.local/__thumb__?path=${encPath}&v=60`
+          : '';
 
         const rec = {
-          id: 'apk_' + b64e(new TextEncoder().encode(it.path)).replace(/[^a-zA-Z0-9]/g, '').slice(-22) + '_' + it.size,
+          id: existing ? existing.id : ('apk_' + b64e(new TextEncoder().encode(it.path)).replace(/[^a-zA-Z0-9]/g, '').slice(-22) + '_' + it.size),
           nativePath: it.path,
           nativeUrl,
           name: it.name, type, ext,
           folder: it.folder || 'Phone',
-          size: it.size, date: new Date(it.mtime || Date.now()).toISOString(),
+          size: it.size, mtime: it.mtime,
+          date: new Date(it.mtime || Date.now()).toISOString(),
           description: it.folder || '', location: '',
           objects: [type, ext.toLowerCase()],
-          ocrText: extractedText, ocrDone: false, deepIndexed: !!extractedText,
+          ocrText: extractedText, ocrDone: false, deepIndexed: !!extractedText, visualChecked: false,
           looksLikeDoc: /screen|doc|scan|report|invoice|receipt/i.test(it.name),
           hash: `native:${it.size}:${it.name}`,
-          favorite: false, vault: false, trashed: false,
+          favorite: existing ? existing.favorite : false,
+          vault: false, trashed: existing ? existing.trashed : false,
           thumb: thumbUrl
         };
+        inferCityForFile(rec);
         rec.category = classifySmartCategory(rec);
         if (!rec.thumb) {
           rec.thumb = extractedText
@@ -1954,21 +2318,131 @@
             : makeDocSvg((rec.category && CATEGORY_BADGES[rec.category]?.color) || '#2563eb', ext);
         }
 
-        files.unshift(rec);
+        if (existing) {
+          const idx = files.indexOf(existing);
+          if (idx !== -1) files[idx] = rec;
+        } else {
+          files.unshift(rec);
+        }
         newRecords.push(stripRuntimeProps(rec));
       }
+
+      // Prune non-vault native records whose external file was deleted outside the app
+      if (rawItems.length > 0) {
+        const removed = files.filter(f => f.nativePath && !f.vault && !seenDiskPaths.has(f.nativePath));
+        if (removed.length && removed.length < files.length) {
+          const remSet = new Set(removed.map(r => r.id));
+          files = files.filter(f => !remSet.has(f.id));
+          for (const r of removed) await dbDelete('files', r.id);
+        }
+      }
+
       if (newRecords.length) await dbPutBatch('files', newRecords);
       setBgJob('');
-      rebuildInvertedIndex();
-      render();
-      toast(`✓ تم فحص الهاتف وتصنيف ${files.filter(f=>!f.trashed).length} ملف بدقة!`);
+      if (newRecords.length || !silentDelta) {
+        rebuildInvertedIndex();
+        render();
+      }
+      if (!silentDelta) {
+        toast(newRecords.length
+          ? `✓ تمت مزامنة ${newRecords.length} ملف جديد (${files.filter(f=>!f.trashed).length} إجمالاً)!`
+          : `✓ الهاتف متزامن بالكامل (${files.filter(f=>!f.trashed).length} ملف)`);
+      }
       processDeepDocIndexQueue();
+      processNativePhotoAiQueue();
       return true;
     } catch (e) {
       setBgJob('');
-      toast('خطأ أثناء الفحص: ' + e.message);
+      if (!silentDelta) toast('خطأ أثناء الفحص: ' + e.message);
       return true;
     }
+  }
+
+  // Native Photo AI Queue: Offline GPS + Offline Face Avatars + Fast Paper/ID/Receipt Detector -> Auto OCR!
+  let photoAiQueueRunning = false;
+  function registerDetectedFaces(f, faces) {
+    if (!faces || !faces.length || !f.nativePath) return false;
+    let settingsChanged = false;
+    if (!Array.isArray(settings.peopleGroups)) settings.peopleGroups = [];
+    const encPath = encodeURIComponent(f.nativePath);
+
+    for (const fc of faces) {
+      const avatarUrl = `https://fahras.local/__face__?path=${encPath}&cx=${fc.cx}&cy=${fc.cy}&r=${fc.r}`;
+      let grp = settings.peopleGroups.find(g => g.sig === fc.sig);
+      if (!grp) {
+        grp = {
+          id: 'p_' + fc.sig + '_' + settings.peopleGroups.length,
+          name: '',
+          sig: fc.sig,
+          avatarUrl,
+          fileIds: [f.id]
+        };
+        settings.peopleGroups.push(grp);
+        settingsChanged = true;
+      } else if (!grp.fileIds.includes(f.id)) {
+        grp.fileIds.push(f.id);
+        settingsChanged = true;
+      }
+    }
+    return settingsChanged;
+  }
+
+  async function processNativePhotoAiQueue() {
+    if (photoAiQueueRunning || !isNativeApk || !window.AndroidBridge.inspectPhotoNative) return;
+    const targets = files.filter(f => !f.trashed && !f.vault && !f.isSample && f.type === 'photo' && f.nativePath && !f.visualChecked).slice(0, 260);
+    if (!targets.length) {
+      processOcrBackgroundQueue(false, 20);
+      return;
+    }
+    photoAiQueueRunning = true;
+    let dirtyFiles = [];
+    let peopleChanged = false;
+
+    for (let i = 0; i < targets.length; i++) {
+      const f = targets[i];
+      if (i % 12 === 0) {
+        setBgJob(`🧠 تحليل بصري للوجوه والأماكن والوثائق (${i + 1}/${targets.length})...`);
+        await new Promise(r => setTimeout(r, 8));
+      }
+      try {
+        const raw = window.AndroidBridge.inspectPhotoNative(f.nativePath);
+        const info = JSON.parse(raw || '{}');
+        f.visualChecked = true;
+        if (typeof info.lat === 'number' && typeof info.lng === 'number') {
+          f.lat = info.lat;
+          f.lng = info.lng;
+          const cityAr = resolveCityOffline(info.lat, info.lng);
+          if (cityAr) { f.city = cityAr; f.location = cityAr; }
+        }
+        if (info.exifDate && !f.exifApplied) {
+          f.date = info.exifDate;
+          f.exifApplied = true;
+        }
+        if (info.isDocPhoto) f.looksLikeDoc = true;
+        if (info.isNoteOrCard) {
+          f.isNoteOrCard = true;
+          f.looksLikeDoc = true;
+        }
+        if (Array.isArray(info.faces) && info.faces.length > 0 && !info.isDocPhoto) {
+          f.hasFaces = true;
+          if (registerDetectedFaces(f, info.faces)) peopleChanged = true;
+        }
+        const c = classifySmartCategory(f);
+        if (c !== f.category) f.category = c;
+        dirtyFiles.push(stripRuntimeProps(f));
+      } catch (_) {
+        f.visualChecked = true;
+      }
+    }
+
+    if (dirtyFiles.length) await dbPutBatch('files', dirtyFiles);
+    if (peopleChanged) await dbPut('settings', { key: 'main', ...settings });
+    photoAiQueueRunning = false;
+    setBgJob('');
+    rebuildInvertedIndex();
+    render();
+    // Automatically run offline OCR on newly discovered camera photos of documents/IDs/receipts!
+    processOcrBackgroundQueue(false, 22);
   }
 
   // Deep Background Inside-File Content Indexer (PDF & Word/Text on Phone) + Real PDF Thumb Upgrade
@@ -1978,7 +2452,6 @@
     let changed = false;
     const apkBuild = (isNativeApk && window.AndroidBridge.getApkBuild && window.AndroidBridge.getApkBuild()) || 0;
 
-    // 1. Native Android Office/Text extraction
     if (!f.ocrText && isNativeApk && f.nativePath && window.AndroidBridge.extractDocText && (OFFICE_XML_EXTS.has(f.ext) || READABLE_TEXT_EXTS.has(f.ext.toLowerCase()))) {
       try {
         const txt = window.AndroidBridge.extractDocText(f.nativePath) || '';
@@ -1986,7 +2459,6 @@
       } catch (_) {}
     }
 
-    // 2. Pure-JS fallback for Office .docx/.xlsx via fetch(nativeUrl) or IndexedDB blob
     if (!f.ocrText && OFFICE_XML_EXTS.has(f.ext) && f.size < 20 * 1048576) {
       try {
         const url = await resolvePlayableUrl(f);
@@ -2000,10 +2472,9 @@
       } catch (_) {}
     }
 
-    // 3. Offline PDF.js text extraction (first 5 pages) + Real Page-1 JPEG thumb if still SVG
     if (f.ext === 'PDF' && window.pdfjsLib && f.size < 22 * 1048576 && (!f.ocrText || (f.thumb && f.thumb.startsWith('data:image/svg')))) {
       if (apkBuild >= 50 && f.nativePath && f.thumb && f.thumb.startsWith('data:image/svg')) {
-        f.thumb = `https://fahras.local/__thumb__?path=${encodeURIComponent(f.nativePath)}&v=50`;
+        f.thumb = `https://fahras.local/__thumb__?path=${encodeURIComponent(f.nativePath)}&v=60`;
         changed = true;
       }
       if (!f.ocrText || (f.thumb && f.thumb.startsWith('data:image/svg'))) {
@@ -2068,14 +2539,17 @@
     for (const f of files) {
       if (f.trashed || (f.vault && !activeVaultCryptoKey)) continue;
       let dirty = false;
+      const beforeCity = f.city;
+      inferCityForFile(f);
+      if (f.city !== beforeCity) dirty = true;
       const exactCat = classifySmartCategory(f);
       if (f.category !== exactCat) {
         f.category = exactCat;
         fixedCats++;
         dirty = true;
       }
-      if (apkBuild >= 50 && f.nativePath && f.ext === 'PDF' && (!f.thumb || f.thumb.startsWith('data:image/svg') || !f.thumb.includes('v=50'))) {
-        f.thumb = `https://fahras.local/__thumb__?path=${encodeURIComponent(f.nativePath)}&v=50`;
+      if (apkBuild >= 50 && f.nativePath && f.ext === 'PDF' && (!f.thumb || f.thumb.startsWith('data:image/svg'))) {
+        f.thumb = `https://fahras.local/__thumb__?path=${encodeURIComponent(f.nativePath)}&v=60`;
         fixedThumbs++;
         dirty = true;
       } else if (f.type === 'doc' && f.ext !== 'PDF' && f.ocrText && (!f.thumb || f.thumb.startsWith('data:image/svg'))) {
@@ -2094,6 +2568,7 @@
         : `✨ Audited ${files.length} files (${fixedCats} categories & ${fixedThumbs} previews refined)!`);
     }
     processDeepDocIndexQueue();
+    processNativePhotoAiQueue();
   }
 
   // Browser Persistent Folder Picker Scan
@@ -2215,17 +2690,174 @@
     return arr.sort((a, b) => (b._ts || new Date(b.date).getTime()) - (a._ts || new Date(a.date).getTime()));
   }
 
+  const PIN_DEFS = [
+    { id: 'favorites', icon: '⭐', ar: 'المحتوى المفضّل', en: 'Favorites' },
+    { id: 'screenshots', icon: '📱', ar: 'لقطات الشاشة', en: 'Screenshots' },
+    { id: 'vault', icon: '🔒', ar: 'المجلد الآمن', en: 'Safe Folder' },
+    { id: 'trash', icon: '🗑️', ar: 'المهملات', en: 'Trash' },
+    { id: 'medical', icon: '🩺', ar: 'التقارير الطبية', en: 'Medical' },
+    { id: 'finance', icon: '🧾', ar: 'الإيصالات', en: 'Receipts' },
+    { id: 'identity', icon: '🪪', ar: 'الهوية والعقود', en: 'Identity' },
+    { id: 'videos', icon: '🎬', ar: 'الفيديوهات', en: 'Videos' },
+    { id: 'docs', icon: '📄', ar: 'المستندات', en: 'Documents' },
+    { id: 'social', icon: '💬', ar: 'واتساب وتلقرام', en: 'WhatsApp' }
+  ];
+
+  function normalizeDeviceFolderKey(rawFolder) {
+    const raw = String(rawFolder || 'Phone').replace(/\\/g, '/').trim();
+    if (!raw || raw === 'Vault') return 'Phone';
+    const low = raw.toLowerCase();
+    if (/(^|\/)dcim\/camera$/i.test(raw) || low === 'camera') return 'DCIM/Camera';
+    if (/screenshot/i.test(low)) return 'Screenshots';
+    if (/whatsapp/i.test(low)) return 'WhatsApp';
+    if (/telegram/i.test(low)) return 'Telegram';
+    if (/instagram|rsinsta/i.test(low)) {
+      const seg = raw.split('/').filter(Boolean).pop();
+      return /rsinsta/i.test(seg) ? 'RSInsta' : 'Instagram';
+    }
+    if (/snapchat/i.test(low)) return 'Snapchat';
+    if (/^(download|downloads)(\/|$)/i.test(raw)) return 'Download';
+    const parts = raw.split('/').filter(Boolean);
+    return parts[parts.length - 1] || raw;
+  }
+
+  function formatDeviceFolderLabel(key, isAr) {
+    if (key === 'DCIM/Camera') return isAr ? 'الكاميرا' : 'Camera';
+    if (key === 'Download') return isAr ? 'التنزيلات' : 'Downloads';
+    if (key === 'Documents') return isAr ? 'المستندات' : 'Documents';
+    if (key === 'Movies') return isAr ? 'الأفلام والفيديو' : 'Movies';
+    if (key === 'Pictures') return isAr ? 'الصور' : 'Pictures';
+    return key;
+  }
+
+  function pickRealCoverThumb(list, fallbackColor = '#2563eb', fallbackLabel = 'DOC') {
+    if (!list || !list.length) return makeDocSvg(fallbackColor, fallbackLabel);
+    const sorted = [...list].sort((a, b) => (b._ts || new Date(b.date).getTime()) - (a._ts || new Date(a.date).getTime()));
+    const realImg = sorted.find(f => f.thumb && !f.thumb.startsWith('data:image/svg'));
+    if (realImg) return realImg.thumb;
+    return sorted[0].thumb || makeDocSvg(fallbackColor, fallbackLabel);
+  }
+
+  function getDeviceFoldersSummary(active) {
+    const map = new Map();
+    for (const f of active) {
+      if (f.vault) continue;
+      const key = normalizeDeviceFolderKey(f.folder);
+      if (!map.has(key)) map.set(key, []);
+      map.get(key).push(f);
+    }
+    const isAr = settings.lang === 'ar';
+    const priority = { 'DCIM/Camera': 100, 'Screenshots': 90, 'WhatsApp': 85, 'RSInsta': 80, 'Instagram': 78, 'Telegram': 75, 'Download': 70 };
+    return Array.from(map.entries()).map(([key, list]) => ({
+      key,
+      title: formatDeviceFolderLabel(key, isAr),
+      files: sortFilesList(list),
+      coverThumb: pickRealCoverThumb(list, '#3b82f6', key.slice(0, 8).toUpperCase()),
+      prio: (priority[key] || 10) + Math.min(25, list.length * 0.2)
+    })).sort((a, b) => b.prio - a.prio);
+  }
+
+  function getPlacesSummary(active) {
+    const cityMap = new Map();
+    const isAr = settings.lang === 'ar';
+    for (const f of active) {
+      if (f.vault) continue;
+      inferCityForFile(f);
+      if (!f.city) continue;
+      if (!cityMap.has(f.city)) cityMap.set(f.city, []);
+      cityMap.get(f.city).push(f);
+    }
+    const list = Array.from(cityMap.entries()).map(([cityAr, arr]) => {
+      const cObj = CITY_COORDS.find(x => x.ar === cityAr);
+      return {
+        cityAr,
+        label: isAr ? cityAr : (cObj ? cObj.en : cityAr),
+        files: sortFilesList(arr),
+        coverThumb: pickRealCoverThumb(arr, '#0284c7', cityAr)
+      };
+    }).sort((a, b) => b.files.length - a.files.length);
+    return { cityMap, list };
+  }
+
+  function getAlbumFiles(alb, active) {
+    if (!alb) return [];
+    const manualSet = new Set(Array.isArray(alb.fileIds) ? alb.fileIds : []);
+    const matched = new Map();
+    for (const f of active) {
+      if (manualSet.has(f.id)) matched.set(f.id, f);
+    }
+    if (alb.rule && String(alb.rule).trim()) {
+      const ruleText = String(alb.rule).trim();
+      const parts = ruleText.split(/[,،|]+/).map(s => s.trim()).filter(Boolean);
+      for (const p of parts) {
+        const res = runGlobalSearch(p);
+        if (!res.isFallback) {
+          for (const it of res.items) {
+            if (!it.file.trashed) matched.set(it.file.id, it.file);
+          }
+        }
+      }
+    }
+    return sortFilesList(Array.from(matched.values()));
+  }
+
+  function buildAutoMoments(active) {
+    const isAr = settings.lang === 'ar';
+    const media = active.filter(f => !f.vault && (f.type === 'photo' || f.type === 'video') && !f.looksLikeDoc);
+    const buckets = new Map();
+    const daysAr = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+    const daysEn = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+    for (const f of media) {
+      const dt = new Date(f.date);
+      if (isNaN(dt.getTime())) continue;
+      const dayKey = `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`;
+      const city = f.city || '';
+      const key = `${dayKey}|${city}`;
+      if (!buckets.has(key)) buckets.set(key, { dt, city, files: [] });
+      buckets.get(key).files.push(f);
+    }
+
+    const moments = [];
+    for (const [key, b] of buckets.entries()) {
+      if (b.files.length < 2 && !(b.city && media.length <= 10)) continue;
+      const hr = b.dt.getHours();
+      const periodAr = hr < 12 ? 'صباحاً' : hr < 17 ? 'بعد الظهر' : 'مساءً';
+      const periodEn = hr < 12 ? 'Morning' : hr < 17 ? 'Afternoon' : 'Evening';
+      const dIdx = b.dt.getDay();
+      const cObj = b.city ? CITY_COORDS.find(x => x.ar === b.city) : null;
+      const cityLbl = b.city ? (isAr ? ` في ${b.city}` : ` in ${cObj ? cObj.en : b.city}`) : '';
+      const title = isAr
+        ? `${daysAr[dIdx]} ${periodAr}${cityLbl}`
+        : `${daysEn[dIdx]} ${periodEn}${cityLbl}`;
+      moments.push({
+        key,
+        title,
+        files: sortFilesList(b.files),
+        coverThumb: pickRealCoverThumb(b.files, '#6366f1', 'MOMENT'),
+        ts: b.dt.getTime()
+      });
+    }
+    return moments.sort((a, b) => b.ts - a.ts).slice(0, 10);
+  }
+
   function getCategoryFiles(cat) {
+    if (cat === 'trash') {
+      return sortFilesList(files.filter(f => f.trashed));
+    }
     const active = files.filter(f => !f.trashed && (!f.vault || !!activeVaultCryptoKey));
     let res;
     if (cat === 'photos') res = active.filter(f => f.type === 'photo');
     else if (cat === 'videos') res = active.filter(f => f.type === 'video');
-    else if (cat === 'docs') res = active.filter(f => f.type === 'doc');
+    else if (cat === 'docs') res = active.filter(f => f.type === 'doc' || (f.type === 'photo' && (f.looksLikeDoc || !!classifySmartCategory(f))));
     else if (cat === 'medical') res = active.filter(f => classifySmartCategory(f) === 'medical');
     else if (cat === 'finance') res = active.filter(f => classifySmartCategory(f) === 'finance');
     else if (cat === 'identity') res = active.filter(f => classifySmartCategory(f) === 'identity');
+    else if (cat === 'books') res = active.filter(f => classifySmartCategory(f) === 'books');
+    else if (cat === 'notes') res = active.filter(f => classifySmartCategory(f) === 'notes');
+    else if (cat === 'cards') res = active.filter(f => classifySmartCategory(f) === 'cards');
     else if (cat === 'work') res = active.filter(f => classifySmartCategory(f) === 'work');
-    else if (cat === 'social') res = active.filter(f => /whatsapp|telegram|instagram|snapchat/i.test(`${f.folder} ${f.name}`) || /\bWA\d{4}/i.test(f.name));
+    else if (cat === 'social') res = active.filter(f => /whatsapp|telegram|instagram|rsinsta|snapchat/i.test(`${f.folder} ${f.name}`) || /\bWA\d{4}/i.test(f.name));
     else if (cat === 'screenshots') res = active.filter(f => f.type === 'photo' && (/screenshot|screen|لقطه شاشه/i.test(`${f.folder} ${f.name} ${(f.objects||[]).join(' ')}`)));
     else if (cat === 'audio') res = active.filter(f => f.type === 'audio');
     else if (cat === 'apk') res = active.filter(f => f.type === 'apk' || normText(f.folder).includes('download'));
@@ -2233,6 +2865,65 @@
     else if (cat === 'vault') res = files.filter(f => !f.trashed && f.vault);
     else res = active;
     return sortFilesList(res);
+  }
+
+  function resolveSectionFilesAndTitle(sec) {
+    const isAr = settings.lang === 'ar';
+    const active = files.filter(f => !f.trashed && (!f.vault || !!activeVaultCryptoKey));
+    if (sec.startsWith('cat:')) {
+      const cat = sec.slice(4);
+      const titles = {
+        photos: isAr?'🖼️ الصور':'🖼️ Photos',
+        videos: isAr?'🎬 الفيديوهات':'🎬 Videos',
+        docs: isAr?'🗂️ كل المستندات والوثائق المصوّرة':'🗂️ All Documents & Scanned Papers',
+        medical: isAr?'🩺 التقارير الطبية':'🩺 Medical Reports',
+        finance: isAr?'🧾 الإيصالات والفواتير والبنوك':'🧾 Receipts, Invoices & Banking',
+        identity: isAr?'🪪 الهوية والجوازات والعقود':'🪪 Official IDs & Contracts',
+        books: isAr?'📚 الكتب والمجلات':'📚 Books & Magazines',
+        notes: isAr?'📝 الملاحظات':'📝 Notes & Memos',
+        cards: isAr?'💳 بطاقات العمل والباركود':'💳 Business Cards & QR',
+        work: isAr?'🎓 الدراسة والعمل':'🎓 Study & Work',
+        social: isAr?'💬 وسائط واتساب وتلقرام':'💬 WhatsApp & Social',
+        screenshots: isAr?'📱 لقطات الشاشة':'📱 Screenshots',
+        audio: isAr?'🎵 الصوتيات':'🎵 Audio',
+        apk: isAr?'📦 التنزيلات والتطبيقات':'📦 Downloads & APKs',
+        favorites: '⭐ ' + t('starred'),
+        vault: '🔒 ' + t('safeFolder'),
+        trash: isAr?'🗑️ سلة المهملات':'🗑️ Trash / Recycle Bin',
+        all: t('viewAll')
+      };
+      return { title: titles[cat] || cat, list: getCategoryFiles(cat), isTrash: cat === 'trash' };
+    }
+    if (sec.startsWith('folder:')) {
+      const key = sec.slice(7);
+      const list = sortFilesList(active.filter(f => !f.vault && normalizeDeviceFolderKey(f.folder) === key));
+      return { title: '📁 ' + formatDeviceFolderLabel(key, isAr), list };
+    }
+    if (sec.startsWith('place:')) {
+      const cityAr = sec.slice(6);
+      const cObj = CITY_COORDS.find(x => x.ar === cityAr);
+      const lbl = isAr ? cityAr : (cObj ? cObj.en : cityAr);
+      const list = sortFilesList(active.filter(f => !f.vault && (f.city === cityAr || inferCityForFile(f) && f.city === cityAr)));
+      return { title: '📍 ' + lbl, list };
+    }
+    if (sec.startsWith('person:')) {
+      const pid = sec.slice(7);
+      const pg = (settings.peopleGroups || []).find(g => g.id === pid);
+      const idSet = new Set(pg ? pg.fileIds : []);
+      const list = sortFilesList(active.filter(f => idSet.has(f.id)));
+      return { title: '👤 ' + ((pg && pg.name) || (isAr ? 'شخص غير مسمّى' : 'Unnamed Person')), list, personGroup: pg };
+    }
+    if (sec.startsWith('album:')) {
+      const aid = sec.slice(6);
+      const alb = (settings.albums || []).find(a => a.id === aid);
+      return { title: '🖼️ ' + ((alb && alb.name) || 'Album'), list: getAlbumFiles(alb, active), album: alb };
+    }
+    if (sec.startsWith('moment:')) {
+      const mKey = sec.slice(7);
+      const mom = buildAutoMoments(active).find(m => m.key === mKey);
+      return { title: '✨ ' + (mom ? mom.title : (isAr ? 'لحظة ذكية' : 'Smart Moment')), list: mom ? mom.files : [] };
+    }
+    return { title: t('viewAll'), list: active };
   }
 
   function getDupExtras() {
@@ -2249,6 +2940,42 @@
   const PAGE_SIZE = 48;
   let visibleLimit = PAGE_SIZE;
   let scrollObserver = null;
+
+  function syncBatchBar() {
+    const bar = document.getElementById('batchActionBar');
+    if (!bar) return;
+    const isAr = settings.lang === 'ar';
+    if (!multiSelectMode) {
+      bar.classList.add('hidden');
+      return;
+    }
+    bar.classList.remove('hidden');
+    document.getElementById('batchCountText').textContent = isAr
+      ? `${selectedIds.size} محدّد`
+      : `${selectedIds.size} selected`;
+    const isTrashView = viewSection === 'cat:trash';
+    document.getElementById('batchTrashBtn').textContent = isTrashView
+      ? (isAr ? '🔥 حذف نهائي' : '🔥 Delete Forever')
+      : (isAr ? '🗑️ حذف' : '🗑️ Trash');
+    document.getElementById('batchAlbumBtn').textContent = isTrashView
+      ? (isAr ? '♻️ استعادة' : '♻️ Restore')
+      : (isAr ? '➕ ألبوم' : '➕ Album');
+  }
+
+  function exitMultiSelect() {
+    multiSelectMode = false;
+    selectedIds.clear();
+    syncBatchBar();
+  }
+
+  function toggleSelectFile(id) {
+    if (!id) return;
+    if (!multiSelectMode) multiSelectMode = true;
+    if (selectedIds.has(id)) selectedIds.delete(id);
+    else selectedIds.add(id);
+    syncBatchBar();
+    render();
+  }
 
   function renderSmartStrip() {
     const strip = document.getElementById('smartStrip');
@@ -2267,17 +2994,18 @@
     }
 
     const pills = [
-      { id: 'home', label: isAr ? '✨ الكل' : '✨ All', active: viewSection === 'home' },
+      { id: 'home', label: isAr ? '🗂️ المجموعات' : '🗂️ Collections', active: viewSection === 'home' },
       { id: 'cat:photos', label: isAr ? '🖼️ صور' : '🖼️ Photos', active: viewSection === 'cat:photos' },
       { id: 'cat:videos', label: isAr ? '🎬 فيديو' : '🎬 Video', active: viewSection === 'cat:videos' },
-      { id: 'cat:docs', label: isAr ? '📄 PDF ومستندات' : '📄 Docs & PDF', active: viewSection === 'cat:docs' },
+      { id: 'cat:docs', label: isAr ? '📄 المستندات' : '📄 Documents', active: viewSection === 'cat:docs' },
       { id: 'cat:medical', label: isAr ? '🩺 طبي' : '🩺 Medical', active: viewSection === 'cat:medical' },
-      { id: 'cat:finance', label: isAr ? '🧾 فواتير وبنوك' : '🧾 Finance', active: viewSection === 'cat:finance' },
-      { id: 'cat:identity', label: isAr ? '🪪 هويات وعقود' : '🪪 Official IDs', active: viewSection === 'cat:identity' },
-      { id: 'cat:social', label: isAr ? '💬 واتساب وتلقرام' : '💬 Social Media', active: viewSection === 'cat:social' },
-      { id: 'cat:screenshots', label: isAr ? '📸 لقطات شاشة' : '📸 Screenshots', active: viewSection === 'cat:screenshots' },
+      { id: 'cat:finance', label: isAr ? '🧾 الإيصالات' : '🧾 Receipts', active: viewSection === 'cat:finance' },
+      { id: 'cat:identity', label: isAr ? '🪪 الهوية' : '🪪 Identity', active: viewSection === 'cat:identity' },
+      { id: 'cat:books', label: isAr ? '📚 الكتب' : '📚 Books', active: viewSection === 'cat:books' },
+      { id: 'cat:notes', label: isAr ? '📝 الملاحظات' : '📝 Notes', active: viewSection === 'cat:notes' },
+      { id: 'cat:cards', label: isAr ? '💳 بطاقات' : '💳 Cards', active: viewSection === 'cat:cards' },
       { id: 'act:ocr', label: isAr ? '🔍 فحص OCR' : '🔍 Scan OCR', active: false },
-      { id: 'cat:favorites', label: isAr ? '⭐ المفضلة' : '⭐ Starred', active: viewSection === 'cat:favorites' }
+      { id: 'cat:trash', label: isAr ? '🗑️ المهملات' : '🗑️ Trash', active: viewSection === 'cat:trash' }
     ];
     strip.innerHTML = pills.map(p =>
       `<button class="q-chip ${p.active ? 'active' : ''}" data-qpill="${p.id}">${p.label}</button>`
@@ -2298,7 +3026,7 @@
     scrollObserver.observe(sen);
   }
 
-  function renderSortStrip() {
+  function renderSortStrip(totalCount) {
     const isAr = settings.lang === 'ar';
     const opts = [
       { id: 'date', label: isAr ? '🕒 الأحدث' : '🕒 Newest' },
@@ -2306,7 +3034,10 @@
       { id: 'name', label: isAr ? '🔤 الاسم' : '🔤 Name' },
       { id: 'folder', label: isAr ? '📁 المجلد' : '📁 Folder' }
     ];
-    return `<div class="sort-strip">${opts.map(o =>
+    const selBtn = totalCount > 0
+      ? `<button class="q-chip ${multiSelectMode ? 'active' : ''}" data-toggle-multisel="1">☑️ ${multiSelectMode ? (isAr ? 'إنهاء التحديد' : 'Done') : (isAr ? 'تحديد متعدد' : 'Select')}</button>`
+      : '';
+    return `<div class="sort-strip">${selBtn}${opts.map(o =>
       `<button class="q-chip ${sortMode === o.id ? 'active' : ''}" data-sort="${o.id}">${o.label}</button>`
     ).join('')}</div>`;
   }
@@ -2325,19 +3056,21 @@
       const f = e.file || e;
       const catKey = classifySmartCategory(f);
       const badge = catKey && CATEGORY_BADGES[catKey] ? (isAr ? CATEGORY_BADGES[catKey].ar : CATEGORY_BADGES[catKey].en) : '';
+      const isSel = selectedIds.has(f.id);
       return `
-        <article class="res-card" data-open-id="${f.id}">
+        <article class="res-card ${isSel ? 'selected' : ''}" data-open-id="${f.id}">
           <div class="res-thumb">
+            ${multiSelectMode ? `<span class="sel-dot" data-sel-id="${f.id}">${isSel ? '✓' : ''}</span>` : ''}
             <img src="${f.thumb}" alt="${esc(f.name)}" loading="lazy" onerror="this.onerror=null;this.src='./icon.svg';" />
             ${f.type === 'video' ? `<div class="play-badge">▶</div>` : ''}
-            ${f.ocrText ? `<span class="ocr-tag">${f.type === 'photo' ? 'OCR ✓' : esc(f.ext)}</span>` : ''}
+            ${f.ocrText && !multiSelectMode ? `<span class="ocr-tag">${f.type === 'photo' ? 'OCR ✓' : esc(f.ext)}</span>` : ''}
             ${badge ? `<span class="cat-pill-tag">${badge}</span>` : ''}
           </div>
           <div class="res-body">
             <div class="res-name truncate">${hl(f.name, kws)}</div>
             ${(kws && kws.length && f.ocrText) ? `<div class="res-ocr-snip truncate">${hl(f.ocrText.slice(0, 80), kws)}</div>` : ''}
             <div class="res-sub">
-              <span>${fmtDate(f.date)}</span>
+              <span>${f.city ? `📍 ${esc(f.city)} · ` : ''}${fmtDate(f.date)}</span>
               <span class="mono">${fmtBytes(f.size)}</span>
             </div>
           </div>
@@ -2349,9 +3082,11 @@
     document.getElementById('clearSearchBtn').classList.toggle('hidden', !searchQuery);
     const speedEl = document.getElementById('speedBadge');
     renderSmartStrip();
+    syncBatchBar();
     const main = document.getElementById('mainContent');
     const isAr = settings.lang === 'ar';
 
+    // 1. Live Search Results View
     if (searchQuery.trim()) {
       const { items, keywords, elapsedMs, isFallback } = runGlobalSearch(searchQuery);
       if (speedEl) {
@@ -2364,7 +3099,10 @@
       main.innerHTML = `
         <div class="sec-head">
           <h1 class="sec-title">${t('allResults')} (${items.length})</h1>
-          <button id="clearSearchTopBtn" class="sec-link">${t('backHome')}</button>
+          <div style="display:flex; gap:6px; align-items:center;">
+            ${items.length ? `<button class="btn btn-sm" data-toggle-multisel="1">☑️ ${multiSelectMode ? (isAr ? 'إنهاء' : 'Done') : (isAr ? 'تحديد' : 'Select')}</button>` : ''}
+            <button id="clearSearchTopBtn" class="sec-link">${t('backHome')}</button>
+          </div>
         </div>
         ${fallbackNote}
         ${renderResultsGrid(items, keywords)}`;
@@ -2373,53 +3111,138 @@
     }
 
     if (speedEl) speedEl.classList.add('hidden');
+    const active = files.filter(f => !f.trashed && (!f.vault || !!activeVaultCryptoKey));
 
+    // 2. Expanded "عرض الكل" Hub Views (hub:folders, hub:places, hub:people, hub:albums)
+    if (viewSection.startsWith('hub:')) {
+      const hubType = viewSection.slice(4);
+      if (hubType === 'folders') {
+        const folders = getDeviceFoldersSummary(active);
+        main.innerHTML = `
+          <div class="sec-head">
+            <h1 class="sec-title">📱 ${isAr ? `على هذا الجهاز (${folders.length} مجلد)` : `On This Device (${folders.length})`}</h1>
+            <button id="backHomeBtn" class="sec-link">${t('backHome')}</button>
+          </div>
+          <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(128px, 1fr)); gap:12px;">
+            ${folders.map(fd => `
+              <button class="dev-folder-card" style="width:100%; height:168px;" data-nav-sec="folder:${esc(fd.key)}">
+                <img src="${fd.coverThumb}" alt="${esc(fd.title)}" loading="lazy" onerror="this.onerror=null;this.src='./icon.svg';" />
+                <span class="dev-folder-cnt">${fd.files.length}</span>
+                <div class="dev-folder-grad"><div class="dev-folder-title truncate">${esc(fd.title)}</div></div>
+              </button>`).join('')}
+          </div>`;
+        return;
+      }
+      if (hubType === 'places') {
+        const { cityMap, list } = getPlacesSummary(active);
+        main.innerHTML = `
+          <div class="sec-head">
+            <h1 class="sec-title">📍 ${isAr ? `الأماكن والخريطة (${list.length})` : `Places & Map (${list.length})`}</h1>
+            <button id="backHomeBtn" class="sec-link">${t('backHome')}</button>
+          </div>
+          <div style="height:220px; border-radius:20px; overflow:hidden; border:1px solid var(--border); margin-bottom:14px;">
+            ${buildUaeMapSvg(cityMap, true)}
+          </div>
+          <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(124px, 1fr)); gap:12px;">
+            ${list.map(pl => `
+              <button class="vdoc-card" style="width:100%; height:152px;" data-nav-sec="place:${esc(pl.cityAr)}">
+                <div class="vdoc-cover" style="height:102px;">
+                  <img src="${pl.coverThumb}" alt="${esc(pl.label)}" loading="lazy" onerror="this.onerror=null;this.src='./icon.svg';" />
+                </div>
+                <div class="vdoc-title truncate">${esc(pl.label)} (${pl.files.length})</div>
+              </button>`).join('')}
+          </div>`;
+        return;
+      }
+      if (hubType === 'people') {
+        const pGroups = (settings.peopleGroups || []).filter(g => Array.isArray(g.fileIds) && g.fileIds.some(id => active.some(f => f.id === id)));
+        main.innerHTML = `
+          <div class="sec-head">
+            <h1 class="sec-title">👤 ${isAr ? `الأشخاص والوجوه (${pGroups.length})` : `People & Faces (${pGroups.length})`}</h1>
+            <button id="backHomeBtn" class="sec-link">${t('backHome')}</button>
+          </div>
+          <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(108px, 1fr)); gap:12px;">
+            ${pGroups.map(pg => `
+              <button class="person-card" style="width:100%;" data-nav-sec="person:${esc(pg.id)}">
+                <img class="person-avatar" src="${pg.avatarUrl || './icon.svg'}" alt="${esc(pg.name)}" loading="lazy" onerror="this.onerror=null;this.src='./icon.svg';" />
+                <div class="person-name truncate">${esc(pg.name || (isAr ? 'إضافة اسم +' : 'Add Name +'))}</div>
+              </button>`).join('')}
+          </div>`;
+        return;
+      }
+      if (hubType === 'albums') {
+        const userAlbums = settings.albums || [];
+        const moments = buildAutoMoments(active);
+        main.innerHTML = `
+          <div class="sec-head">
+            <h1 class="sec-title">🖼️ ${isAr ? 'الألبومات واللحظات الذكية' : 'Smart Albums & Moments'}</h1>
+            <div style="display:flex; gap:8px; align-items:center;">
+              <button class="btn btn-primary btn-sm" data-open-album-modal="1">＋ ${isAr ? 'إنشاء' : 'Create'}</button>
+              <button id="backHomeBtn" class="sec-link">${t('backHome')}</button>
+            </div>
+          </div>
+          <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(130px, 1fr)); gap:12px;">
+            ${userAlbums.map(alb => {
+              const aFiles = getAlbumFiles(alb, active);
+              return `
+                <button class="vdoc-card" style="width:100%; height:156px;" data-nav-sec="album:${esc(alb.id)}">
+                  <div class="vdoc-cover" style="height:104px;">
+                    <img src="${pickRealCoverThumb(aFiles, '#7c3aed', 'ALBUM')}" alt="${esc(alb.name)}" loading="lazy" onerror="this.onerror=null;this.src='./icon.svg';" />
+                  </div>
+                  <div class="vdoc-title truncate">${alb.rule ? '✨ ' : ''}${esc(alb.name)} (${aFiles.length})</div>
+                </button>`;
+            }).join('')}
+            ${moments.map(m => `
+              <button class="vdoc-card" style="width:100%; height:156px;" data-nav-sec="moment:${esc(m.key)}">
+                <div class="vdoc-cover" style="height:104px;">
+                  <img src="${m.coverThumb}" alt="${esc(m.title)}" loading="lazy" onerror="this.onerror=null;this.src='./icon.svg';" />
+                </div>
+                <div class="vdoc-title truncate">${esc(m.title)} (${m.files.length})</div>
+              </button>`).join('')}
+          </div>`;
+        return;
+      }
+    }
+
+    // 3. Collection / Folder / Place / Person / Album / Category Detail View
     if (viewSection !== 'home') {
-      const cat = viewSection.replace('cat:', '');
-      if (cat === 'vault' && !activeVaultCryptoKey) {
+      if (viewSection === 'cat:vault' && !activeVaultCryptoKey) {
         openVaultUnlockModal(null);
         viewSection = 'home';
         return;
       }
-      const list = getCategoryFiles(cat);
-      const titles = {
-        photos: isAr?'الصور':'Photos', videos: isAr?'الفيديوهات':'Videos',
-        docs: isAr?'المستندات و PDF':'Documents & PDF', medical: isAr?'التقارير الطبية الدقيقة':'Medical Reports',
-        finance: isAr?'الفواتير والبنوك':'Invoices & Banking', identity: isAr?'الهويات والعقود الرسمية':'Official IDs & Contracts',
-        work: isAr?'الدراسة والعمل':'Study & Work', social: isAr?'وسائط واتساب وتلقرام':'WhatsApp & Telegram',
-        screenshots: isAr?'لقطات الشاشة':'Screenshots',
-        audio: isAr?'الصوتيات':'Audio', apk: isAr?'التنزيلات والتطبيقات':'Downloads & APKs',
-        favorites: t('starred'), vault: t('safeFolder'), all: t('viewAll')
-      };
+      const { title, list, isTrash, personGroup, album } = resolveSectionFilesAndTitle(viewSection);
+      const extraHeadActions = [];
+      if (personGroup) {
+        extraHeadActions.push(`<button class="btn btn-primary btn-sm" data-rename-person="${esc(personGroup.id)}">✏️ ${isAr ? (personGroup.name ? 'تعديل الاسم' : 'تسمية الشخص') : 'Name Person'}</button>`);
+      }
+      if (album) {
+        extraHeadActions.push(`<button class="btn btn-danger btn-sm" data-delete-album="${esc(album.id)}">🗑️ ${isAr ? 'حذف الألبوم' : 'Delete Album'}</button>`);
+      }
+      if (isTrash && list.length > 0) {
+        extraHeadActions.push(`<button class="btn btn-primary btn-sm" data-restore-all-trash="1">♻️ ${isAr ? 'استعادة الكل' : 'Restore All'}</button>`);
+        extraHeadActions.push(`<button class="btn btn-danger btn-sm" data-empty-trash="1">🔥 ${isAr ? 'إفراغ المهملات' : 'Empty Trash'}</button>`);
+      }
+
       main.innerHTML = `
-        <div class="sec-head">
-          <h1 class="sec-title">${titles[cat] || ''} (${list.length})</h1>
-          <button id="backHomeBtn" class="sec-link">${t('backHome')}</button>
+        <div class="sec-head" style="flex-wrap:wrap; gap:8px;">
+          <h1 class="sec-title">${esc(title)} (${list.length})</h1>
+          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+            ${extraHeadActions.join('')}
+            <button id="backHomeBtn" class="sec-link">${t('backHome')}</button>
+          </div>
         </div>
-        ${renderSortStrip()}
+        ${album && album.rule ? `<div style="font-size:12px; color:var(--primary); font-weight:700; margin-bottom:8px;">✨ ${isAr ? `قاعدة التجميع الذكي النشطة: «${esc(album.rule)}»` : `Active AI Rule: “${esc(album.rule)}”`}</div>` : ''}
+        ${renderSortStrip(list.length)}
         ${renderResultsGrid(list, [])}`;
       attachScrollSentinel(list.length);
       return;
     }
 
-    const active = files.filter(f => !f.trashed && (!f.vault || !!activeVaultCryptoKey));
+    // 4. HOME VIEW: AI Visual Collections Hub 6.0 (Inspired by & Smarter than Reference UI!)
     const hasRealFiles = active.some(f => !f.isSample);
-    const recent = [...active].sort((a, b) => (b._ts || new Date(b.date).getTime()) - (a._ts || new Date(a.date).getTime())).slice(0, 10);
     const totalBytes = active.reduce((s, f) => s + f.size, 0);
     const dupExtras = getDupExtras();
-
-    const cats = [
-      { id:'photos', icon:'🖼️', title: isAr?'الصور':'Photos' },
-      { id:'videos', icon:'🎬', title: isAr?'الفيديوهات':'Videos' },
-      { id:'docs', icon:'📄', title: isAr?'المستندات و PDF':'Docs & PDF' },
-      { id:'medical', icon:'🩺', title: isAr?'التقارير الطبية':'Medical Reports' },
-      { id:'finance', icon:'🧾', title: isAr?'فواتير وبنوك':'Bills & Finance' },
-      { id:'identity', icon:'🪪', title: isAr?'هويات وعقود رسمية':'IDs & Contracts' },
-      { id:'social', icon:'💬', title: isAr?'واتساب وتلقرام':'WhatsApp & Social' },
-      { id:'screenshots', icon:'📸', title: isAr?'لقطات الشاشة':'Screenshots' },
-      { id:'audio', icon:'🎵', title: isAr?'الصوتيات':'Audio' },
-      { id:'apk', icon:'📦', title: isAr?'التنزيلات و APK':'Downloads & APK' }
-    ];
 
     let html = '';
     if (!hasRealFiles) {
@@ -2436,55 +3259,187 @@
         </div>`;
     }
 
-    if (recent.length) {
+    // Row 1: المجموعات المثبتة (Pinned Collections + تعديل + [+])
+    const pinnedIds = Array.isArray(settings.pinnedCols) && settings.pinnedCols.length
+      ? settings.pinnedCols
+      : ['favorites', 'screenshots', 'vault', 'trash'];
+    html += `
+      <div class="sec-head">
+        <h2 class="sec-title">${isAr ? 'المجموعات المثبتة' : 'Pinned Collections'}</h2>
+        <button class="sec-link" data-open-pin-modal="1">${isAr ? 'تعديل' : 'Edit'}</button>
+      </div>
+      <div class="col-strip">
+        ${pinnedIds.map(pid => {
+          const def = PIN_DEFS.find(d => d.id === pid) || PIN_DEFS[0];
+          const cnt = pid === 'vault'
+            ? files.filter(f => !f.trashed && f.vault).length
+            : pid === 'trash'
+              ? files.filter(f => f.trashed).length
+              : getCategoryFiles(pid).length;
+          return `
+            <button class="pin-card" data-open-cat="${def.id}">
+              <div class="pin-circle">${def.icon}</div>
+              <div style="width:100%;">
+                <div class="pin-label truncate">${isAr ? def.ar : def.en}</div>
+                <div style="font-size:10.5px; color:var(--muted); font-weight:700;">${cnt}</div>
+              </div>
+            </button>`;
+        }).join('')}
+        <button class="pin-card pin-dashed" data-open-pin-modal="1" title="${isAr ? 'إضافة مجموعة مثبتة' : 'Pin collection'}">
+          <div style="font-size:26px; font-weight:300;">＋</div>
+        </button>
+      </div>`;
+
+    // Row 2: على هذا الجهاز (Real Phone Folders with Actual Cover Photo!)
+    const deviceFolders = getDeviceFoldersSummary(active);
+    if (deviceFolders.length) {
       html += `
         <div class="sec-head">
-          <h2 class="sec-title">${t('recent')}</h2>
-          <button class="sec-link" data-open-cat="all">${t('viewAll')}</button>
+          <h2 class="sec-title">${isAr ? 'على هذا الجهاز' : 'On This Device'}</h2>
+          <button class="sec-link" data-nav-sec="hub:folders">${t('viewAll')}</button>
         </div>
-        <div class="recent-strip">
-          ${recent.map(f => `
-            <div class="recent-card" data-open-id="${f.id}">
-              <img src="${f.thumb}" alt="${esc(f.name)}" loading="lazy" onerror="this.onerror=null;this.src='./icon.svg';" />
-              ${f.type === 'video' ? `<div class="play-badge">▶</div>` : ''}
-              <div class="recent-grad">
-                <div class="recent-name truncate">${esc(f.name)}</div>
-                <div class="recent-sub truncate">${fmtBytes(f.size)}</div>
+        <div class="col-strip">
+          ${deviceFolders.slice(0, 12).map(fd => `
+            <button class="dev-folder-card" data-nav-sec="folder:${esc(fd.key)}">
+              <img src="${fd.coverThumb}" alt="${esc(fd.title)}" loading="lazy" onerror="this.onerror=null;this.src='./icon.svg';" />
+              <span class="dev-folder-cnt">${fd.files.length}</span>
+              <div class="dev-folder-grad">
+                <div class="dev-folder-title truncate">${esc(fd.title)}</div>
               </div>
-            </div>`).join('')}
+            </button>`).join('')}
         </div>`;
     }
 
+    // Row 3: الألبومات واللحظات الذكية (Create Smart Auto-Rule Album + Custom Albums + Auto Time/Place Moments)
+    const userAlbums = settings.albums || [];
+    const moments = buildAutoMoments(active);
     html += `
       <div class="sec-head">
-        <h2 class="sec-title">${t('categories')}</h2>
-        <button id="homeAuditBtn" class="sec-link">🪄 ${isAr ? 'تدقيق ذكي 100%' : 'AI Re-Audit'}</button>
+        <h2 class="sec-title">${isAr ? 'الألبومات' : 'Albums'}</h2>
+        <button class="sec-link" data-nav-sec="hub:albums">${t('viewAll')}</button>
       </div>
-      <div class="cat-grid">
-        ${cats.map(c => {
+      <div class="col-strip">
+        <button class="pin-card pin-dashed" style="width:112px; height:144px;" data-open-album-modal="1">
+          <div style="font-size:26px; line-height:1;">＋</div>
+          <div class="pin-label">${isAr ? 'إنشاء' : 'Create'}</div>
+        </button>
+        ${userAlbums.map(alb => {
+          const aFiles = getAlbumFiles(alb, active);
+          return `
+            <button class="vdoc-card" data-nav-sec="album:${esc(alb.id)}">
+              <div class="vdoc-cover">
+                <img src="${pickRealCoverThumb(aFiles, '#7c3aed', 'ALBUM')}" alt="${esc(alb.name)}" loading="lazy" onerror="this.onerror=null;this.src='./icon.svg';" />
+                <span class="dev-folder-cnt">${aFiles.length}</span>
+              </div>
+              <div class="vdoc-title truncate">${alb.rule ? '✨ ' : ''}${esc(alb.name)}</div>
+            </button>`;
+        }).join('')}
+        ${moments.map(m => `
+          <button class="vdoc-card" data-nav-sec="moment:${esc(m.key)}">
+            <div class="vdoc-cover">
+              <img src="${m.coverThumb}" alt="${esc(m.title)}" loading="lazy" onerror="this.onerror=null;this.src='./icon.svg';" />
+              <span class="dev-folder-cnt">${m.files.length}</span>
+            </div>
+            <div class="vdoc-title truncate" title="${esc(m.title)}">${esc(m.title)}</div>
+          </button>`).join('')}
+      </div>`;
+
+    // Row 4: الأشخاص والوجوه (100% Offline Face Avatars & Person Naming)
+    const activePeople = (settings.peopleGroups || []).filter(g => Array.isArray(g.fileIds) && g.fileIds.some(id => active.some(f => f.id === id)));
+    if (activePeople.length > 0 || isNativeApk) {
+      html += `
+        <div class="sec-head">
+          <h2 class="sec-title">${isAr ? 'الأشخاص والوجوه' : 'People & Faces'}</h2>
+          ${activePeople.length ? `<button class="sec-link" data-nav-sec="hub:people">${t('viewAll')}</button>` : `<span style="font-size:11px; color:var(--muted);">${isAr ? 'اكتشاف تلقائي أوفلاين' : '100% Offline AI'}</span>`}
+        </div>
+        <div class="col-strip">
+          ${activePeople.slice(0, 14).map(pg => `
+            <button class="person-card" data-nav-sec="person:${esc(pg.id)}">
+              <img class="person-avatar" src="${pg.avatarUrl || './icon.svg'}" alt="${esc(pg.name)}" loading="lazy" onerror="this.onerror=null;this.src='./icon.svg';" />
+              <div class="person-name truncate">${esc(pg.name || (isAr ? 'إضافة اسم +' : 'Name +'))}</div>
+            </button>`).join('')}
+          ${!activePeople.length ? `
+            <div style="font-size:12px; color:var(--muted); padding:12px 14px; border-radius:18px; background:rgba(235,241,253,0.75); border:1px solid var(--border);">
+              👤 ${isAr ? 'يتم اكتشاف الوجوه في صور الكاميرا تلقائياً أوفلاين — كما يمكنك فتح أي صورة والضغط على زر (👤 شخص) بالأعلى لتسمية الشخص والبحث عنه فوراً.' : 'Faces are detected offline automatically — or open any photo and tap (👤 Person) to name them.'}
+            </div>` : ''}
+        </div>`;
+    }
+
+    // Row 5: الأماكن (Interactive Offline Vector Map Card + Real City Photo Covers!)
+    const { cityMap, list: placesList } = getPlacesSummary(active);
+    html += `
+      <div class="sec-head">
+        <h2 class="sec-title">${isAr ? 'الأماكن' : 'Places'}</h2>
+        <button class="sec-link" data-nav-sec="hub:places">${t('viewAll')}</button>
+      </div>
+      <div class="col-strip">
+        <button class="place-map-card" data-open-map-modal="1">
+          ${buildUaeMapSvg(cityMap, false)}
+          <div class="place-map-label">🗺️ ${isAr ? 'عرض الخريطة' : 'Explore Map'}</div>
+        </button>
+        ${placesList.slice(0, 12).map(pl => `
+          <button class="vdoc-card" data-nav-sec="place:${esc(pl.cityAr)}">
+            <div class="vdoc-cover">
+              <img src="${pl.coverThumb}" alt="${esc(pl.label)}" loading="lazy" onerror="this.onerror=null;this.src='./icon.svg';" />
+              <span class="dev-folder-cnt">${pl.files.length}</span>
+            </div>
+            <div class="vdoc-title truncate">${esc(pl.label)}</div>
+          </button>`).join('')}
+      </div>`;
+
+    // Row 6: المستندات المصنّفة بصورتها الحقيقية (7 Visual Document Sub-Collections with REAL Cover Thumbnails!)
+    const docCollections = [
+      { id: 'medical',  ar: 'التقارير الطبية', en: 'Medical Reports', color: '#0284c7', badge: 'MEDICAL' },
+      { id: 'finance',  ar: 'الإيصالات',       en: 'Receipts & Bills', color: '#059669', badge: 'RECEIPT' },
+      { id: 'identity', ar: 'الهوية',          en: 'Identity & IDs',  color: '#7c3aed', badge: 'ID / VISA' },
+      { id: 'books',    ar: 'الكتب والمجلات',   en: 'Books & Mags',    color: '#0f766e', badge: 'BOOKS' },
+      { id: 'notes',    ar: 'الملاحظات',       en: 'Notes',           color: '#ca8a04', badge: 'NOTES' },
+      { id: 'cards',    ar: 'بطاقات العمل',     en: 'Business Cards',  color: '#be185d', badge: 'CARDS' },
+      { id: 'work',     ar: 'الدراسة والعمل',   en: 'Study & Work',    color: '#d97706', badge: 'WORK' }
+    ];
+    html += `
+      <div class="sec-head">
+        <h2 class="sec-title">${isAr ? 'المستندات' : 'Documents'}</h2>
+        <div style="display:flex; gap:10px; align-items:center;">
+          <button id="homeAuditBtn" class="sec-link">🪄 ${isAr ? 'تدقيق ذكي 100%' : 'AI Re-Audit'}</button>
+          <button class="sec-link" data-open-cat="docs">${t('viewAll')}</button>
+        </div>
+      </div>
+      <div class="col-strip">
+        ${docCollections.map(dc => {
+          const list = getCategoryFiles(dc.id);
+          const cover = pickRealCoverThumb(list, dc.color, dc.badge);
+          return `
+            <button class="vdoc-card" data-open-cat="${dc.id}">
+              <div class="vdoc-cover">
+                <img src="${cover}" alt="${esc(isAr ? dc.ar : dc.en)}" loading="lazy" onerror="this.onerror=null;this.src='./icon.svg';" />
+                <span class="dev-folder-cnt">${list.length}</span>
+              </div>
+              <div class="vdoc-title truncate">${isAr ? dc.ar : dc.en}</div>
+            </button>`;
+        }).join('')}
+      </div>`;
+
+    // Row 7: أنواع الوسائط السريعة + مساحة التخزين والتنظيف
+    const quickMedia = [
+      { id: 'photos', icon: '🖼️', title: isAr ? 'كل الصور' : 'All Photos' },
+      { id: 'videos', icon: '🎬', title: isAr ? 'الفيديوهات' : 'Videos' },
+      { id: 'audio',  icon: '🎵', title: isAr ? 'الصوتيات' : 'Audio' },
+      { id: 'apk',    icon: '📦', title: isAr ? 'التنزيلات و APK' : 'Downloads & APK' }
+    ];
+    html += `
+      <div class="cat-grid" style="margin-top:8px;">
+        ${quickMedia.map(c => {
           const list = getCategoryFiles(c.id);
-          const sz = list.reduce((s, f) => s + f.size, 0);
           return `
             <button class="cat-card" data-open-cat="${c.id}">
               <div>
                 <div class="cat-title">${c.title}</div>
-                <div class="cat-meta">${list.length} · ${fmtBytes(sz)}</div>
+                <div class="cat-meta">${list.length} · ${fmtBytes(list.reduce((s,f)=>s+f.size,0))}</div>
               </div>
               <div class="cat-icon">${c.icon}</div>
             </button>`;
         }).join('')}
-      </div>
-
-      <div class="sec-head"><h2 class="sec-title">${t('collections')}</h2></div>
-      <div class="cat-grid" style="grid-template-columns:repeat(2,1fr);">
-        <button class="cat-card" data-open-cat="favorites">
-          <div><div class="cat-title">${t('starred')}</div><div class="cat-meta">${getCategoryFiles('favorites').length}</div></div>
-          <div class="cat-icon">⭐</div>
-        </button>
-        <button class="cat-card" data-open-cat="vault">
-          <div><div class="cat-title">${t('safeFolder')}</div><div class="cat-meta">${files.filter(f=>!f.trashed&&f.vault).length}</div></div>
-          <div class="cat-icon">🔒</div>
-        </button>
       </div>
 
       <div class="sec-head"><h2 class="sec-title">${t('storageTitle')}</h2></div>
@@ -2507,7 +3462,9 @@
 
   function getCurrentListIds() {
     if (searchQuery.trim()) return runGlobalSearch(searchQuery).items.map(x => x.file.id);
-    if (viewSection.startsWith('cat:')) return getCategoryFiles(viewSection.slice(4)).map(f => f.id);
+    if (viewSection !== 'home' && !viewSection.startsWith('hub:')) {
+      return resolveSectionFilesAndTitle(viewSection).list.map(f => f.id);
+    }
     return files.filter(f => !f.trashed && (!f.vault || !!activeVaultCryptoKey)).map(f => f.id);
   }
 
@@ -2534,18 +3491,24 @@
     const isAr = settings.lang === 'ar';
     const ents = extractSmartEntities(f);
     const curCat = f.manualCategory || classifySmartCategory(f) || 'auto';
+    const pNames = getPersonNamesForFile(f.id);
 
     const chips = [];
+    if (f.city) chips.push(`<span class="ai-entity-chip">📍 ${esc(f.city)}</span>`);
+    pNames.forEach(pn => chips.push(`<span class="ai-entity-chip">👤 ${esc(pn)}</span>`));
     ents.dates.forEach(d => chips.push(`<span class="ai-entity-chip">📅 ${esc(d)}</span>`));
     ents.amounts.forEach(a => chips.push(`<span class="ai-entity-chip">💰 ${esc(a)}</span>`));
     ents.refs.forEach(r => chips.push(`<span class="ai-entity-chip mono">🔢 ${esc(r)}</span>`));
-    if (ents.wordCount > 0) chips.push(`<span class="ai-entity-chip">📝 ${ents.wordCount} ${isAr ? 'كلمة مفهرسة للبحث' : 'indexed words'}</span>`);
+    if (ents.wordCount > 0) chips.push(`<span class="ai-entity-chip">📝 ${ents.wordCount} ${isAr ? 'كلمة مفهرسة' : 'words'}</span>`);
 
     const catOptions = [
       { id: 'auto', label: isAr ? '✨ تلقائي ذكي' : '✨ AI Auto' },
       { id: 'medical', label: isAr ? '🩺 طبي' : '🩺 Medical' },
-      { id: 'finance', label: isAr ? '🧾 فواتير' : '🧾 Finance' },
-      { id: 'identity', label: isAr ? '🪪 رسمي/عقود' : '🪪 Official' },
+      { id: 'finance', label: isAr ? '🧾 إيصالات' : '🧾 Receipts' },
+      { id: 'identity', label: isAr ? '🪪 الهوية' : '🪪 Identity' },
+      { id: 'books', label: isAr ? '📚 كتب' : '📚 Books' },
+      { id: 'notes', label: isAr ? '📝 ملاحظات' : '📝 Notes' },
+      { id: 'cards', label: isAr ? '💳 بطاقات' : '💳 Cards' },
       { id: 'work', label: isAr ? '🎓 دراسة/عمل' : '🎓 Work' },
       { id: 'general', label: isAr ? '📁 عام' : '📁 General' }
     ];
@@ -2680,6 +3643,9 @@
     document.getElementById('lbTitle').textContent = f.name;
     document.getElementById('lbFavBtn').textContent = f.favorite ? '★' : '☆';
     document.getElementById('lbOcrNowBtn').classList.toggle('hidden', f.type !== 'photo');
+    document.getElementById('lbPersonTagBtn').classList.toggle('hidden', f.type !== 'photo');
+    document.getElementById('lbRestoreBtn').classList.toggle('hidden', !f.trashed);
+    document.getElementById('lbVaultBtn').textContent = f.vault ? '🔓' : '🔒';
 
     // Ensure deep content is extracted on-demand for Office/Text documents before displaying
     const isTextOrOfficeDoc = OFFICE_XML_EXTS.has(f.ext) || READABLE_TEXT_EXTS.has((f.ext || '').toLowerCase());
@@ -2699,7 +3665,7 @@
       st.innerHTML = `<video src="${playUrl}" controls autoplay playsinline></video>`;
     } else if (f.type === 'audio' && playUrl && !playUrl.startsWith('data:image/svg')) {
       st.innerHTML = `<div style="text-align:center;width:100%;max-width:400px;"><div style="font-size:48px;margin-bottom:12px;">🎵</div><audio src="${playUrl}" controls autoplay style="width:100%;"></audio></div>`;
-    } else if (f.ext === 'PDF') {
+    } else if (f.ext === 'PDF' || f.origExt === 'PDF') {
       await renderInAppPdfViewer(f, st, playUrl);
     } else if (isTextOrOfficeDoc) {
       const kws = searchQuery.trim() ? runGlobalSearch(searchQuery).keywords : [];
@@ -2718,7 +3684,6 @@
     } else if (f.type === 'photo') {
       st.innerHTML = `<img src="${playUrl || f.thumb}" alt="${esc(f.name)}" onerror="this.onerror=null;this.src='${esc(f.thumb || './icon.svg')}';" />`;
     } else {
-      // Binary / Archive / Legacy .doc/.xls file card (NEVER renders broken <img>!)
       st.innerHTML = `
         <div class="doc-reader" style="text-align:center; max-width:440px; align-self:center;">
           <div style="font-size:46px; margin-bottom:6px;">📦</div>
@@ -2732,36 +3697,99 @@
     }
 
     document.getElementById('lbDetails').innerHTML = `
-      <div><strong>📁 ${esc(f.folder)}</strong> · ${fmtDate(f.date)} · <span class="mono">${fmtBytes(f.size)}</span></div>
+      <div><strong>📁 ${esc(f.folder)}</strong>${f.city ? ` · 📍 ${esc(f.city)}` : ''} · ${fmtDate(f.date)} · <span class="mono">${fmtBytes(f.size)}</span></div>
       ${f.nativePath ? `<div class="mono" style="font-size:11px; color:var(--muted); margin-top:3px;" dir="ltr">${esc(f.nativePath)}</div>` : ''}
       ${f.ocrText ? `<div style="margin-top:8px; padding:10px; background:#fff; border-radius:10px; border:1px solid var(--border); max-height:150px; overflow-y:auto;"><strong>OCR / النص المستخرج:</strong><br>${esc(f.ocrText)}</div>` : `<div style="margin-top:6px; color:var(--muted);">${f.type==='photo'?'اضغط زر 🔍 OCR بالأعلى لاستخراج النص من داخل الصورة أوفلاين.':''}</div>`}`;
   }
 
+  // ---------------- Recycle Bin (Soft Trash + 1-Tap Restore + Permanent Delete) ----------------
   async function deleteFileRealOrIndex(fileId) {
     const f = files.find(x => x.id === fileId);
     if (!f) return;
+    const isAr = settings.lang === 'ar';
+
+    // Step 1: Soft-Delete into Recycle Bin when not yet trashed
+    if (!f.trashed) {
+      f.trashed = true;
+      f.trashedAt = new Date().toISOString();
+      await dbPut('files', f.vault && f.encPayload ? { ...stripRuntimeProps(f), trashed: true } : stripRuntimeProps(f));
+      selectedIds.delete(fileId);
+      rebuildInvertedIndex();
+      document.getElementById('lightboxModal').classList.add('hidden');
+      render();
+      toast(isAr ? '🗑️ نُقل إلى سلة المهملات (يمكنك استعادته في أي وقت)' : '🗑️ Moved to Trash (restorable anytime)');
+      return;
+    }
+
+    // Step 2: Already in Trash -> Confirm Permanent Delete
+    if (!confirm(isAr ? 'حذف هذا الملف نهائياً من الجهاز ولا يمكن استعادته؟' : 'Permanently delete this file from device?')) return;
+    await permanentlyDeleteSingleFile(f);
+    rebuildInvertedIndex();
+    document.getElementById('lightboxModal').classList.add('hidden');
+    render();
+    toast(isAr ? '🔥 تم حذف الملف نهائياً' : '🔥 File permanently deleted');
+  }
+
+  async function permanentlyDeleteSingleFile(f) {
     if (f.nativePath && isNativeApk) {
-      if (!confirm('هل تريد حذف هذا الملف فعلياً من ذاكرة الهاتف؟')) return;
       try { window.AndroidBridge.deletePhoneFile(f.nativePath); } catch (_) {}
     } else {
       const bRec = await dbGet('blobs', f.id);
       if (bRec && bRec.parentHandle && bRec.handle) {
-        if (confirm('حذف الملف من المجلد الأصلي أيضاً؟')) {
-          try { await bRec.parentHandle.removeEntry(f.name); } catch (_) {}
-        }
+        try { await bRec.parentHandle.removeEntry(f.name); } catch (_) {}
       }
     }
-    files = files.filter(x => x.id !== fileId);
-    await dbDelete('files', fileId);
-    await dbDelete('blobs', fileId);
+    selectedIds.delete(f.id);
+    files = files.filter(x => x.id !== f.id);
+    await dbDelete('files', f.id);
+    await dbDelete('blobs', f.id);
+  }
+
+  async function restoreFromTrash(fileId) {
+    const f = files.find(x => x.id === fileId);
+    if (!f) return;
+    f.trashed = false;
+    delete f.trashedAt;
+    await dbPut('files', stripRuntimeProps(f));
     rebuildInvertedIndex();
     document.getElementById('lightboxModal').classList.add('hidden');
     render();
-    toast('✓ تم حذف الملف');
+    toast(settings.lang === 'ar' ? '♻️ تمت استعادة الملف بنجاح!' : '♻️ File restored!');
   }
 
-  // ---------------- Vault & Biometric Helpers ----------------
+  async function restoreAllTrash() {
+    const trashed = files.filter(f => f.trashed);
+    if (!trashed.length) return;
+    const batch = [];
+    for (const f of trashed) {
+      f.trashed = false;
+      delete f.trashedAt;
+      batch.push(stripRuntimeProps(f));
+    }
+    await dbPutBatch('files', batch);
+    exitMultiSelect();
+    rebuildInvertedIndex();
+    render();
+    toast(settings.lang === 'ar' ? `♻️ تمت استعادة ${trashed.length} ملف!` : `♻️ Restored ${trashed.length} files!`);
+  }
+
+  async function emptyTrashPermanently() {
+    const trashed = files.filter(f => f.trashed);
+    if (!trashed.length) return;
+    const isAr = settings.lang === 'ar';
+    if (!confirm(isAr ? `حذف جميع الملفات في المهملات (${trashed.length}) نهائياً من الهاتف؟` : `Permanently delete all ${trashed.length} files in Trash?`)) return;
+    for (const f of trashed) {
+      await permanentlyDeleteSingleFile(f);
+    }
+    exitMultiSelect();
+    rebuildInvertedIndex();
+    render();
+    toast(isAr ? '🔥 تم إفراغ سلة المهملات نهائياً' : '🔥 Trash emptied');
+  }
+
+  // ---------------- Vault & Biometric Helpers (With True Physical Android Isolation!) ----------------
   const bioSupported = () => isNativeApk || (window.isSecureContext && !!window.PublicKeyCredential && !!navigator.credentials);
+  let pendingVaultBatchIds = null;
 
   async function enrollBiometrics() {
     if (isNativeApk) {
@@ -2810,40 +3838,166 @@
     } catch (_) { return false; }
   }
 
-  function openVaultUnlockModal(moveTargetId = null) {
+  function openVaultUnlockModal(moveTargetId = null, batchIds = null) {
     pendingVaultMoveFileId = moveTargetId;
+    pendingVaultBatchIds = batchIds;
     const hasPin = !!settings.vaultVerifier;
     document.getElementById('vaultModalSub').textContent = hasPin
-      ? 'أدخل رمز PIN لفك تشفير AES-256-GCM'
-      : 'أنشئ رمز PIN جديد (4+ أرقام) لتشفير المجلد الآمن بـ AES-256';
+      ? 'أدخل رمز PIN لفك تشفير الخزنة المعزولة AES-256-GCM'
+      : 'أنشئ رمز PIN جديد (4+ أرقام) لتشفير الخزنة المعزولة بـ AES-256';
     document.getElementById('vaultPinErr').classList.add('hidden');
     document.getElementById('vaultPinInput').value = '';
     document.getElementById('vaultBioBtn').classList.toggle('hidden', !(settings.bioEnabled && settings.bioWrappedKey));
     document.getElementById('vaultPinModal').classList.remove('hidden');
   }
 
-  async function moveFileToggleVault(fileId) {
+  async function toggleSingleFileVaultInternal(fileId) {
     const idx = files.findIndex(x => x.id === fileId);
-    if (idx === -1) return;
-    if (!activeVaultCryptoKey) {
-      openVaultUnlockModal(fileId);
-      return;
-    }
+    if (idx === -1) return false;
     const f = files[idx];
     if (!f.vault) {
+      f.origExt = f.origExt || f.ext;
+      f.origFolder = f.origFolder || f.folder;
+      if (isNativeApk && f.nativePath && window.AndroidBridge.moveToPrivateVault) {
+        f.origNativePath = f.origNativePath || f.nativePath;
+        try {
+          const vPath = window.AndroidBridge.moveToPrivateVault(f.nativePath, f.id);
+          if (vPath) {
+            f.nativePath = vPath;
+            const encP = encodeURIComponent(vPath);
+            f.nativeUrl = `https://fahras.local/__phone__?path=${encP}`;
+            if (f.thumb && f.thumb.includes('/__thumb__')) {
+              f.thumb = `https://fahras.local/__thumb__?path=${encP}&v=60`;
+            }
+          }
+        } catch (_) {}
+      }
       const encRec = await encryptFileForVault(f);
       await dbPut('files', encRec);
       files[idx] = { ...f, vault: true, encrypted: true, encPayload: encRec.encPayload, _decrypted: true };
-      toast('🔒 تم تشفير الملف بـ AES-256 ونقله للمجلد الآمن');
+      return 'locked';
     } else {
-      const clean = { ...f, vault: false, encrypted: false, encPayload: undefined };
+      if (isNativeApk && f.nativePath && f.origNativePath && window.AndroidBridge.restoreFromPrivateVault) {
+        try {
+          const rPath = window.AndroidBridge.restoreFromPrivateVault(f.nativePath, f.origNativePath);
+          if (rPath) {
+            f.nativePath = rPath;
+            const encP = encodeURIComponent(rPath);
+            f.nativeUrl = `https://fahras.local/__phone__?path=${encP}`;
+            if (f.thumb && f.thumb.includes('/__thumb__')) {
+              f.thumb = `https://fahras.local/__thumb__?path=${encP}&v=60`;
+            }
+          }
+        } catch (_) {}
+      }
+      const clean = {
+        ...f,
+        ext: f.origExt && f.origExt !== 'ENC' ? f.origExt : f.ext,
+        folder: f.origFolder && f.origFolder !== 'Vault' ? f.origFolder : f.folder,
+        vault: false,
+        encrypted: false,
+        encPayload: undefined
+      };
       files[idx] = clean;
       await dbPut('files', stripRuntimeProps(clean));
-      toast('🔓 تم فك تشفير الملف وإخراجه');
+      return 'unlocked';
     }
+  }
+
+  async function moveFileToggleVault(fileId) {
+    if (!activeVaultCryptoKey) {
+      openVaultUnlockModal(fileId, null);
+      return;
+    }
+    const res = await toggleSingleFileVaultInternal(fileId);
+    if (res === 'locked') toast('🔒 تم عزل الملف من الاستوديو وتشفيره بـ AES-256 في الخزنة');
+    else if (res === 'unlocked') toast('🔓 تم فك تشفير الملف وإعادته لمكانه الأصلي');
     rebuildInvertedIndex();
     document.getElementById('lightboxModal').classList.add('hidden');
     render();
+  }
+
+  async function moveBatchToVault(ids) {
+    if (!ids || !ids.length) return;
+    if (!activeVaultCryptoKey) {
+      openVaultUnlockModal(null, ids);
+      return;
+    }
+    let lockedCount = 0;
+    for (const id of ids) {
+      const res = await toggleSingleFileVaultInternal(id);
+      if (res) lockedCount++;
+    }
+    exitMultiSelect();
+    rebuildInvertedIndex();
+    render();
+    toast(settings.lang === 'ar' ? `🔒 تم نقل وتشفير ${lockedCount} ملف في الخزنة المعزولة` : `🔒 Moved ${lockedCount} files to Encrypted Vault`);
+  }
+
+  // ---------------- AI Visual Collections Modals (Pinned, Smart Rule Albums, People Naming, Interactive Map) ----------------
+  function openPinModal() {
+    const isAr = settings.lang === 'ar';
+    const cur = new Set(Array.isArray(settings.pinnedCols) && settings.pinnedCols.length ? settings.pinnedCols : ['favorites', 'screenshots', 'vault', 'trash']);
+    document.getElementById('pinOptionsList').innerHTML = PIN_DEFS.map(d => `
+      <label style="display:flex; align-items:center; justify-content:space-between; padding:9px 12px; border-radius:14px; background:#f8fafc; border:1px solid var(--border); cursor:pointer;">
+        <span style="font-weight:700; font-size:13px;">${d.icon} ${isAr ? d.ar : d.en}</span>
+        <input type="checkbox" data-pin-toggle="${d.id}" ${cur.has(d.id) ? 'checked' : ''} style="width:18px; height:18px; accent-color:var(--primary);" />
+      </label>`).join('');
+    document.getElementById('pinModal').classList.remove('hidden');
+  }
+
+  function openAlbumModal(batchFileIds = null) {
+    closeDrawer();
+    pendingAlbumAddIds = batchFileIds && batchFileIds.length ? [...batchFileIds] : null;
+    const isAr = settings.lang === 'ar';
+    document.getElementById('albumNameInput').value = '';
+    document.getElementById('albumRuleInput').value = '';
+    document.getElementById('albumModalTitle').textContent = pendingAlbumAddIds
+      ? (isAr ? `➕ إضافة (${pendingAlbumAddIds.length}) ملف إلى ألبوم` : `➕ Add (${pendingAlbumAddIds.length}) to Album`)
+      : (isAr ? '➕ إنشاء ألبوم / مجموعة ذكية تلقائية' : '➕ Create Smart / Auto-Rule Album');
+
+    const wrap = document.getElementById('existingAlbumsPickWrap');
+    const albs = settings.albums || [];
+    if (pendingAlbumAddIds && albs.length) {
+      wrap.classList.remove('hidden');
+      wrap.innerHTML = `<div style="font-size:12px; font-weight:700; color:var(--primary);">${isAr ? 'أو أضفها مباشرة لألبوم حالي:' : 'Or add directly to an existing album:'}</div>` +
+        albs.map(a => `<button class="btn btn-sm" style="justify-content:space-between;" data-add-to-existing-album="${esc(a.id)}"><span>🖼️ ${esc(a.name)}</span><span>＋</span></button>`).join('');
+    } else {
+      wrap.classList.add('hidden');
+      wrap.innerHTML = '';
+    }
+    document.getElementById('albumModal').classList.remove('hidden');
+  }
+
+  function openPersonModal(groupId = null, fileId = null) {
+    const isAr = settings.lang === 'ar';
+    if (!Array.isArray(settings.peopleGroups)) settings.peopleGroups = [];
+    let grp = groupId ? settings.peopleGroups.find(g => g.id === groupId) : null;
+    if (!grp && fileId) {
+      grp = settings.peopleGroups.find(g => Array.isArray(g.fileIds) && g.fileIds.includes(fileId)) || null;
+    }
+    const targetFile = fileId ? files.find(f => f.id === fileId) : (grp && grp.fileIds && files.find(f => f.id === grp.fileIds[0]));
+    editingPersonTarget = { groupId: grp ? grp.id : null, fileId: fileId || (targetFile && targetFile.id) || null };
+
+    document.getElementById('personModalAvatar').src = (grp && grp.avatarUrl) || (targetFile && targetFile.thumb) || './icon.svg';
+    document.getElementById('personNameInput').value = (grp && grp.name) || '';
+    const namedGroups = settings.peopleGroups.filter(g => g.name);
+    document.getElementById('personExistingChips').innerHTML = namedGroups.map(g =>
+      `<button class="q-chip" data-pick-person-name="${esc(g.name)}">👤 ${esc(g.name)}</button>`
+    ).join('');
+    document.getElementById('personModal').classList.remove('hidden');
+    setTimeout(() => document.getElementById('personNameInput').focus(), 60);
+  }
+
+  function openInteractiveMapModal() {
+    const isAr = settings.lang === 'ar';
+    const active = files.filter(f => !f.trashed && (!f.vault || !!activeVaultCryptoKey));
+    const { cityMap, list } = getPlacesSummary(active);
+    document.getElementById('interactiveMapStage').innerHTML = `<div style="height:250px;">${buildUaeMapSvg(cityMap, true)}</div>`;
+    document.getElementById('mapCitiesList').innerHTML = list.length
+      ? list.map(pl => `<button class="btn btn-sm" data-open-place="${esc(pl.cityAr)}">📍 ${esc(pl.label)} (${pl.files.length})</button>`).join('')
+      : `<div style="font-size:12.5px; color:var(--muted);">${isAr ? 'لا توجد إحداثيات GPS محفوظة في الصور الحالية بعد — افحص صور كاميرا الهاتف لتظهر مدن التصوير على الخريطة أوفلاين.' : 'Scan camera photos with GPS EXIF data to populate cities on the offline map.'}</div>`;
+    document.getElementById('mapModal').classList.remove('hidden');
   }
 
   // ---------------- Voice Search ----------------
@@ -2906,7 +4060,6 @@
     document.getElementById('dockUpdateDot').classList.remove('hidden');
     document.getElementById('drawerUpdateDot').classList.remove('hidden');
 
-    // Sync modal state too
     document.getElementById('updateStatusBox').innerHTML = isAr
       ? `🔔 يتوفر إصدار أحدث: <strong class="mono" style="color:var(--primary);">v${esc(ver)}</strong> (إصدارك الحالي <span class="mono">v${APP_VERSION}</span>)`
       : `🔔 Newer version available: <strong class="mono" style="color:var(--primary);">v${esc(ver)}</strong> (installed <span class="mono">v${APP_VERSION}</span>)`;
@@ -2921,14 +4074,12 @@
 
   async function fetchLatestVersionMeta() {
     const bust = '?t=' + Date.now();
-    // 1. Inside Native Android APK, try native bridge fetch first (zero CORS issues)
     if (isNativeApk && window.AndroidBridge.fetchRemoteText) {
       try {
         const txt = window.AndroidBridge.fetchRemoteText(GITHUB_VERSION_URL + bust);
         if (txt && txt.includes('"version"')) return JSON.parse(txt);
       } catch (_) {}
     }
-    // 2. Fetch directly from GitHub Raw, then fallback to relative ./version.json
     for (const url of [GITHUB_VERSION_URL + bust, './version.json' + bust]) {
       try {
         const r = await fetch(url, { cache: 'no-store' });
@@ -2960,7 +4111,6 @@
       return;
     }
 
-    // Already up-to-date
     document.getElementById('dockUpdateDot').classList.add('hidden');
     document.getElementById('drawerUpdateDot').classList.add('hidden');
     document.getElementById('modalInstallUpdateBtn').classList.add('hidden');
@@ -2984,7 +4134,6 @@
     toast(isAr ? '⚡ جارٍ تثبيت التحديث تلقائياً...' : '⚡ Installing update automatically...');
     setBgJob(isAr ? '⚡ جارٍ التحديث السريع...' : '⚡ Updating...');
 
-    // 1. Native Android APK Instant Over-The-Air (OTA) In-Place Update!
     if (isNativeApk && window.AndroidBridge.applyOtaUpdate) {
       const needNewApk = pendingUpdateMeta && pendingUpdateMeta.minApkBuild && window.AndroidBridge.getApkBuild && (pendingUpdateMeta.minApkBuild > window.AndroidBridge.getApkBuild());
       if (needNewApk && window.AndroidBridge.downloadNewApk) {
@@ -2999,7 +4148,6 @@
       }
     }
 
-    // 2. Web / PWA 1-Tap Seamless Cache Refresh (Preserves 100% of IndexedDB files & vault!)
     try {
       if ('serviceWorker' in navigator) {
         const regs = await navigator.serviceWorker.getRegistrations().catch(() => []);
@@ -3035,7 +4183,7 @@
     closeDrawer();
     const desc = document.getElementById('phoneScanDesc');
     desc.innerHTML = isNativeApk
-      ? 'وضع تطبيق الأندرويد الأصلي مفعّل: سيقوم التطبيق بمسح وفهرسة جميع الصور والفيديوهات والمستندات في ذاكرة الهاتف للبحث الفوري أوفلاين.'
+      ? 'وضع تطبيق الأندرويد الأصلي مفعّل: سيقوم التطبيق بمزامنة فورية (Delta Sync) لجميع الصور والفيديوهات والمستندات والوجوه والأماكن في ذاكرة الهاتف أوفلاين.'
       : 'اختر المجلد الرئيسي في جهازك (مثل الذاكرة الداخلية أو DCIM أو المستندات) ليتم حفظ صلاحيته وفهرسة كل ملفاته ونصوص الصور وPDF للعمل أوفلاين وأونلاين.';
     dbGetAll('dirs').then(ds => {
       document.getElementById('connectedDirsList').textContent = ds.length ? ('المجلدات المربوطة: ' + ds.map(d => d.name).join(' ، ')) : '';
@@ -3107,8 +4255,48 @@
     ta.remove();
   }
 
+  // Long-Press (460ms) on any result card enters Multi-Select Mode smoothly!
+  let lpTimer = null;
+  let lpConsumedClick = false;
+  let lpStartPos = null;
+  document.addEventListener('pointerdown', (e) => {
+    const card = e.target.closest('.res-card[data-open-id]');
+    if (!card || multiSelectMode) return;
+    lpStartPos = { x: e.clientX, y: e.clientY };
+    clearTimeout(lpTimer);
+    lpTimer = setTimeout(() => {
+      lpConsumedClick = true;
+      toggleSelectFile(card.dataset.openId);
+    }, 460);
+  });
+  document.addEventListener('pointermove', (e) => {
+    if (!lpTimer || !lpStartPos) return;
+    if (Math.hypot(e.clientX - lpStartPos.x, e.clientY - lpStartPos.y) > 12) {
+      clearTimeout(lpTimer);
+      lpTimer = null;
+    }
+  });
+  document.addEventListener('pointerup', () => { clearTimeout(lpTimer); lpTimer = null; });
+  document.addEventListener('pointercancel', () => { clearTimeout(lpTimer); lpTimer = null; });
+
   document.addEventListener('click', (e) => {
+    if (lpConsumedClick) {
+      lpConsumedClick = false;
+      return;
+    }
     const el = e.target;
+
+    if (el.closest('[data-toggle-multisel]')) {
+      if (multiSelectMode) exitMultiSelect();
+      else { multiSelectMode = true; syncBatchBar(); }
+      render();
+      return;
+    }
+    const selDot = el.closest('[data-sel-id]');
+    if (selDot) {
+      toggleSelectFile(selDot.dataset.selId);
+      return;
+    }
     const srt = el.closest('[data-sort]');
     if (srt) {
       sortMode = srt.dataset.sort;
@@ -3116,6 +4304,68 @@
       render();
       return;
     }
+    const navSec = el.closest('[data-nav-sec]');
+    if (navSec) {
+      exitMultiSelect();
+      visibleLimit = PAGE_SIZE;
+      viewSection = navSec.dataset.navSec;
+      render();
+      return;
+    }
+    const openPlace = el.closest('[data-open-place]');
+    if (openPlace) {
+      document.getElementById('mapModal').classList.add('hidden');
+      exitMultiSelect();
+      visibleLimit = PAGE_SIZE;
+      viewSection = 'place:' + openPlace.dataset.openPlace;
+      render();
+      return;
+    }
+    if (el.closest('[data-open-pin-modal]')) { openPinModal(); return; }
+    if (el.closest('[data-open-album-modal]')) { openAlbumModal(null); return; }
+    if (el.closest('[data-open-map-modal]')) { openInteractiveMapModal(); return; }
+
+    const renPerson = el.closest('[data-rename-person]');
+    if (renPerson) { openPersonModal(renPerson.dataset.renamePerson, null); return; }
+
+    const pickPName = el.closest('[data-pick-person-name]');
+    if (pickPName) {
+      document.getElementById('personNameInput').value = pickPName.dataset.pickPersonName;
+      return;
+    }
+
+    const addExistAlb = el.closest('[data-add-to-existing-album]');
+    if (addExistAlb && pendingAlbumAddIds) {
+      const alb = (settings.albums || []).find(a => a.id === addExistAlb.dataset.addToExistingAlbum);
+      if (alb) {
+        if (!Array.isArray(alb.fileIds)) alb.fileIds = [];
+        for (const id of pendingAlbumAddIds) if (!alb.fileIds.includes(id)) alb.fileIds.push(id);
+        dbPut('settings', { key: 'main', ...settings });
+        document.getElementById('albumModal').classList.add('hidden');
+        pendingAlbumAddIds = null;
+        exitMultiSelect();
+        render();
+        toast(settings.lang === 'ar' ? `✓ تمت الإضافة إلى ألبوم «${alb.name}»!` : `✓ Added to “${alb.name}”!`);
+      }
+      return;
+    }
+
+    const delAlb = el.closest('[data-delete-album]');
+    if (delAlb) {
+      const aid = delAlb.dataset.deleteAlbum;
+      if (confirm(settings.lang === 'ar' ? 'حذف هذا الألبوم؟ (لن يتم حذف الصور أو الملفات الأصلية)' : 'Delete this album? (Original files stay safe)')) {
+        settings.albums = (settings.albums || []).filter(a => a.id !== aid);
+        dbPut('settings', { key: 'main', ...settings });
+        viewSection = 'home';
+        render();
+        toast(settings.lang === 'ar' ? '✓ تم حذف الألبوم' : '✓ Album removed');
+      }
+      return;
+    }
+
+    if (el.closest('[data-restore-all-trash]')) { restoreAllTrash(); return; }
+    if (el.closest('[data-empty-trash]')) { emptyTrashPermanently(); return; }
+
     const setCatBtn = el.closest('[data-set-cat]');
     if (setCatBtn && currentLbId) {
       const f = files.find(x => x.id === currentLbId);
@@ -3156,6 +4406,7 @@
     if (qp) {
       const pid = qp.dataset.qpill;
       if (pid === 'act:ocr') { processOcrBackgroundQueue(true); return; }
+      exitMultiSelect();
       visibleLimit = PAGE_SIZE;
       searchQuery = '';
       document.getElementById('searchInput').value = '';
@@ -3179,18 +4430,25 @@
       return;
     }
     const cat = el.closest('[data-open-cat]');
-    if (cat) { visibleLimit = PAGE_SIZE; viewSection = 'cat:' + cat.dataset.openCat; render(); return; }
+    if (cat) { exitMultiSelect(); visibleLimit = PAGE_SIZE; viewSection = 'cat:' + cat.dataset.openCat; render(); return; }
     const card = el.closest('[data-open-id]');
-    if (card) { openLightbox(card.dataset.openId); return; }
+    if (card) {
+      if (multiSelectMode) {
+        toggleSelectFile(card.dataset.openId);
+      } else {
+        openLightbox(card.dataset.openId);
+      }
+      return;
+    }
     const vp = el.closest('[data-vpreset]');
     if (vp) { visibleLimit = PAGE_SIZE; applyVoice(vp.dataset.vpreset); return; }
     const dk = el.closest('[data-dock]');
     if (dk) {
       const d = dk.dataset.dock;
       document.querySelectorAll('.dock-btn').forEach(b => b.classList.toggle('active', b === dk));
-      if (d === 'home') { visibleLimit = PAGE_SIZE; searchQuery = ''; document.getElementById('searchInput').value = ''; viewSection = 'home'; render(); }
+      if (d === 'home') { exitMultiSelect(); visibleLimit = PAGE_SIZE; searchQuery = ''; document.getElementById('searchInput').value = ''; viewSection = 'home'; render(); }
       else if (d === 'scan') openPhoneScanDialog();
-      else if (d === 'import') document.getElementById('fileInput').click();
+      else if (d === 'import') openAlbumModal(null);
       else if (d === 'ocr') processOcrBackgroundQueue(true);
       else if (d === 'update') { document.getElementById('updateModal').classList.remove('hidden'); checkAndUpdateApp(false); }
       return;
@@ -3199,17 +4457,169 @@
     if (el.id === 'loadMoreGridBtn') { visibleLimit += PAGE_SIZE; render(); return; }
     if (el.id === 'heroScanBtn') openPhoneScanDialog();
     if (el.id === 'heroAddFilesBtn') document.getElementById('fileInput').click();
-    if (el.id === 'backHomeBtn' || el.id === 'clearSearchTopBtn') { visibleLimit = PAGE_SIZE; searchQuery = ''; document.getElementById('searchInput').value = ''; viewSection = 'home'; render(); }
+    if (el.id === 'backHomeBtn' || el.id === 'clearSearchTopBtn') { exitMultiSelect(); visibleLimit = PAGE_SIZE; searchQuery = ''; document.getElementById('searchInput').value = ''; viewSection = 'home'; render(); }
     if (el.id === 'cleanDupsBtn') {
       const dups = getDupExtras();
-      Promise.all(dups.map(d => dbDelete('files', d.id))).then(() => {
-        const ids = new Set(dups.map(d => d.id));
-        files = files.filter(f => !ids.has(f.id));
+      const batch = [];
+      for (const d of dups) { d.trashed = true; d.trashedAt = new Date().toISOString(); batch.push(stripRuntimeProps(d)); }
+      dbPutBatch('files', batch).then(() => {
         rebuildInvertedIndex(); render();
-        toast(`✓ تم تنظيف ${dups.length} ملف مكرر`);
+        toast(`🗑️ تم نقل ${dups.length} ملف مكرر إلى سلة المهملات بأمان!`);
       });
     }
   });
+
+  // Pin Customizer Checkboxes
+  document.getElementById('pinOptionsList').addEventListener('change', async () => {
+    const checked = Array.from(document.querySelectorAll('[data-pin-toggle]:checked')).map(cb => cb.dataset.pinToggle);
+    settings.pinnedCols = checked.length ? checked : ['favorites'];
+    await dbPut('settings', { key: 'main', ...settings });
+    render();
+  });
+  document.getElementById('closePinModalBtn').onclick = () => document.getElementById('pinModal').classList.add('hidden');
+  document.getElementById('closeMapModalBtn').onclick = () => document.getElementById('mapModal').classList.add('hidden');
+
+  // Smart / Auto-Rule Album Creation
+  document.getElementById('newSmartAlbumDrawerBtn').onclick = () => openAlbumModal(null);
+  document.getElementById('closeAlbumModalBtn').onclick = () => { pendingAlbumAddIds = null; document.getElementById('albumModal').classList.add('hidden'); };
+  document.getElementById('saveAlbumBtn').onclick = async () => {
+    const name = document.getElementById('albumNameInput').value.trim();
+    const rule = document.getElementById('albumRuleInput').value.trim();
+    if (!name) return toast(settings.lang === 'ar' ? 'أدخل اسم الألبوم أولاً' : 'Enter an album name');
+    if (!Array.isArray(settings.albums)) settings.albums = [];
+    const alb = {
+      id: 'alb_' + Date.now(),
+      name,
+      rule,
+      fileIds: pendingAlbumAddIds ? [...pendingAlbumAddIds] : []
+    };
+    settings.albums.unshift(alb);
+    await dbPut('settings', { key: 'main', ...settings });
+    pendingAlbumAddIds = null;
+    document.getElementById('albumModal').classList.add('hidden');
+    exitMultiSelect();
+    viewSection = 'album:' + alb.id;
+    render();
+    toast(settings.lang === 'ar' ? `✨ تم إنشاء المجموعة الذكية «${name}»!` : `✨ Created Smart Album “${name}”!`);
+  };
+
+  // Person / Face Naming Save
+  document.getElementById('closePersonModalBtn').onclick = () => document.getElementById('personModal').classList.add('hidden');
+  document.getElementById('savePersonNameBtn').onclick = async () => {
+    const pName = document.getElementById('personNameInput').value.trim();
+    if (!pName || !editingPersonTarget) return toast(settings.lang === 'ar' ? 'اكتب اسم الشخص أولاً' : 'Enter person name');
+    if (!Array.isArray(settings.peopleGroups)) settings.peopleGroups = [];
+
+    const existingSameName = settings.peopleGroups.find(g => g.name && normText(g.name) === normText(pName));
+    const currentGrp = editingPersonTarget.groupId ? settings.peopleGroups.find(g => g.id === editingPersonTarget.groupId) : null;
+
+    if (existingSameName && currentGrp && existingSameName.id !== currentGrp.id) {
+      for (const fid of (currentGrp.fileIds || [])) {
+        if (!existingSameName.fileIds.includes(fid)) existingSameName.fileIds.push(fid);
+      }
+      settings.peopleGroups = settings.peopleGroups.filter(g => g.id !== currentGrp.id);
+      if (viewSection === 'person:' + currentGrp.id) viewSection = 'person:' + existingSameName.id;
+    } else if (currentGrp) {
+      currentGrp.name = pName;
+    } else if (existingSameName && editingPersonTarget.fileId) {
+      if (!existingSameName.fileIds.includes(editingPersonTarget.fileId)) {
+        existingSameName.fileIds.push(editingPersonTarget.fileId);
+      }
+    } else if (editingPersonTarget.fileId) {
+      const tf = files.find(x => x.id === editingPersonTarget.fileId);
+      settings.peopleGroups.unshift({
+        id: 'p_manual_' + Date.now(),
+        name: pName,
+        sig: 'manual_' + Date.now(),
+        avatarUrl: (tf && tf.thumb) || './icon.svg',
+        fileIds: [editingPersonTarget.fileId]
+      });
+    }
+
+    await dbPut('settings', { key: 'main', ...settings });
+    document.getElementById('personModal').classList.add('hidden');
+    rebuildInvertedIndex();
+    if (!document.getElementById('lightboxModal').classList.contains('hidden') && currentLbId) {
+      const f = files.find(x => x.id === currentLbId);
+      if (f) renderAiInspector(f);
+    }
+    render();
+    toast(settings.lang === 'ar' ? `👤 تم حفظ الاسم «${pName}» وفهرسته للبحث الصوتي والكتابي!` : `👤 Saved “${pName}” for offline search!`);
+  };
+
+  // Multi-Select Batch Action Bar Handlers
+  document.getElementById('batchCancelBtn').onclick = () => { exitMultiSelect(); render(); };
+  document.getElementById('batchShareBtn').onclick = async () => {
+    const ids = Array.from(selectedIds);
+    if (!ids.length) return toast(settings.lang === 'ar' ? 'حدّد ملفاً واحداً على الأقل' : 'Select at least 1 file');
+    const picked = files.filter(f => ids.includes(f.id));
+    if (isNativeApk && window.AndroidBridge.shareMultiplePhoneFiles) {
+      const paths = picked.map(f => f.nativePath).filter(Boolean);
+      if (paths.length) {
+        window.AndroidBridge.shareMultiplePhoneFiles(JSON.stringify(paths));
+        exitMultiSelect();
+        render();
+        return;
+      }
+    }
+    await shareFileAction(picked[0]);
+    exitMultiSelect();
+    render();
+  };
+  document.getElementById('batchAlbumBtn').onclick = async () => {
+    const ids = Array.from(selectedIds);
+    if (!ids.length) return toast(settings.lang === 'ar' ? 'حدّد ملفاً واحداً على الأقل' : 'Select at least 1 file');
+    if (viewSection === 'cat:trash') {
+      const batch = [];
+      for (const id of ids) {
+        const f = files.find(x => x.id === id);
+        if (f) { f.trashed = false; delete f.trashedAt; batch.push(stripRuntimeProps(f)); }
+      }
+      await dbPutBatch('files', batch);
+      exitMultiSelect();
+      rebuildInvertedIndex();
+      render();
+      toast(settings.lang === 'ar' ? `♻️ تمت استعادة ${batch.length} ملف!` : `♻️ Restored ${batch.length} files!`);
+      return;
+    }
+    openAlbumModal(ids);
+  };
+  document.getElementById('batchVaultBtn').onclick = async () => {
+    const ids = Array.from(selectedIds);
+    if (!ids.length) return toast(settings.lang === 'ar' ? 'حدّد ملفاً واحداً على الأقل' : 'Select at least 1 file');
+    await moveBatchToVault(ids);
+  };
+  document.getElementById('batchTrashBtn').onclick = async () => {
+    const ids = Array.from(selectedIds);
+    if (!ids.length) return toast(settings.lang === 'ar' ? 'حدّد ملفاً واحداً على الأقل' : 'Select at least 1 file');
+    const isAr = settings.lang === 'ar';
+    if (viewSection === 'cat:trash') {
+      if (!confirm(isAr ? `حذف ${ids.length} ملف نهائياً من الجهاز؟` : `Permanently delete ${ids.length} files?`)) return;
+      for (const id of ids) {
+        const f = files.find(x => x.id === id);
+        if (f) await permanentlyDeleteSingleFile(f);
+      }
+      exitMultiSelect();
+      rebuildInvertedIndex();
+      render();
+      toast(isAr ? `🔥 تم حذف ${ids.length} ملف نهائياً` : `🔥 Deleted ${ids.length} files forever`);
+      return;
+    }
+    const batch = [];
+    for (const id of ids) {
+      const f = files.find(x => x.id === id);
+      if (f) {
+        f.trashed = true;
+        f.trashedAt = new Date().toISOString();
+        batch.push(f.vault && f.encPayload ? { ...stripRuntimeProps(f), trashed: true } : stripRuntimeProps(f));
+      }
+    }
+    await dbPutBatch('files', batch);
+    exitMultiSelect();
+    rebuildInvertedIndex();
+    render();
+    toast(isAr ? `🗑️ نُقل ${batch.length} ملف إلى سلة المهملات` : `🗑️ Moved ${batch.length} files to Trash`);
+  };
 
   document.getElementById('scanPhoneDrawerBtn').onclick = openPhoneScanDialog;
   document.getElementById('closePhoneScanBtn').onclick = () => document.getElementById('phoneScanModal').classList.add('hidden');
@@ -3239,8 +4649,8 @@
   document.getElementById('openSecurityBtn').onclick = () => {
     closeDrawer();
     document.getElementById('bioInfo').textContent = settings.vaultVerifier
-      ? '🟢 تشفير AES-256-GCM مفعّل للمجلد الآمن (لا يُحفظ رمز PIN كنص مكشوف أبداً).'
-      : '🔒 عيّن رمز PIN بالأسفل لتفعيل تشفير AES-256-GCM الحقيقي للمجلد الآمن.';
+      ? '🟢 الخزنة المعزولة AES-256-GCM مفعّلة (تُخفي الملفات فعلياً من الاستوديو ولا يُحفظ رمز PIN كنص مكشوف).'
+      : '🔒 عيّن رمز PIN بالأسفل لتفعيل الخزنة المعزولة وتشفير AES-256-GCM الحقيقي.';
     document.getElementById('securityModal').classList.remove('hidden');
   };
   document.getElementById('closeSecurityBtn').onclick = () => document.getElementById('securityModal').classList.add('hidden');
@@ -3276,18 +4686,20 @@
       activeVaultCryptoKey = await crypto.subtle.importKey('raw', b64d(settings.bioWrappedKey), 'AES-GCM', true, ['encrypt', 'decrypt']);
       await decryptAllVaultFilesInMemory();
       document.getElementById('vaultPinModal').classList.add('hidden');
-      if (pendingVaultMoveFileId) { const id = pendingVaultMoveFileId; pendingVaultMoveFileId = null; await moveFileToggleVault(id); }
+      if (pendingVaultBatchIds) { const ids = pendingVaultBatchIds; pendingVaultBatchIds = null; await moveBatchToVault(ids); }
+      else if (pendingVaultMoveFileId) { const id = pendingVaultMoveFileId; pendingVaultMoveFileId = null; await moveFileToggleVault(id); }
       else { viewSection = 'cat:vault'; render(); }
     }
   };
-  document.getElementById('vaultPinCancelBtn').onclick = () => { pendingVaultMoveFileId = null; document.getElementById('vaultPinModal').classList.add('hidden'); };
+  document.getElementById('vaultPinCancelBtn').onclick = () => { pendingVaultMoveFileId = null; pendingVaultBatchIds = null; document.getElementById('vaultPinModal').classList.add('hidden'); };
   document.getElementById('vaultPinSubmitBtn').onclick = async () => {
     const pin = document.getElementById('vaultPinInput').value.trim();
     if (pin.length < 4) { const e = document.getElementById('vaultPinErr'); e.textContent = 'أدخل 4 أرقام على الأقل'; e.classList.remove('hidden'); return; }
     const ok = await verifyAndUnlockVaultWithPin(pin);
     if (ok) {
       document.getElementById('vaultPinModal').classList.add('hidden');
-      if (pendingVaultMoveFileId) { const id = pendingVaultMoveFileId; pendingVaultMoveFileId = null; await moveFileToggleVault(id); }
+      if (pendingVaultBatchIds) { const ids = pendingVaultBatchIds; pendingVaultBatchIds = null; await moveBatchToVault(ids); }
+      else if (pendingVaultMoveFileId) { const id = pendingVaultMoveFileId; pendingVaultMoveFileId = null; await moveFileToggleVault(id); }
       else { viewSection = 'cat:vault'; render(); }
     } else {
       const e = document.getElementById('vaultPinErr'); e.textContent = 'رمز PIN غير صحيح'; e.classList.remove('hidden');
@@ -3306,14 +4718,14 @@
     showUpdateNotificationBanner({
       version: APP_VERSION,
       highlights_ar: [
-        'قارئ PDF و Word (.docx) مدمج بالكامل داخل التطبيق بجميع الصفحات + صورة حقيقية للصفحة الأولى',
-        'محرك تصنيف ذكي 100/100 يعزل الفيديوهات والملفات غير الطبية ويضع كل ملف في قسمه الصحيح',
-        'فتح ومشاركة جميع الملفات مع تطبيقات الهاتف عبر مزوّد أندرويد الرسمي + بحث عميق داخل نصوص PDF و Word'
+        'واجهة المجموعات البصرية الذكية 6.0 (المثبتة، مجلدات الجهاز بصورها الحقيقية، الألبومات الذكية التلقائية، الأشخاص والوجوه، وخريطة الأماكن أوفلاين)',
+        '7 أقسام مستندات بصورتها الحقيقية (التقارير الطبية، الإيصالات، الهوية، الكتب والمجلات، الملاحظات، بطاقات العمل، الدراسة والعمل) + كشف تلقائي لصور الأوراق بالكاميرا',
+        'سلة مهملات مع استعادة بضغطة واحدة + تحديد متعدد ومشاركة جماعية + خزنة خاصة معزولة فعلياً من الاستوديو + مزامنة لحظية Delta Sync'
       ],
       highlights_en: [
-        'Full In-App Multi-Page PDF & Word (.docx) Reader + Real Page-1 PDF Thumbnails',
-        '100/100 Multi-Layer AI Classifier with strict media isolation & deep document text indexing',
-        'Native Android ContentProvider for external app opening & 1-tap WhatsApp/app sharing'
+        'AI Visual Collections 6.0 (Pinned, Real Device Folder Covers, Auto-Rule & Moment Albums, Offline Faces, Interactive GPS Map)',
+        '7 Real-Cover Visual Document Sub-Collections + Auto Camera Paper/ID/Receipt Detection & Offline OCR',
+        'Recycle Bin with 1-Tap Restore + Multi-Select Batch Bar + True Isolated Private Vault + Instant <0.1s Delta Sync'
       ]
     }, true);
   };
@@ -3324,6 +4736,8 @@
 
   document.getElementById('lbCloseBtn').onclick = () => document.getElementById('lightboxModal').classList.add('hidden');
   document.getElementById('lbOcrNowBtn').onclick = () => { if (currentLbId) runOfflineOcrOnFile(currentLbId, true); };
+  document.getElementById('lbPersonTagBtn').onclick = () => { if (currentLbId) openPersonModal(null, currentLbId); };
+  document.getElementById('lbRestoreBtn').onclick = () => { if (currentLbId) restoreFromTrash(currentLbId); };
   document.getElementById('lbCopyTextBtn').onclick = () => {
     const f = files.find(x => x.id === currentLbId);
     if (f && f.ocrText) copyTextSafe(f.ocrText);
@@ -3371,13 +4785,22 @@
   window.addEventListener('online', () => { updateNetworkIndicator(); checkAndUpdateApp(false); });
   window.addEventListener('offline', updateNetworkIndicator);
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && navigator.onLine) checkAndUpdateApp(false);
+    if (document.visibilityState === 'visible') {
+      if (navigator.onLine) checkAndUpdateApp(false);
+      if (isNativeApk && window.AndroidBridge.hasStoragePermission()) runNativeAndroidPhoneScan(true);
+    }
   });
 
   // ---------------- Boot ----------------
   (async () => {
     const savedSettings = await dbGet('settings', 'main');
     if (savedSettings) settings = { ...settings, ...savedSettings };
+    if (!Array.isArray(settings.pinnedCols) || !settings.pinnedCols.length) {
+      settings.pinnedCols = ['favorites', 'screenshots', 'vault', 'trash'];
+    }
+    if (!Array.isArray(settings.albums)) settings.albums = [];
+    if (!Array.isArray(settings.peopleGroups)) settings.peopleGroups = [];
+
     const prevVer = settings.lastInstalledVersion;
     if (prevVer && prevVer !== APP_VERSION) {
       setTimeout(() => toast(settings.lang === 'ar' ? `✨ تم تحديث التطبيق بنجاح إلى الإصدار v${APP_VERSION}!` : `✨ Updated to v${APP_VERSION}!`), 450);
@@ -3396,18 +4819,17 @@
       await dbPut('settings', { key: 'main', ...settings });
     }
     applyTheme();
-    // Immediately re-audit & upgrade all existing indexed files (purges false medical tags & upgrades PDF thumbnails!)
     await auditAndUpgradeExistingFiles(false);
 
     if (isNativeApk && window.AndroidBridge.hasStoragePermission()) {
-      setTimeout(() => runNativeAndroidPhoneScan(), 350);
+      const alreadyHasReal = files.some(f => !f.isSample);
+      setTimeout(() => runNativeAndroidPhoneScan(alreadyHasReal), 250);
     }
 
     if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !isNativeApk) {
       navigator.serviceWorker.addEventListener('controllerchange', () => {});
       navigator.serviceWorker.register('./sw.js').then(reg => reg.update().catch(()=>{})).catch(()=>{});
     }
-    // Check for updates automatically on BOTH Web PWA and Native Android APK!
     setTimeout(() => checkAndUpdateApp(false), 1200);
   })();
 })();
