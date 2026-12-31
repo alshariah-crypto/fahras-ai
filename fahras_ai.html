@@ -452,6 +452,13 @@
       font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px;
       box-shadow: 0 2px 6px rgba(0,0,0,0.08);
     }
+    .match-reason-pill {
+      display: inline-flex; align-items: center; gap: 3px;
+      max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      font-size: 10.5px; font-weight: 700; color: var(--primary);
+      background: rgba(37,99,235,0.09); border: 1px solid rgba(37,99,235,0.22);
+      border-radius: 999px; padding: 1px 7px; margin: 2px 0 3px;
+    }
 
     /* AI Visual Collections Hub 6.0 (Soft Pastel Cards, Real Folder/Doc Covers, Circular Faces, Map) */
     .col-strip {
@@ -897,7 +904,7 @@
 (() => {
   'use strict';
 
-  const APP_VERSION = '6.0.0';
+  const APP_VERSION = '7.0.0';
   const GITHUB_VERSION_URL = 'https://raw.githubusercontent.com/alshariah-crypto/fahras-ai/main/version.json';
   const GITHUB_INDEX_URL = 'https://raw.githubusercontent.com/alshariah-crypto/fahras-ai/main/index.html';
   const GITHUB_APK_URL = 'https://raw.githubusercontent.com/alshariah-crypto/fahras-ai/main/Fahras_AI.apk';
@@ -918,7 +925,7 @@
   const I18N = {
     ar: {
       brand: 'فَهْرَس AI',
-      searchPlaceholder: 'ابحث في كل ملفاتك وصورك ونصوصها (عربي / English)...',
+      searchPlaceholder: 'ابحث بالمعنى أو الكلمة: وفاة، مولود، سيارة، بنت، ولد، تقرير...',
       scanPhoneNow: 'فحص كل ملفات الهاتف',
       importFiles: 'إضافة ملفات / صور محددة',
       newAlbumBtn: 'إنشاء ألبوم / مجموعة ذكية',
@@ -941,7 +948,7 @@
       cleanDups: 'تنظيف المكرر',
       starred: 'المميزة بنجمة',
       safeFolder: 'المجلد الآمن (AES-256)',
-      allResults: 'نتائج البحث الدقيق',
+      allResults: 'نتائج البحث الدلالي الذكي',
       noResults: 'لا توجد ملفات مطابقة',
       backHome: '← المجموعات',
       voiceTitle: 'البحث الصوتي الذكي',
@@ -965,11 +972,11 @@
       onlineReady: 'أونلاين + أوفلاين جاهز 100%',
       offlineMode: 'وضع أوفلاين الكامل (بدون إنترنت)',
       heroTitle: 'ابحث في كل ملفات وصور هاتفك أوفلاين وأونلاين',
-      heroSub: 'يقرأ النصوص والوجوه والأماكن داخل الصور وملفات PDF و Word تلقائياً بالذكاء المحلي 100%.'
+      heroSub: 'يقرأ النصوص والوجوه والأماكن والمعاني داخل الصور وملفات PDF و Word تلقائياً 100%.'
     },
     en: {
       brand: 'Fahras AI',
-      searchPlaceholder: 'Search all files, photos & OCR text (AR / EN)...',
+      searchPlaceholder: 'Search by meaning or word: newborn, car, death, daughter, son...',
       scanPhoneNow: 'Scan All Phone Files',
       importFiles: 'Add Specific Files / Photos',
       newAlbumBtn: 'New Smart / Rule Album',
@@ -992,7 +999,7 @@
       cleanDups: 'Clean Duplicates',
       starred: 'Starred',
       safeFolder: 'Safe Folder (AES-256)',
-      allResults: 'Search Results',
+      allResults: 'Smart Semantic Results',
       noResults: 'No matching files',
       backHome: '← Home',
       voiceTitle: 'Smart Voice Search',
@@ -1016,40 +1023,61 @@
       onlineReady: 'Online + 100% Offline Ready',
       offlineMode: '100% Offline Mode Active',
       heroTitle: 'Search all your phone files offline & online',
-      heroSub: 'Reads Arabic & English text inside photos and PDFs locally on your device.'
+      heroSub: 'Reads Arabic & English text, faces, places & deep meanings locally on your device.'
     }
   };
 
-  // ---------------- Comprehensive 60+ Domain Bilingual Semantic & Phonetic Dictionary (AR <-> EN) ----------------
+  // ---------------- Deep Semantic & Associative Knowledge Graph (100+ Life, Family, Vehicle & Document Domains AR <-> EN) ----------------
   const CONCEPT_GROUPS = [
-    ['تقرير طبي','تقرير','طبي','طبيه','صحه','صحي','مستشفي','عياده','طبيب','دكتور','تشخيص','علاج','مريض','تحليل','تحاليل','دم','مختبر','فحص','فحوصات','فيتامين','سكر','كلسترول','اشعه','رنين','سونار','روشته','وصفه','دواء','صيدليه','medical','report','health','hospital','clinic','doctor','diagnosis','treatment','patient','lab','laboratory','blood','test','cbc','result','results','vitamin','glucose','hemoglobin','radiology','mri','xray','x-ray','ct','scan','ultrasound','prescription','rx','medicine','pharmacy'],
-    ['فاتوره','فواتير','ايصال','سند','قبض','دفع','مدفوعات','مشتريات','المبلغ','الاجمالي','invoice','invoices','receipt','receipts','bill','bills','payment','paid','purchase','total','amount'],
-    ['بنك','بنكي','مصرف','تحويل','حواله','حساب','كشف','ايبان','بطاقه','ائتمان','bank','banking','transfer','wire','statement','account','iban','card','credit','debit','atm','trx'],
-    ['راتب','رواتب','معاش','ميزانيه','مصاريف','ضريبه','ضرائب','مالي','ماليه','تمويل','salary','payroll','budget','expense','expenses','tax','vat','finance','financial','aed','usd','sar'],
-    ['كهرباء','ماء','مياه','ديوا','اتصالات','انترنت','غاز','خدمات','electricity','water','utility','utilities','dewa','telecom','internet'],
-    ['عقد','عقود','اتفاقيه','ايجار','ايجاري','شقه','منزل','عقار','سند ملكيه','contract','contracts','agreement','tenancy','lease','ejari','rent','apartment','property','real estate','nda'],
-    ['جواز','تاشيره','فيزا','اقامه','هويه','اماراتيه','وطنيه','رسمي','وثيقه','وثائق','passport','visa','residency','identity','emirates id','national id','official','document'],
-    ['رخصه','قياده','مركبه','مخالفه','مرور','تامين','سياره','سيارات','driving','license','permit','vehicle','car','cars','auto','traffic','fine','insurance'],
-    ['طيران','تذكره','تذاكر','رحله','مطار','حجز','فندق','صعود','طائره','بوابه','flight','ticket','tickets','boarding','pass','gate','airport','booking','reservation','hotel','airline','travel','سفر'],
-    ['شهاده','شهادات','تخرج','جامعه','مدرسه','امتحان','اختبار','درجات','كتاب','كتب','محاضره','درس','certificate','degree','diploma','graduation','university','school','exam','book','books','lecture','study','course'],
-    ['سيره','ذاتيه','وظيفه','توظيف','عمل','مشروع','اجتماع','عرض','تقرير','جدول','خطه','cv','resume','job','career','work','project','meeting','presentation','report','schedule','plan'],
+    // 1. الوفاة، العزاء، الدفن، الميراث
+    ['وفاه','الوفاه','توفي','توفيت','متوفي','متوفيه','المرحوم','المرحومه','المغفور','المغفوره','فقيد','فقيده','شهاده وفاه','بلاغ وفاه','تصريح دفن','دفن','مقبره','قبر','جنازه','تعزيه','عزاء','عزا','مجلس عزاء','ارث','ميراث','ورثه','حصر ارث','وصيه','تركة','تركه','رحمه الله','انا لله','death','deceased','death certificate','burial','funeral','grave','cemetery','condolence','condolences','obituary','inheritance','estate','heirs','will','probate','rip'],
+    // 2. المولود، الولادة، شهادة الميلاد، التطعيمات، الرضيع
+    ['مولود','مولوده','مواليد','ولاده','الولاده','شهاده ميلاد','بلاغ ولاده','بشاره مولود','بشاره','رضيع','رضيعه','حضانه','تطعيم','تطعيمات','لقاح','مستشفي ولاده','طوارئ اطفال','مهد','سبوع','عقيقه','newborn','birth','birth certificate','baby','babies','infant','delivery','maternity','pediatric','vaccination','vaccine','immunization','nursery'],
+    // 3. البنت، الابنة، الأم، الأنثى
+    ['بنت','ابنه','ابنتي','بنتي','بنيتي','بنات','طفله','فتاه','صبيه','اخت','اختي','اخوات','زوجه','زوجتي','ام','امي','والده','الوالده','جده','خاله','عمه','daughter','daughters','girl','girls','female','sister','mother','mom','wife','princess'],
+    // 4. الولد، الابن، الأب، الذكر
+    ['ولد','ولدي','ابن','ابني','اولاد','ابناء','طفل','صبي','شاب','اخ','اخي','اخوان','اب','ابي','والد','الوالد','زوج','زوجي','جد','خال','عم','son','sons','boy','boys','male','brother','father','dad','husband','kids','children'],
+    // 5. الأسرة، الزواج، خلاصة القيد، المناسبات العائلية
+    ['عائله','اسره','اهل','الاهل','خلاصه قيد','بطاقه عائله','سجل اسره','زواج','عقد نكاح','عقد زواج','مهر','عرس','زفاف','خطوبه','ملكه','حفله','عيد','ميلاد','ذكريات','family','family book','marriage','wedding','nikah','engagement','party','birthday','eid','memories','gathering'],
+    // 6. السيارة، المركبات، الملكية، المرور، المخالفات، التأمين، الصيانة، الماركات
+    ['سياره','سيارات','السياره','السيارات','موتر','مواتر','مركبه','مركبات','ملكية','ملكيه','ملكيه مركبه','استماره','لوحه','لوحه سياره','ارقام سياره','سالك','درب','مخالفه','مخالفات','مخالفه مروريه','رادار','مرور','رخصه قياده','ليسن','حادث','حوادث','تامين سياره','تامين شامل','ضد الغير','فحص فني','تجديد ملكيه','صيانه','كراج','وكاله','بنزين','بترول','اطارات','تواير','بطاريه','نيسان','تويوتا','لكزس','مرسيدس','بي ام','رنج','رنج روفر','فورد','كيا','هيونداي','تيسلا','باترول','لاندكروزر','كامري','car','cars','vehicle','vehicles','auto','automobile','mulkiya','rta','salik','darb','traffic','fine','fines','radar','driving','license','accident','insurance','registration','plate','garage','service','maintenance','fuel','petrol','nissan','toyota','lexus','mercedes','bmw','range rover','patrol','land cruiser','tesla'],
+    // 7. القضاء، المحكمة، الشرطة، القانون، التوكيلات
+    ['محكمه','محاكم','قضيه','قضايا','حكم','نيابه','شرطه','مركز شرطه','بلاغ','محضر','توكيل','وكاله قانونيه','وكاله رسميه','محامي','مستشار قانوني','عدل','كاتب عدل','كفاله','شيك مرتجع','قانوني','court','case','lawsuit','verdict','prosecution','police','complaint','attorney','lawyer','power of attorney','notary','legal'],
+    // 8. العمل، الموارد البشرية، الإجازات، التوظيف، الراتب
+    ['سيره','ذاتيه','وظيفه','توظيف','تعيين','مباشره عمل','استقاله','انهاء خدمه','مكافاه','نهايه خدمه','اجازه','اجازه سنويه','اجازه مرضيه','عمل','مشروع','اجتماع','عرض','جدول','خطه','شهاده راتب','شهاده لمن يهمه الامر','cv','resume','job','career','work','employment','resignation','gratuity','leave','annual leave','sick leave','hr','salary certificate','meeting','presentation','schedule','plan'],
+    // 9. الطب، الصحة، المستشفيات، التحاليل، الأشعة، الصيدلية
+    ['تقرير طبي','تقرير','طبي','طبيه','صحه','صحي','مستشفي','عياده','طبيب','دكتور','تشخيص','علاج','مريض','تحليل','تحاليل','دم','مختبر','فحص','فحوصات','فيتامين','سكر','كلسترول','اشعه','رنين','سونار','روشته','وصفه','دواء','صيدليه','عمليه','جراحه','اسنان','medical','report','health','hospital','clinic','doctor','physician','diagnosis','treatment','patient','lab','laboratory','blood','test','cbc','result','results','vitamin','glucose','hemoglobin','radiology','mri','xray','x-ray','ct','scan','ultrasound','prescription','rx','medicine','pharmacy','surgery','dental','ehs','mohap','dha','seha','thumbay'],
+    // 10. الفواتير، الإيصالات، البنوك، الضرائب، الدفع
+    ['فاتوره','فواتير','ايصال','سند','قبض','صرف','دفع','مدفوعات','مشتريات','المبلغ','الاجمالي','ضريبه','القيمه المضافه','invoice','invoices','receipt','receipts','bill','bills','payment','paid','purchase','total','amount','vat','trn'],
+    ['بنك','بنكي','مصرف','تحويل','حواله','حساب','كشف حساب','ايبان','بطاقه','ائتمان','صراف','شيك','bank','banking','transfer','wire','statement','account','iban','swift','card','credit','debit','atm','trx','fab','adcb','enbd','adib'],
+    ['راتب','رواتب','معاش','ميزانيه','مصاريف','مالي','ماليه','تمويل','قرض','اقساط','salary','payroll','budget','expense','expenses','finance','financial','loan','installment','aed','usd','sar'],
+    ['كهرباء','ماء','مياه','ديوا','سيوا','فيوا','اتصالات','دو','انترنت','غاز','خدمات','electricity','water','utility','utilities','dewa','sewa','fewa','etisalat','du','telecom','internet'],
+    // 11. العقار، الإيجار، السكن، البلدية
+    ['عقد','عقود','اتفاقيه','ايجار','ايجاري','شقه','منزل','بيت','فيلا','ارض','عقار','سند ملكيه','بلديه','توثيق','contract','contracts','agreement','tenancy','lease','ejari','tawtheeq','rent','apartment','house','villa','land','property','real estate','title deed','municipality','nda'],
+    // 12. الهوية، الجوازات، الإقامة، السفر، الطيران، الحج والعمرة
+    ['جواز','جواز سفر','تاشيره','فيزا','اقامه','هويه','هويه اماراتيه','بطاقه هويه','وطنيه','رسمي','وثيقه','وثائق','passport','visa','residency','identity','emirates id','national id','official','document'],
+    ['طيران','تذكره','تذاكر','رحله','مطار','حجز','فندق','صعود','طائره','بوابه','سفر','سياحه','عمره','حج','flight','ticket','tickets','boarding','pass','gate','airport','booking','reservation','hotel','airline','travel','umrah','hajj'],
+    // 13. التعليم، الكتب، الشهادات، الملاحظات
+    ['شهاده','شهادات','تخرج','جامعه','مدرسه','امتحان','اختبار','درجات','كشف درجات','كتاب','كتب','مجله','روايه','محاضره','درس','دراسه','certificate','degree','diploma','graduation','university','school','exam','transcript','book','books','magazine','novel','lecture','study','course'],
+    ['ملاحظه','ملاحظات','مذكره','مذكرات','دفتر','مهام','تذكير','خواطر','قائمه مهام','note','notes','memo','notepad','notebook','todo','checklist','reminder','diary'],
+    ['بطاقه عمل','باركود','كود','رمز استجابه','شعار','business card','visiting card','qr','qrcode','barcode','vcard'],
+    // 14. الطبيعة، الأماكن، الألوان، الوسائط، التطبيقات، الأسماء
     ['بحر','شاطئ','محيط','امواج','سباحه','ساحل','جميرا','beach','sea','ocean','waves','coast','shore','swimming','jumeirah'],
-    ['غروب','شروق','شمس','سماء','سحاب','غيوم','مطر','طقس','ثلج','sunset','sunrise','sun','sky','clouds','rain','weather','snow','winter','شتاء','صيف','summer'],
+    ['غروب','شروق','شمس','سماء','سحاب','غيوم','مطر','طقس','ثلج','شتاء','صيف','sunset','sunrise','sun','sky','clouds','rain','weather','snow','winter','summer'],
     ['صحراء','رمال','كثبان','بر','تخييم','ليوا','واحه','desert','sand','dunes','camping','safari','liwa','oasis'],
     ['جبل','جبال','وادي','طبيعه','غابه','شجر','اشجار','حديقه','زهور','ورد','اخضر','mountain','mountains','alps','valley','nature','forest','trees','park','garden','flowers','green'],
     ['مدينه','ابراج','برج','خليفه','ليل','اضواء','شارع','مبني','عماره','city','downtown','skyline','tower','burj','night','lights','street','building','architecture'],
-    ['دبي','ابوظبي','الشارقه','الامارات','الرياض','جده','القاهره','سويسرا','لندن','dubai','abu dhabi','sharjah','uae','riyadh','jeddah','cairo','switzerland','london'],
-    ['عائله','اسره','اهل','اطفال','طفل','اولاد','حفله','عيد','ميلاد','زواج','عرس','ذكريات','family','kids','child','children','party','birthday','wedding','eid','memories','gathering'],
+    ['دبي','ابوظبي','العين','الشارقه','عجمان','الفجيره','راس الخيمه','الامارات','مكه','المدينه','الرياض','جده','القاهره','سويسرا','لندن','dubai','abu dhabi','al ain','sharjah','ajman','fujairah','rak','uae','makkah','madinah','riyadh','jeddah','cairo','switzerland','london'],
     ['صوره شخصيه','سيلفي','وجه','شخص','اصدقاء','portrait','selfie','face','person','people','friends'],
     ['طعام','اكل','وجبه','مطعم','قهوه','شاي','حلي','عشاء','غداء','فطور','وصفه طبخ','food','meal','restaurant','coffee','cafe','tea','dessert','dinner','lunch','breakfast','recipe'],
     ['حيوان','قطه','قط','كلب','طائر','عصفور','خيل','حصان','جمل','animal','pet','cat','kitten','dog','bird','horse','camel'],
-    ['لقطه شاشه','لقطات','سكرين','شاشه','كود','باركود','كلمه مرور','screenshot','screenshots','screen','capture','qr','barcode','password','login'],
+    ['لقطه شاشه','لقطات','سكرين','شاشه','كلمه مرور','screenshot','screenshots','screen','capture','password','login'],
     ['فيديو','مقطع','فيلم','تصوير','مونتاج','video','videos','movie','clip','footage','4k','mp4','reels'],
     ['صوت','صوتيات','تسجيل','مذكره صوتيه','اغنيه','موسيقي','قران','بودكاست','audio','voice','recording','memo','music','song','quran','podcast','mp3','m4a'],
     ['تطبيق','برنامج','تثبيت','اندرويد','ارشيف','مضغوط','نسخه احتياطيه','app','apk','android','installer','archive','zip','rar','backup'],
-    ['واتس','واتساب','whatsapp','wa'], ['تلقرام','تيليجرام','telegram','tg'], ['انستقرام','انستا','instagram','insta'], ['سناب','سناب شات','snapchat','snap'], ['تيك توك','tiktok'],
+    ['واتس','واتساب','whatsapp','wa'], ['تلقرام','تيليجرام','telegram','tg'], ['انستقرام','انستا','instagram','insta','rsinsta'], ['سناب','سناب شات','snapchat','snap'], ['تيك توك','tiktok'],
     ['كاميرا','تصويري','camera','dcim'], ['تنزيلات','تحميلات','التنزيلات','download','downloads'], ['بلوتوث','bluetooth'],
-    ['محمد','mohammed','muhammad','mohamed','mohd','mh'], ['احمد','ahmed','ahmad'], ['عبدالله','abdullah','abdallah'], ['خالد','khaled','khalid'], ['علي','ali'], ['ساره','sara','sarah'], ['فاطمه','fatima','fatma'],
+    ['محمد','mohammed','muhammad','mohamed','mohd','mh'], ['احمد','ahmed','ahmad'], ['عبدالله','abdullah','abdallah'], ['خالد','khaled','khalid'], ['علي','ali'], ['ساره','sara','sarah'], ['فاطمه','fatima','fatma'], ['فارس','fares','faris'], ['عقيل','aqeel','akeel'],
     ['ازرق','blue'], ['ذهبي','اصفر','gold','yellow','warm'], ['احمر','برتقالي','red','orange'], ['داكن','اسود','dark','black'], ['ابيض','فاتح','white','light']
   ];
 
@@ -1395,17 +1423,49 @@
     vocabArray = Array.from(invertedIndex.keys());
   }
 
+  // Arabic Root & Broken-Plural Linker (maps inflections & broken plurals to canonical semantic roots)
+  const AR_ROOT_LINKS = {
+    'مولود': ['ولاده', 'مواليد', 'شهاده ميلاد', 'رضيع', 'تطعيم'],
+    'مولوده': ['ولاده', 'مواليد', 'شهاده ميلاد', 'رضيع', 'تطعيم'],
+    'ولاده': ['مولود', 'مولوده', 'مواليد', 'شهاده ميلاد', 'بشاره'],
+    'وفاه': ['توفي', 'متوفي', 'المرحوم', 'شهاده وفاه', 'تعزيه', 'عزاء', 'دفن', 'حصر ارث'],
+    'توفي': ['وفاه', 'متوفي', 'المرحوم', 'شهاده وفاه', 'تعزيه'],
+    'متوفي': ['وفاه', 'توفي', 'المرحوم', 'شهاده وفاه', 'حصر ارث'],
+    'بنت': ['ابنه', 'بنات', 'ابنتي', 'بنتي', 'بنيتي', 'طفله', 'فتاه'],
+    'بنات': ['بنت', 'ابنه', 'طفله', 'فتاه'],
+    'ولد': ['ابن', 'اولاد', 'ابناء', 'ولدي', 'ابني', 'طفل', 'مولود'],
+    'اولاد': ['ولد', 'ابن', 'ابناء', 'اطفال'],
+    'سياره': ['سيارات', 'موتر', 'مركبه', 'ملكيه', 'استماره', 'سالك', 'مخالفه', 'تامين سياره', 'رخصه قياده'],
+    'سيارات': ['سياره', 'موتر', 'مركبه', 'ملكيه', 'مخالفه'],
+    'موتر': ['سياره', 'سيارات', 'مركبه', 'ملكيه']
+  };
+
   function expandSemanticToken(tok) {
     const cands = new Set([tok, stemWord(tok)]);
     if (tok.startsWith('وال') && tok.length > 4) cands.add(tok.slice(3));
     else if (tok.startsWith('ال') && tok.length > 3) cands.add(tok.slice(2));
+    else if ((tok.startsWith('ب') || tok.startsWith('ل') || tok.startsWith('و')) && tok.length > 4) {
+      cands.add(tok.slice(1));
+    }
+    const baseSnap = Array.from(cands);
+    for (const s of baseSnap) {
+      if (AR_ROOT_LINKS[s]) AR_ROOT_LINKS[s].forEach(r => cands.add(r));
+    }
     const snap = Array.from(cands);
     for (const grp of CONCEPT_GROUPS) {
-      if (snap.some(s => grp.includes(s) || grp.some(g => stemWord(g) === s && s.length >= 3))) {
-        grp.forEach(g => { cands.add(g); cands.add(stemWord(g)); });
+      if (snap.some(s => grp.includes(s) || grp.some(g => !g.includes(' ') && stemWord(g) === s && s.length >= 3))) {
+        grp.forEach(g => {
+          cands.add(g);
+          if (!g.includes(' ')) cands.add(stemWord(g));
+        });
       }
     }
-    return Array.from(cands).filter(Boolean);
+    const all = Array.from(cands).filter(Boolean);
+    return {
+      all,
+      singleWords: all.filter(x => !x.includes(' ')),
+      phrases: all.filter(x => x.includes(' '))
+    };
   }
 
   function levenshtein(a, b) {
@@ -1439,7 +1499,7 @@
     'تطبيقات': { type: 'apk' }, 'برامج': { type: 'apk' }, 'apk': { type: 'apk' }, 'apks': { type: 'apk' }, 'apps': { type: 'apk' },
     'pdf': { ext: 'PDF' }, 'pdfs': { ext: 'PDF' }
   };
-  const STOP = new Set(['في','من','على','الى','عن','مع','او','و','كل','اي','ملف','ملفات','ابحث','اظهر','لي','هات','اعرض','in','of','the','a','an','to','for','with','and','or','file','files','show','find']);
+  const STOP = new Set(['في','من','على','الى','عن','مع','او','و','كل','اي','ملف','ملفات','ابحث','اظهر','لي','هات','اعرض','تخص','يتعلق','بخصوص','in','of','the','a','an','to','for','with','and','or','file','files','show','find','about']);
 
   function runGlobalSearch(rawQuery) {
     const t0 = (typeof performance !== 'undefined' ? performance.now() : Date.now());
@@ -1457,7 +1517,6 @@
     let rem = ' ' + q + ' ';
     let year = null, month = null, minMB = null, maxMB = null, minTs = null, typeFilter = null, extFilter = null;
 
-    // Multi-word phrase intents
     if (rem.includes(' بي دي اف ')) { extFilter = 'PDF'; rem = rem.replace(' بي دي اف ', ' '); }
     const now = Date.now();
     if (/(?:\s)(اليوم|today)(?:\s)/.test(rem)) { minTs = now - 86400000 * 1.5; rem = rem.replace(/(?:\s)(اليوم|today)(?:\s)/, ' '); }
@@ -1486,7 +1545,6 @@
       }
     }
 
-    // Pre-expand semantic keywords AND fuzzy typo sets ONCE per query (100x speedup: O(V) instead of O(N*V)!)
     const kwPlans = keywords.map(kw => {
       const fuzzyIds = new Set();
       if (kw.length >= 4) {
@@ -1498,10 +1556,12 @@
           }
         }
       }
+      const exp = expandSemanticToken(kw);
       return {
         kw,
         stem: stemWord(kw),
-        expanded: expandSemanticToken(kw),
+        expanded: exp.singleWords,
+        expandedPhrases: exp.phrases,
         fuzzyIds
       };
     });
@@ -1522,7 +1582,7 @@
     }
 
     if (!kwPlans.length) {
-      const sortedPool = pool.sort((a, b) => (b._ts || 0) - (a._ts || 0)).map(f => ({ file: f, score: 30 }));
+      const sortedPool = pool.sort((a, b) => (b._ts || 0) - (a._ts || 0)).map(f => ({ file: f, score: 30, matchReason: null }));
       const t1 = (typeof performance !== 'undefined' ? performance.now() : Date.now());
       const res = { items: sortedPool, keywords: rawTokens, elapsedMs: +(t1 - t0).toFixed(2), isFallback: false, typeFilter };
       if (searchCache.size > 64) searchCache.delete(searchCache.keys().next().value);
@@ -1532,9 +1592,11 @@
 
     const scored = [];
     const nearScored = [];
+    const isAr = settings.lang === 'ar';
 
     for (const f of pool) {
       const hay = f._normFull || normText(`${f.name} ${f.description} ${f.ocrText} ${(f.objects||[]).join(' ')} ${f.folder}`);
+      const haySpace = ' ' + hay + ' ';
       const tokSet = f._tokSet || new Set(hay.split(/\s+/));
       const tokArr = f._tokArr || Array.from(tokSet);
       const nName = f._nName !== undefined ? f._nName : normText(f.name);
@@ -1546,30 +1608,55 @@
       let score = 10;
       let matchedCount = 0;
       let softScore = 0;
+      let matchReason = null;
 
       for (const plan of kwPlans) {
-        const { kw, stem: kwStem, expanded, fuzzyIds } = plan;
+        const { kw, stem: kwStem, expanded, expandedPhrases, fuzzyIds } = plan;
         let hit = false;
         if (nName.includes(kw) || nNameCompact.includes(kw) || (kwStem.length >= 3 && nName.includes(kwStem))) {
           score += 50; hit = true;
+          if (!matchReason) matchReason = isAr ? `📄 الاسم: ${kw}` : `📄 Name: ${kw}`;
         } else if (kw.length >= 2 && tokArr.some(tk => tk.startsWith(kw))) {
           score += 42; hit = true;
+          if (!matchReason) matchReason = isAr ? `✨ مطابق: ${kw}` : `✨ Match: ${kw}`;
         } else if (nOcr.includes(kw) || (kwStem.length >= 3 && nOcr.includes(kwStem))) {
           score += 39; hit = true;
+          if (!matchReason) matchReason = isAr ? `🔍 داخل النص: ${kw}` : `🔍 In Text: ${kw}`;
         } else if (nFolder.includes(kw)) {
           score += 35; hit = true;
+          if (!matchReason) matchReason = isAr ? `📁 المجلد: ${f.folder}` : `📁 Folder: ${f.folder}`;
         } else if (kw.length >= 2 && kw.length <= 5 && initials.includes(kw)) {
           score += 33; hit = true;
+          if (!matchReason) matchReason = isAr ? `🔤 اختصار: ${kw}` : `🔤 Initials: ${kw}`;
         } else if (tokSet.has(kw) || (kwStem.length >= 3 && tokSet.has(kwStem)) || (kw.length >= 3 && hay.includes(kw))) {
           score += 29; hit = true;
+          if (!matchReason) matchReason = isAr ? `🏷️ وسم: ${kw}` : `🏷️ Tag: ${kw}`;
         } else {
-          for (const ex of expanded) {
-            const match = (ex.length <= 3 || (/^[a-z]+$/.test(ex) && ex.length <= 4)) ? tokSet.has(ex) : (tokSet.has(ex) || hay.includes(ex));
-            if (match) { score += 25; hit = true; break; }
+          // Multi-word semantic concept phrases first (e.g. "شهادة ميلاد", "شهادة وفاة", "ملكية مركبة")
+          for (const ph of expandedPhrases) {
+            if (haySpace.includes(` ${ph} `)) {
+              score += 31; hit = true;
+              matchReason = isAr ? `🧠 مرتبط بـ: ${ph}` : `🧠 Related: ${ph}`;
+              break;
+            }
+          }
+          // Single-word semantic concepts & broken plurals (e.g. وفاة -> المرحوم / تعزية, سيارة -> سالك / ملكية)
+          if (!hit) {
+            for (const ex of expanded) {
+              const match = (ex.length <= 3 || (/^[a-z]+$/.test(ex) && ex.length <= 4))
+                ? tokSet.has(ex)
+                : (tokSet.has(ex) || haySpace.includes(` ${ex} `));
+              if (match) {
+                score += 26; hit = true;
+                if (!matchReason) matchReason = isAr ? `🧠 مرتبط بـ: ${ex}` : `🧠 Related: ${ex}`;
+                break;
+              }
+            }
           }
         }
         if (!hit && fuzzyIds.has(f.id)) {
           score += 15; hit = true;
+          if (!matchReason) matchReason = isAr ? `🪄 تقارب إملائي` : `🪄 Fuzzy match`;
         }
         if (hit) {
           matchedCount++;
@@ -1580,9 +1667,9 @@
       }
 
       if (matchedCount === kwPlans.length) {
-        scored.push({ file: f, score });
+        scored.push({ file: f, score, matchReason });
       } else if (matchedCount > 0 || softScore > 0 || typeFilter || extFilter) {
-        nearScored.push({ file: f, score: softScore + (typeFilter || extFilter ? 10 : 0) });
+        nearScored.push({ file: f, score: softScore + (typeFilter || extFilter ? 10 : 0), matchReason });
       }
     }
 
@@ -1614,35 +1701,44 @@
     const seen = new Set([q]);
     const pushSug = (label, queryVal) => {
       const k = normText(queryVal);
-      if (!k || seen.has(k) || out.length >= 6) return;
+      if (!k || seen.has(k) || out.length >= 7) return;
       seen.add(k);
       out.push({ label, query: queryVal });
     };
 
-    // 1. Folder combinations (e.g. "صور" -> "صور WhatsApp", "صور Camera")
+    // 1. Instant Concept Expansion Chips (e.g. "سيارة" -> "🧠 ملكية", "🧠 سالك", "🧠 مخالفات", "🧠 تأمين")
+    if (lastTok.length >= 2) {
+      const exp = expandSemanticToken(lastTok);
+      const priorityConcepts = [...exp.phrases, ...exp.singleWords].filter(x => x !== lastTok && x.length >= 3);
+      for (const ex of priorityConcepts) {
+        if (invertedIndex.has(ex) || ex.includes(' ')) {
+          pushSug(`🧠 ${ex}`, ex);
+        }
+        if (out.length >= 4) break;
+      }
+      if (out.length < 3) {
+        for (const ex of priorityConcepts) {
+          pushSug(`🧠 ${ex}`, ex);
+          if (out.length >= 4) break;
+        }
+      }
+    }
+    // 2. Folder combinations
     for (const fld of folderSet) {
       if (!q.includes(normText(fld))) {
         if (TYPE_INTENTS[q]) pushSug(`📁 ${rawQuery.trim()} ${fld}`, `${rawQuery.trim()} ${fld}`);
         else if (lastTok.length >= 2 && normText(fld).includes(lastTok)) pushSug(`📁 ${fld}`, fld);
       }
     }
-    // 2. Prefix autocomplete from real indexed file vocabulary
+    // 3. Prefix autocomplete from real indexed file vocabulary
     if (lastTok.length >= 2) {
       for (const v of vocabArray) {
         if (v.length >= 3 && v !== lastTok && v.startsWith(lastTok)) {
           const prefixBase = rawQuery.trim().split(/\s+/).slice(0, -1).join(' ');
           const fullSug = prefixBase ? `${prefixBase} ${v}` : v;
           pushSug(`✨ ${fullSug}`, fullSug);
-          if (out.length >= 5) break;
+          if (out.length >= 7) break;
         }
-      }
-    }
-    // 3. Semantic related concept suggestions
-    const expanded = expandSemanticToken(lastTok);
-    for (const ex of expanded) {
-      if (ex.length >= 3 && ex !== lastTok && invertedIndex.has(ex)) {
-        pushSug(`🧠 ${ex}`, ex);
-        if (out.length >= 6) break;
       }
     }
     return out;
@@ -1789,8 +1885,8 @@
 
   async function processOcrBackgroundQueue(forceAllPhotos = false, maxAutoBatch = 30) {
     if (ocrQueueRunning) return;
-    let targets = files.filter(f => !f.trashed && !f.vault && !f.isSample && f.type === 'photo' && !f.ocrDone && (forceAllPhotos || f.looksLikeDoc));
-    if (!forceAllPhotos) targets = targets.slice(0, maxAutoBatch);
+    const remainingDocs = files.filter(f => !f.trashed && !f.vault && !f.isSample && f.type === 'photo' && !f.ocrDone && (forceAllPhotos || f.looksLikeDoc));
+    const targets = forceAllPhotos ? remainingDocs : remainingDocs.slice(0, maxAutoBatch);
     if (!targets.length) {
       if (forceAllPhotos) toast(settings.lang === 'ar' ? '✓ جميع صورك مفحوصة مسبقاً بـ OCR' : '✓ All photos already OCR-scanned');
       return;
@@ -1805,6 +1901,9 @@
     setBgJob('');
     render();
     if (forceAllPhotos) toast(`✓ اكتملت قراءة النصوص لـ ${targets.length} صورة أوفلاين!`);
+    else if (remainingDocs.length > targets.length) {
+      setTimeout(() => processOcrBackgroundQueue(false, maxAutoBatch), 1400);
+    }
   }
 
   function stripRuntimeProps(f) {
@@ -3068,6 +3167,7 @@
           </div>
           <div class="res-body">
             <div class="res-name truncate">${hl(f.name, kws)}</div>
+            ${e.matchReason ? `<div class="match-reason-pill">${esc(e.matchReason)}</div>` : ''}
             ${(kws && kws.length && f.ocrText) ? `<div class="res-ocr-snip truncate">${hl(f.ocrText.slice(0, 80), kws)}</div>` : ''}
             <div class="res-sub">
               <span>${f.city ? `📍 ${esc(f.city)} · ` : ''}${fmtDate(f.date)}</span>

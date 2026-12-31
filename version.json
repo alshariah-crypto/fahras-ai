@@ -1,16 +1,16 @@
 {
-  "version": "6.0.0",
-  "minApkBuild": 60,
+  "version": "7.0.0",
+  "minApkBuild": 70,
   "apkUrl": "https://raw.githubusercontent.com/alshariah-crypto/fahras-ai/main/Fahras_AI.apk",
   "releasedAt": "2026-12-31",
   "highlights_ar": [
-    "واجهة المجموعات البصرية الذكية 6.0 (المثبتة، مجلدات الجهاز بصورها الحقيقية، الألبومات الذكية التلقائية، الأشخاص والوجوه، وخريطة الأماكن أوفلاين)",
-    "7 أقسام مستندات بصورتها الحقيقية (التقارير الطبية، الإيصالات، الهوية، الكتب والمجلات، الملاحظات، بطاقات العمل، الدراسة والعمل) + كشف تلقائي لصور الأوراق بالكاميرا",
-    "سلة مهملات مع استعادة بضغطة واحدة + تحديد متعدد ومشاركة جماعية + خزنة خاصة معزولة فعلياً من الاستوديو + مزامنة لحظية Delta Sync"
+    "محرك البحث الدلالي العميق 7.0 (Deep Semantic Graph): يربط الكلمات بمعانيها ومشتقاتها الشاملة (مثل: وفاة ↔ عزاء/دفن/حصر إرث، مولود ↔ شهادة ميلاد/تطعيم، بنت/ولد ↔ ابنة/ابن/أولاد، سيارة ↔ ملكية/سالك/مخالفات/تأمين)",
+    "وسم ذكي (🧠 سبب التطابق) أسفل كل نتيجة يوضح سبب ظهور الملف + أزرار التوسيع الفوري تحت شريط البحث",
+    "محلل جذور وجمع تكسير عربي أوفلاين 100% + استمرار تلقائي لفهرسة OCR للوثائق المصوّرة في الخلفية"
   ],
   "highlights_en": [
-    "AI Visual Collections 6.0 (Pinned, Real Device Folder Covers, Auto-Rule & Moment Albums, Offline Faces, Interactive GPS Map)",
-    "7 Real-Cover Visual Document Sub-Collections + Auto Camera Paper/ID/Receipt Detection & Offline OCR",
-    "Recycle Bin with 1-Tap Restore + Multi-Select Batch Bar + True Isolated Private Vault + Instant <0.1s Delta Sync"
+    "Deep Semantic Graph 7.0: associative search across 100+ life, family, vehicle & legal concepts (death, newborn, daughter, son, car/mulkiya/salik/fines)",
+    "AI Match Reason badges on every search result + instant related concept expansion chips",
+    "Arabic root & broken-plural linker + auto-chained background OCR for scanned documents"
   ]
 }
