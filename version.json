@@ -1,16 +1,16 @@
 {
-  "version": "4.2.0",
-  "minApkBuild": 41,
+  "version": "5.0.0",
+  "minApkBuild": 50,
   "apkUrl": "https://raw.githubusercontent.com/alshariah-crypto/fahras-ai/main/Fahras_AI.apk",
   "releasedAt": "2026-12-31",
   "highlights_ar": [
-    "ضبط وتنسيق الشريط العلوي والسفلي بالكامل مع حواف الشاشة وأزرار النظام بدون أي تداخل",
-    "تسريع محرك البحث الذكي (< 1 ms) مع فهم تلقائي لنوع الملف (مثل: صور mh، فيديو، PDF) واقتراحات AI فورية",
-    "شريط فلاتر واقتراحات ذكية أسفل البحث وتصفح فائق السلاسة لآلاف ملفات الهاتف أوفلاين وأونلاين"
+    "قارئ PDF و Word (.docx) مدمج بالكامل داخل التطبيق بجميع الصفحات + عرض الصورة الحقيقية للصفحة الأولى من كل ملف PDF",
+    "محرك تصنيف ذكي متعدد الطبقات (100/100) يعزل الفيديوهات والملفات غير الطبية نهائياً ويضع كل ملف في قسمه الصحيح",
+    "فتح ومشاركة جميع الملفات مع تطبيقات الهاتف بنسبة 100% عبر مزوّد أندرويد الرسمي + بحث عميق داخل نصوص ملفات PDF و Word"
   ],
   "highlights_en": [
-    "Harmonized top & bottom glass bars with full safe-area clearance from OS status and navigation bars",
-    "Sub-millisecond (< 1 ms) AI search engine with natural type-intent parsing, live AI autocomplete & smart near-match fallback",
-    "Instant smart filter chips and smooth 60fps virtualized scrolling across thousands of phone files"
+    "Full In-App Multi-Page PDF & Word (.docx) Reader + Real Page-1 PDF Visual Previews",
+    "100/100 Multi-Layer AI Classifier isolating videos/audio and placing every file in its exact category",
+    "Native Android ContentProvider for 100% working external app open & share + Deep Inside-File Search"
   ]
 }

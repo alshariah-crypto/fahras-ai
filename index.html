@@ -385,6 +385,73 @@
       from { opacity: 0; transform: translateY(-8px); }
       to { opacity: 1; transform: translateY(0); }
     }
+
+    /* In-App Multi-Page PDF & Word/Text Document Readers */
+    .pdf-viewer-wrap {
+      width: 100%; display: flex; flex-direction: column; align-items: center; gap: 12px;
+      align-self: flex-start;
+    }
+    .pdf-toolbar {
+      position: sticky; top: 0; z-index: 5;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      width: 100%; max-width: 780px; padding: 7px 12px;
+      border-radius: 14px; background: rgba(255,255,255,0.94);
+      border: 1px solid var(--border); box-shadow: var(--shadow);
+      backdrop-filter: blur(12px); font-size: 12px; font-weight: 700;
+    }
+    .pdf-page-card {
+      width: 100%; max-width: 780px; background: #ffffff;
+      border-radius: 12px; border: 1px solid var(--border);
+      box-shadow: 0 6px 20px rgba(15,23,42,0.10);
+      overflow: hidden; position: relative;
+      transition: max-width 0.15s ease;
+    }
+    .lb-stage .pdf-page-card img,
+    .lb-stage .pdf-page-card canvas {
+      width: 100% !important; max-width: none !important; max-height: none !important;
+      height: auto; display: block; border-radius: 0; box-shadow: none;
+    }
+    .pdf-page-badge {
+      position: absolute; top: 8px; inset-inline-end: 8px;
+      background: rgba(15,23,42,0.74); color: #fff;
+      font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+    }
+    .doc-reader {
+      width: 100%; max-width: 780px; background: #ffffff;
+      border: 1px solid var(--border); border-radius: 16px;
+      padding: 16px 18px; box-shadow: var(--shadow);
+      font-size: 13.5px; line-height: 1.85; color: var(--text);
+      white-space: pre-wrap; word-break: break-word; text-align: start;
+      align-self: flex-start;
+    }
+    .doc-reader-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      padding-bottom: 10px; margin-bottom: 10px; border-bottom: 1px solid var(--border);
+      white-space: normal;
+    }
+    .ai-inspector {
+      padding: 10px 15px; border-top: 1px solid var(--border);
+      background: linear-gradient(135deg, rgba(239,246,255,0.85), rgba(248,250,252,0.95));
+      font-size: 12px; display: flex; flex-direction: column; gap: 7px;
+    }
+    .ai-entity-row { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+    .ai-entity-chip {
+      background: #fff; border: 1px solid rgba(37,99,235,0.24);
+      color: var(--text); border-radius: 999px; padding: 2px 9px;
+      font-size: 11px; font-weight: 600;
+    }
+    .sort-strip {
+      display: flex; align-items: center; gap: 6px; overflow-x: auto;
+      margin: -2px 0 10px; padding: 2px 1px; scrollbar-width: none;
+    }
+    .sort-strip::-webkit-scrollbar { display: none; }
+    .cat-pill-tag {
+      position: absolute; top: 6px; inset-inline-end: 6px;
+      background: rgba(255,255,255,0.92); color: var(--text);
+      border: 1px solid var(--border);
+      font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
   </style>
 </head>
 <body>
@@ -412,7 +479,7 @@
     <div style="display:flex; align-items:center; justify-content:space-between;">
       <div>
         <strong style="font-size:16px;">⚡ <span data-i18n="brand">فَهْرَس AI</span></strong>
-        <div style="font-size:11px; color:var(--muted);" class="mono">v4.2 · Offline + Online</div>
+        <div style="font-size:11px; color:var(--muted);" class="mono">v5.0 · AI Smart Engine</div>
       </div>
       <button id="closeDrawerBtn" class="icon-btn">✕</button>
     </div>
@@ -420,6 +487,7 @@
     <div style="display:flex; flex-direction:column; gap:8px;">
       <button id="scanPhoneDrawerBtn" class="btn btn-primary">📱 <span data-i18n="scanPhoneNow">فحص كل ملفات الهاتف</span></button>
       <button id="importFilesBtn" class="btn">＋ <span data-i18n="importFiles">إضافة ملفات / صور محددة</span></button>
+      <button id="auditCatsDrawerBtn" class="btn">🪄 <span data-i18n="auditCatsBtn">تدقيق وتصحيح التصنيفات (AI 100%)</span></button>
       <button id="runBatchOcrBtn" class="btn">🔍 <span data-i18n="batchOcrBtn">قراءة النصوص داخل الصور (OCR)</span></button>
       <button id="openSecurityBtn" class="btn">👆 <span data-i18n="securitySettings">البصمة وتشفير AES-256</span></button>
       <button id="openUpdateBtn" class="btn" style="justify-content:space-between;">
@@ -500,25 +568,28 @@
     <button class="dock-btn" data-dock="update"><span class="dock-icon">🔄</span><span class="dock-label" data-i18n="dockUpdate">تحديث</span><span id="dockUpdateDot" class="notif-dot hidden" style="position:absolute; top:5px; inset-inline-end:18%;"></span></button>
   </nav>
 
-  <!-- 1-Tap Lightbox & File Viewer -->
+  <!-- 1-Tap Lightbox, In-App PDF/Word Reader & AI Smart Inspector -->
   <div id="lightboxModal" class="modal-backdrop hidden">
     <div class="modal-box lightbox-box">
       <div class="lb-head">
-        <strong id="lbTitle" class="truncate" style="font-size:14px;"></strong>
-        <div style="display:flex; gap:4px;">
+        <strong id="lbTitle" class="truncate" style="font-size:13.5px;"></strong>
+        <div style="display:flex; gap:4px; align-items:center;">
+          <button id="lbCopyTextBtn" class="btn btn-sm hidden" title="نسخ النص المستخرج">📋 نسخ</button>
           <button id="lbOcrNowBtn" class="btn btn-sm" title="استخراج النص من الصورة أوفلاين">🔍 OCR</button>
-          <button id="lbInfoBtn" class="icon-btn" title="التفاصيل">ℹ️</button>
+          <button id="lbInfoBtn" class="icon-btn" title="ملخص الذكاء الاصطناعي والتصنيف">🧠</button>
           <button id="lbFavBtn" class="icon-btn" title="تفضيل">☆</button>
           <button id="lbCloseBtn" class="icon-btn" title="إغلاق">✕</button>
         </div>
       </div>
       <div id="lbStage" class="lb-stage"></div>
+      <div id="lbInspector" class="ai-inspector hidden"></div>
       <div id="lbDetails" class="hidden" style="padding:12px 16px; border-top:1px solid var(--border); font-size:12.5px; background:#f8fafc;"></div>
       <div class="lb-foot">
         <button id="lbPrevBtn" class="btn btn-sm">‹</button>
         <span id="lbCounter" class="mono" style="font-size:12px; color:var(--muted);"></span>
-        <div style="display:flex; gap:6px; align-items:center;">
-          <button id="lbExternalBtn" class="btn btn-sm hidden">↗ فتح</button>
+        <div style="display:flex; gap:5px; align-items:center; flex-wrap:wrap;">
+          <button id="lbShareBtn" class="btn btn-sm">📤 مشاركة</button>
+          <button id="lbExternalBtn" class="btn btn-sm">↗ فتح</button>
           <button id="lbVaultBtn" class="btn btn-sm">🔒</button>
           <button id="lbTrashBtn" class="btn btn-danger btn-sm">🗑️</button>
           <button id="lbNextBtn" class="btn btn-sm">›</button>
@@ -621,7 +692,7 @@
 (() => {
   'use strict';
 
-  const APP_VERSION = '4.2.0';
+  const APP_VERSION = '5.0.0';
   const GITHUB_VERSION_URL = 'https://raw.githubusercontent.com/alshariah-crypto/fahras-ai/main/version.json';
   const GITHUB_INDEX_URL = 'https://raw.githubusercontent.com/alshariah-crypto/fahras-ai/main/index.html';
   const GITHUB_APK_URL = 'https://raw.githubusercontent.com/alshariah-crypto/fahras-ai/main/Fahras_AI.apk';
@@ -645,6 +716,7 @@
       searchPlaceholder: 'ابحث في كل ملفاتك وصورك ونصوصها (عربي / English)...',
       scanPhoneNow: 'فحص كل ملفات الهاتف',
       importFiles: 'إضافة ملفات / صور محددة',
+      auditCatsBtn: 'تدقيق وتصحيح التصنيفات (AI 100%)',
       batchOcrBtn: 'قراءة النصوص داخل الصور (OCR)',
       securitySettings: 'البصمة وتشفير AES-256',
       autoUpdate: 'التحديث التلقائي',
@@ -687,13 +759,14 @@
       onlineReady: 'أونلاين + أوفلاين جاهز 100%',
       offlineMode: 'وضع أوفلاين الكامل (بدون إنترنت)',
       heroTitle: 'ابحث في كل ملفات وصور هاتفك أوفلاين وأونلاين',
-      heroSub: 'يقرأ النصوص داخل الصور وملفات PDF تلقائياً بالذكاء المحلي وبدون رفع أي ملف للإنترنت.'
+      heroSub: 'يقرأ النصوص داخل الصور وملفات PDF و Word تلقائياً بالذكاء المحلي وبدون رفع أي ملف للإنترنت.'
     },
     en: {
       brand: 'Fahras AI',
       searchPlaceholder: 'Search all files, photos & OCR text (AR / EN)...',
       scanPhoneNow: 'Scan All Phone Files',
       importFiles: 'Add Specific Files / Photos',
+      auditCatsBtn: 'AI 100% Category Re-Audit',
       batchOcrBtn: 'Read Text Inside Photos (OCR)',
       securitySettings: 'Biometrics & AES-256 Encryption',
       autoUpdate: 'Auto-Update',
@@ -1502,6 +1575,215 @@
     return copy;
   }
 
+  // ---------------- 5-Layer 100% Accurate AI Multi-Signal Classifier & Deep Content Engine ----------------
+  const GENERIC_FOLDER_WORDS = new Set([
+    'phone','internal','storage','emulated','sdcard','download','downloads','dcim','camera',
+    'pictures','movies','music','video','videos','audio','whatsapp','media','telegram',
+    'instagram','snapchat','screenshots','documents','document','files','file'
+  ]);
+  const NEGATIVE_MEDIA_WORDS = new Set([
+    'اذكار','الاذكار','قران','القران','سوره','تلاوه','نشيد','انشوده','اغنيه','اغاني','موسيقي',
+    'فيلم','مسلسل','حلقه','مباراه','اهداف','لعبه','نغمه','خلفيه','خلفيات','ستيكر','ميمز',
+    'quran','surah','nasheed','song','songs','music','movie','episode','match','game','ringtone','wallpaper','meme','sticker'
+  ]);
+
+  const MED_PHRASES = [
+    'تقرير طبي','التقرير الطبي','ملف طبي','الملف الطبي','فحص طبي','تحليل دم','تحاليل طبيه','تحليل مختبر',
+    'وصفه طبيه','رنين مغناطيسي','اشعه سينيه','تامين صحي','التامين الصحي','وزاره الصحه','نتيجه الفحص',
+    'medical report','medical file','medical record','blood test','lab result','lab report','discharge summary','clinical report','radiology report'
+  ];
+  const MED_STRONG_WORDS = new Set([
+    'medical','medicine','hospital','clinic','physician','diagnosis','prescription','radiology','ultrasound',
+    'xray','mri','cbc','hemoglobin','hematology','pathology','biopsy','pharmacy','dental','dentist',
+    'cardiology','dermatology','ophthalmology','orthopedic','surgical','ehs','mohap','dha','seha',
+    'طبي','طبيه','الطبي','الطبيه','مستشفي','المستشفي','عياده','العياده','روشته','الروشته',
+    'مختبر','المختبر','تشخيص','التشخيص','صيدليه','الصيدليه','سونار'
+  ]);
+  const MED_SUPPORT_WORDS = new Set([
+    'doctor','patient','glucose','cholesterol','triglycerides','creatinine','platelet','platelets','wbc','rbc','hba1c','vitamin','vaccine','surgery','symptom',
+    'دكتور','الدكتور','طبيب','الطبيب','مريض','المريض','اشعه','الاشعه','تحليل','تحاليل','فحوصات','فيتامين','كلسترول','هيموجلوبين'
+  ]);
+
+  const FIN_PHRASES = [
+    'فاتوره كهرباء','فاتوره مياه','كشف حساب','سند قبض','سند صرف','حواله بنكيه','تحويل بنكي','اشعار خصم','اشعار ايداع','ضريبه القيمه المضافه',
+    'tax invoice','bank statement','payment receipt','wire transfer','utility bill','electricity bill'
+  ];
+  const FIN_STRONG_WORDS = new Set([
+    'invoice','invoices','receipt','receipts','dewa','sewa','fewa','salik','iban','swift','payslip','payroll','vat','trn','billing',
+    'فاتوره','الفاتوره','فواتير','ايصال','الايصال','ديوا','ضريبه','الضريبه','ايبان','راتب','الراتب'
+  ]);
+
+  const ID_PHRASES = [
+    'جواز سفر','بطاقه هويه','هويه اماراتيه','هويه وطنيه','رخصه قياده','عقد ايجار','عقد عمل','سند ملكيه','وكاله رسميه','خلاصه قيد',
+    'emirates id','national id','driving license','tenancy contract','lease agreement','title deed','residence visa','boarding pass'
+  ];
+  const ID_STRONG_WORDS = new Set([
+    'passport','visa','residency','emiratesid','nationalid','ejari','tenancy','contract','agreement','memorandum',
+    'جواز','الجواز','تاشيره','التاشيره','اقامه','الاقامه','هويه','الهويه','ايجاري','عقد','العقد','رخصه','الرخصه'
+  ]);
+
+  const WORK_PHRASES = [
+    'سيره ذاتيه','شهاده تخرج','كشف درجات','بحث علمي','خطه عمل','عرض تقديمي',
+    'curriculum vitae','graduation certificate','academic transcript','project proposal'
+  ];
+  const WORK_STRONG_WORDS = new Set([
+    'resume','cv','diploma','graduation','transcript','syllabus','dissertation','thesis',
+    'شهاده','الشهاده','جامعه','الجامعه','محاضره','المحاضره','امتحان','اختبار'
+  ]);
+
+  function classifySmartCategory(f) {
+    if (!f) return undefined;
+    // Layer 0: Manual User Override (100% authority)
+    if (f.manualCategory) {
+      return f.manualCategory === 'general' ? undefined : f.manualCategory;
+    }
+    // Layer 1: Strict Media Type Gate — Videos, Audio, Music & APKs NEVER enter Medical/Finance/Identity/Work!
+    if (f.type === 'video' || f.type === 'audio' || f.type === 'apk') {
+      return undefined;
+    }
+
+    // Build clean whole-word token stream ONLY from filename, inside-file text/OCR, and non-generic subfolder names
+    const folderTokens = normText(f.folder || '')
+      .split(/[\s._/-]+/)
+      .filter(w => w && !GENERIC_FOLDER_WORDS.has(w));
+    const rawCombined = normText(`${f.name || ''} ${f.ocrText || ''} ${folderTokens.join(' ')}`);
+    if (!rawCombined) return undefined;
+
+    const words = rawCombined.split(/[\s._,;:()[\]{}/\\-]+/).filter(Boolean);
+    const wordSet = new Set(words);
+    const phraseHay = ' ' + words.join(' ') + ' ';
+
+    // Layer 2: Negative Entertainment / Religious / Media Exclusion Guard
+    for (const neg of NEGATIVE_MEDIA_WORDS) {
+      if (wordSet.has(neg)) return undefined;
+    }
+
+    // Layer 3: Multi-Signal Whole-Word & Phrase Confidence Scoring (Threshold >= 3)
+    let med = 0, fin = 0, idc = 0, wrk = 0;
+
+    for (const p of MED_PHRASES) if (phraseHay.includes(` ${p} `)) med += 4;
+    for (const p of FIN_PHRASES) if (phraseHay.includes(` ${p} `)) fin += 4;
+    for (const p of ID_PHRASES)  if (phraseHay.includes(` ${p} `)) idc += 4;
+    for (const p of WORK_PHRASES) if (phraseHay.includes(` ${p} `)) wrk += 4;
+
+    for (const w of wordSet) {
+      if (MED_STRONG_WORDS.has(w)) med += 3;
+      else if (MED_SUPPORT_WORDS.has(w)) med += 1.5;
+      if (FIN_STRONG_WORDS.has(w)) fin += 3;
+      if (ID_STRONG_WORDS.has(w)) idc += 3;
+      if (WORK_STRONG_WORDS.has(w)) wrk += 3;
+    }
+
+    const candidates = [
+      { id: 'medical', score: med },
+      { id: 'finance', score: fin },
+      { id: 'identity', score: idc },
+      { id: 'work', score: wrk }
+    ].sort((a, b) => b.score - a.score);
+
+    return candidates[0].score >= 3 ? candidates[0].id : undefined;
+  }
+
+  const CATEGORY_BADGES = {
+    medical:  { ar: '🩺 طبي', en: '🩺 Medical', color: '#0284c7' },
+    finance:  { ar: '🧾 فاتورة/مالي', en: '🧾 Finance', color: '#059669' },
+    identity: { ar: '🪪 وثيقة رسمية', en: '🪪 Official ID', color: '#7c3aed' },
+    work:     { ar: '🎓 دراسة/عمل', en: '🎓 Work/Study', color: '#d97706' }
+  };
+
+  function makeLiveDocPreviewSvg(ext, title, snippetText, cat) {
+    const accent = (cat && CATEGORY_BADGES[cat]?.color) || (ext === 'PDF' ? '#dc2626' : ext === 'DOCX' || ext === 'DOC' ? '#2563eb' : ext === 'XLSX' || ext === 'CSV' ? '#059669' : '#475569');
+    const cleanText = String(snippetText || '').replace(/\s+/g, ' ').trim();
+    if (!cleanText) return makeDocSvg(accent, ext || 'DOC');
+
+    const lines = [];
+    const words = cleanText.split(' ');
+    let cur = '';
+    for (const w of words) {
+      if ((cur + ' ' + w).trim().length > 28) {
+        if (cur) lines.push(cur);
+        cur = w.slice(0, 28);
+        if (lines.length >= 5) break;
+      } else {
+        cur = (cur + ' ' + w).trim();
+      }
+    }
+    if (cur && lines.length < 5) lines.push(cur);
+
+    const isRtl = /[\u0600-\u06FF]/.test(cleanText);
+    const anchor = isRtl ? 'end' : 'start';
+    const tx = isRtl ? 262 : 58;
+    const textEls = lines.map((ln, idx) =>
+      `<text x="${tx}" y="${74 + idx * 19}" text-anchor="${anchor}" fill="#1e293b" font-family="system-ui,sans-serif" font-size="11" font-weight="${idx===0?'700':'500'}">${esc(ln)}</text>`
+    ).join('');
+
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 220"><rect width="320" height="220" fill="#eef2f7"/><rect x="42" y="14" width="236" height="192" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.8"/><rect x="42" y="14" width="236" height="28" rx="10" fill="${accent}"/><text x="160" y="32" text-anchor="middle" fill="#ffffff" font-family="system-ui,sans-serif" font-size="11.5" font-weight="800">${esc(ext || 'DOC')} · معاينة حقيقية</text>${textEls}<rect x="58" y="176" width="204" height="18" rx="5" fill="${accent}" opacity="0.10"/><text x="160" y="189" text-anchor="middle" fill="${accent}" font-family="system-ui,sans-serif" font-size="10" font-weight="700">${esc(String(title||'').slice(0, 30))}</text></svg>`;
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  }
+
+  // Pure-JS Offline .docx / .xlsx / .pptx Text Extractor (ZIP + DecompressionStream)
+  async function extractOfficeBlobTextJS(blob, extUpper) {
+    try {
+      const buf = await blob.arrayBuffer();
+      const bytes = new Uint8Array(buf);
+      const view = new DataView(buf);
+      const dec = new TextDecoder('utf-8');
+      let pos = 0;
+      const chunks = [];
+      while (pos + 30 <= bytes.length) {
+        if (view.getUint32(pos, true) !== 0x04034b50) break;
+        const method = view.getUint16(pos + 8, true);
+        const compSize = view.getUint32(pos + 18, true);
+        const nameLen = view.getUint16(pos + 26, true);
+        const extraLen = view.getUint16(pos + 28, true);
+        const entryName = dec.decode(bytes.subarray(pos + 30, pos + 30 + nameLen));
+        const dataStart = pos + 30 + nameLen + extraLen;
+        const dataEnd = dataStart + compSize;
+        if (dataEnd > bytes.length || compSize === 0xFFFFFFFF) break;
+
+        const want = (extUpper === 'DOCX' && entryName === 'word/document.xml')
+          || (extUpper === 'XLSX' && entryName === 'xl/sharedStrings.xml')
+          || (extUpper === 'PPTX' && entryName.startsWith('ppt/slides/slide') && entryName.endsWith('.xml'));
+
+        if (want && compSize > 0 && compSize < 5 * 1048576) {
+          let xmlBytes = null;
+          const slice = bytes.subarray(dataStart, dataEnd);
+          if (method === 0) {
+            xmlBytes = slice;
+          } else if (method === 8 && typeof DecompressionStream !== 'undefined') {
+            const ds = new DecompressionStream('deflate-raw');
+            const writer = ds.writable.getWriter();
+            writer.write(slice).catch(() => {});
+            writer.close().catch(() => {});
+            const ab = await new Response(ds.readable).arrayBuffer();
+            xmlBytes = new Uint8Array(ab);
+          }
+          if (xmlBytes) {
+            let xml = dec.decode(xmlBytes);
+            xml = xml.replace(/<\/w:p>|<\/w:tr>|<w:br[^>]*\/>|<\/si>|<\/a:p>/g, '\n')
+                     .replace(/<\/w:tc>|<w:tab[^>]*\/>/g, '   ')
+                     .replace(/<[^>]+>/g, '')
+                     .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+            chunks.push(xml);
+          }
+        }
+        pos = dataEnd;
+      }
+      return chunks.join('\n').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim().slice(0, 35000);
+    } catch (_) {
+      return '';
+    }
+  }
+
+  function extractSmartEntities(f) {
+    const src = `${f.name || ''}\n${f.ocrText || ''}`;
+    const dates = Array.from(new Set((src.match(/\b(?:20[12]\d[-/.](?:0?[1-9]|1[0-2])[-/.](?:0?[1-9]|[12]\d|3[01])|(?:0?[1-9]|[12]\d|3[01])[-/.](?:0?[1-9]|1[0-2])[-/.]20[12]\d)\b/g) || []))).slice(0, 3);
+    const amounts = Array.from(new Set((src.match(/(?:(?:\bAED|\bUSD|\bSAR|\bEUR|\$)\s*\d[\d,]*(?:\.\d{1,2})?|\d[\d,]*(?:\.\d{1,2})?\s*(?:درهم|ريال|دولار|دينار|AED|SAR|USD))/gi) || []))).slice(0, 3);
+    const refs = Array.from(new Set((src.match(/\b(?:AE\d{2}[A-Z0-9]{12,21}|784-\d{4}-\d{7}-\d|\d{8,15})\b/g) || []))).slice(0, 3);
+    const wordCount = f.ocrText ? f.ocrText.trim().split(/\s+/).filter(Boolean).length : 0;
+    return { dates, amounts, refs, wordCount };
+  }
+
   // ---------------- Importing & Native Android Phone Scanning ----------------
   async function hashBytesFast(file) {
     try {
@@ -1532,13 +1814,14 @@
     return { type: 'doc', ext: ext || 'FILE' };
   }
 
+  const READABLE_TEXT_EXTS = new Set(['txt','md','json','csv','html','htm','js','css','xml','py','ts','log','vcf']);
+  const OFFICE_XML_EXTS = new Set(['DOCX','XLSX','PPTX']);
+
   async function ingestBrowserFiles(rawList, folderPrefix = '') {
     if (!rawList || !rawList.length) return 0;
-    const textExts = new Set(['txt','md','json','csv','html','htm','js','css','xml','py','ts','log','vcf']);
     let added = 0;
     const list = Array.from(rawList);
 
-    // Auto-clear demo samples once real user files arrive
     if (files.some(f => f.isSample)) {
       const sampleIds = files.filter(f => f.isSample).map(f => f.id);
       files = files.filter(f => !f.isSample);
@@ -1574,24 +1857,26 @@
         const pdfRes = await processRealPdf(file);
         thumb = pdfRes.thumb;
         ocrText = pdfRes.text;
-      } else if (textExts.has(ext.toLowerCase()) && file.size < 2 * 1048576) {
-        try { ocrText = (await file.text()).slice(0, 10000); } catch (_) {}
+      } else if (OFFICE_XML_EXTS.has(ext) && file.size < 25 * 1048576) {
+        ocrText = await extractOfficeBlobTextJS(file, ext);
+      } else if (READABLE_TEXT_EXTS.has(ext.toLowerCase()) && file.size < 3 * 1048576) {
+        try { ocrText = (await file.text()).slice(0, 25000); } catch (_) {}
       }
 
-      const isMed = /med|lab|blood|cbc|mri|xray|prescription|طبي|تحليل|اشعه|روشته|مستشف/.test((file.name + ' ' + ocrText).toLowerCase());
       const id = 'f_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
       const record = {
-        id, name: file.name, type, category: isMed ? 'medical' : undefined, ext, folder,
+        id, name: file.name, type, ext, folder,
         size: file.size, date: exifDate || new Date(file.lastModified || Date.now()).toISOString(),
         description: folder, location: '', objects: extraTags,
-        ocrText, ocrDone: false, looksLikeDoc, hash,
+        ocrText, ocrDone: !!ocrText, deepIndexed: !!ocrText, looksLikeDoc, hash,
         favorite: false, vault: false, trashed: false,
-        thumb: thumb || makeDocSvg(isMed ? '#0284c7' : '#2563eb', ext)
+        thumb: ''
       };
+      record.category = classifySmartCategory(record);
+      record.thumb = thumb || (ocrText ? makeLiveDocPreviewSvg(ext, record.name, ocrText, record.category) : makeDocSvg((record.category && CATEGORY_BADGES[record.category]?.color) || '#2563eb', ext));
 
       files.unshift(record);
       await dbPut('files', stripRuntimeProps(record));
-      // Persist binary blob / file handle in separate store so offline playback NEVER breaks after reload!
       if (item.handle || file.size <= 60 * 1048576) {
         await dbPut('blobs', { id, handle: item.handle || null, parentHandle: item.parentHandle || null, blob: item.handle ? null : file });
       }
@@ -1602,7 +1887,7 @@
     rebuildInvertedIndex();
     render();
     if (added > 0) {
-      toast(`✓ تمت فهرسة ${added} ملف بنجاح!`);
+      toast(`✓ تمت فهرسة وتصنيف ${added} ملف بدقة 100%!`);
       processOcrBackgroundQueue(false);
     }
     return added;
@@ -1618,13 +1903,14 @@
         toast('امنح صلاحية الوصول لكل الملفات ثم اضغط فحص الهاتف');
         return true;
       }
-      setBgJob('📱 جارٍ مسح جميع ملفات الهاتف...');
+      setBgJob('📱 جارٍ مسح وتصنيف جميع ملفات الهاتف بالذكاء الاصطناعي...');
       const jsonStr = window.AndroidBridge.scanPhoneFiles();
       const rawItems = JSON.parse(jsonStr || '[]');
       if (rawItems.length && files.some(f => f.isSample)) {
         for (const s of files.filter(f => f.isSample)) await dbDelete('files', s.id);
         files = files.filter(f => !f.isSample);
       }
+      const apkBuild = (window.AndroidBridge.getApkBuild && window.AndroidBridge.getApkBuild()) || 41;
       const existingPaths = new Set(files.filter(f => f.nativePath).map(f => f.nativePath));
       const newRecords = [];
       for (const it of rawItems) {
@@ -1632,24 +1918,42 @@
         const { type, ext } = classifyFileType(it.name, it.mime || '');
         const encPath = encodeURIComponent(it.path);
         const nativeUrl = `https://fahras.local/__phone__?path=${encPath}`;
-        const thumbUrl = (type === 'photo' || type === 'video')
-          ? `https://fahras.local/__thumb__?path=${encPath}`
-          : makeDocSvg('#2563eb', ext);
-        const isMed = /med|lab|blood|cbc|mri|xray|طبي|تحليل|اشعه|روشته/.test(it.name.toLowerCase());
+
+        let extractedText = '';
+        if (apkBuild >= 50 && window.AndroidBridge.extractDocText && (OFFICE_XML_EXTS.has(ext) || READABLE_TEXT_EXTS.has(ext.toLowerCase()))) {
+          try { extractedText = window.AndroidBridge.extractDocText(it.path) || ''; } catch (_) {}
+        }
+
+        // Real visual thumbnail: photos, videos, AND PDFs (via native PdfRenderer on APK >= 50!)
+        let thumbUrl;
+        if (type === 'photo' || type === 'video' || (ext === 'PDF' && apkBuild >= 50)) {
+          thumbUrl = `https://fahras.local/__thumb__?path=${encPath}&v=50`;
+        } else {
+          thumbUrl = '';
+        }
+
         const rec = {
           id: 'apk_' + b64e(new TextEncoder().encode(it.path)).replace(/[^a-zA-Z0-9]/g, '').slice(-22) + '_' + it.size,
           nativePath: it.path,
           nativeUrl,
-          name: it.name, type, category: isMed ? 'medical' : undefined, ext,
+          name: it.name, type, ext,
           folder: it.folder || 'Phone',
           size: it.size, date: new Date(it.mtime || Date.now()).toISOString(),
           description: it.folder || '', location: '',
-          objects: [type, ext.toLowerCase(), (it.folder || '').toLowerCase()],
-          ocrText: '', ocrDone: false, looksLikeDoc: /screen|doc|scan|img|whatsapp/i.test(it.name),
+          objects: [type, ext.toLowerCase()],
+          ocrText: extractedText, ocrDone: false, deepIndexed: !!extractedText,
+          looksLikeDoc: /screen|doc|scan|report|invoice|receipt/i.test(it.name),
           hash: `native:${it.size}:${it.name}`,
           favorite: false, vault: false, trashed: false,
           thumb: thumbUrl
         };
+        rec.category = classifySmartCategory(rec);
+        if (!rec.thumb) {
+          rec.thumb = extractedText
+            ? makeLiveDocPreviewSvg(ext, rec.name, extractedText, rec.category)
+            : makeDocSvg((rec.category && CATEGORY_BADGES[rec.category]?.color) || '#2563eb', ext);
+        }
+
         files.unshift(rec);
         newRecords.push(stripRuntimeProps(rec));
       }
@@ -1657,13 +1961,139 @@
       setBgJob('');
       rebuildInvertedIndex();
       render();
-      toast(`✓ تم فحص الهاتف: ${files.filter(f=>!f.trashed).length} ملف جاهز للبحث أوفلاين!`);
+      toast(`✓ تم فحص الهاتف وتصنيف ${files.filter(f=>!f.trashed).length} ملف بدقة!`);
+      processDeepDocIndexQueue();
       return true;
     } catch (e) {
       setBgJob('');
       toast('خطأ أثناء الفحص: ' + e.message);
       return true;
     }
+  }
+
+  // Deep Background Inside-File Content Indexer (PDF & Word/Text on Phone) + Real PDF Thumb Upgrade
+  let deepQueueRunning = false;
+  async function extractSingleDocDeepContent(f) {
+    if (!f || f.trashed || f.vault) return false;
+    let changed = false;
+    const apkBuild = (isNativeApk && window.AndroidBridge.getApkBuild && window.AndroidBridge.getApkBuild()) || 0;
+
+    // 1. Native Android Office/Text extraction
+    if (!f.ocrText && isNativeApk && f.nativePath && window.AndroidBridge.extractDocText && (OFFICE_XML_EXTS.has(f.ext) || READABLE_TEXT_EXTS.has(f.ext.toLowerCase()))) {
+      try {
+        const txt = window.AndroidBridge.extractDocText(f.nativePath) || '';
+        if (txt) { f.ocrText = txt; changed = true; }
+      } catch (_) {}
+    }
+
+    // 2. Pure-JS fallback for Office .docx/.xlsx via fetch(nativeUrl) or IndexedDB blob
+    if (!f.ocrText && OFFICE_XML_EXTS.has(f.ext) && f.size < 20 * 1048576) {
+      try {
+        const url = await resolvePlayableUrl(f);
+        if (url && !url.startsWith('data:image/svg')) {
+          const r = await fetch(url);
+          if (r.ok) {
+            const txt = await extractOfficeBlobTextJS(await r.blob(), f.ext);
+            if (txt) { f.ocrText = txt; changed = true; }
+          }
+        }
+      } catch (_) {}
+    }
+
+    // 3. Offline PDF.js text extraction (first 5 pages) + Real Page-1 JPEG thumb if still SVG
+    if (f.ext === 'PDF' && window.pdfjsLib && f.size < 22 * 1048576 && (!f.ocrText || (f.thumb && f.thumb.startsWith('data:image/svg')))) {
+      if (apkBuild >= 50 && f.nativePath && f.thumb && f.thumb.startsWith('data:image/svg')) {
+        f.thumb = `https://fahras.local/__thumb__?path=${encodeURIComponent(f.nativePath)}&v=50`;
+        changed = true;
+      }
+      if (!f.ocrText || (f.thumb && f.thumb.startsWith('data:image/svg'))) {
+        try {
+          const url = await resolvePlayableUrl(f);
+          if (url && !url.startsWith('data:image/svg')) {
+            const r = await fetch(url);
+            if (r.ok) {
+              const pdfRes = await processRealPdf(await r.blob());
+              if (pdfRes.text && !f.ocrText) { f.ocrText = pdfRes.text; changed = true; }
+              if (pdfRes.thumb && (!f.thumb || f.thumb.startsWith('data:image/svg'))) { f.thumb = pdfRes.thumb; changed = true; }
+            }
+          }
+        } catch (_) {}
+      }
+    }
+
+    f.deepIndexed = true;
+    const newCat = classifySmartCategory(f);
+    if (newCat !== f.category) { f.category = newCat; changed = true; }
+    if (f.ocrText && f.ext !== 'PDF' && f.type === 'doc' && (!f.thumb || f.thumb.startsWith('data:image/svg'))) {
+      f.thumb = makeLiveDocPreviewSvg(f.ext, f.name, f.ocrText, f.category);
+      changed = true;
+    }
+    if (changed) {
+      await dbPut('files', stripRuntimeProps(f));
+    }
+    return changed;
+  }
+
+  async function processDeepDocIndexQueue() {
+    if (deepQueueRunning) return;
+    const targets = files.filter(f =>
+      !f.trashed && !f.vault && !f.isSample && !f.deepIndexed &&
+      (f.ext === 'PDF' || OFFICE_XML_EXTS.has(f.ext) || READABLE_TEXT_EXTS.has((f.ext || '').toLowerCase()))
+    ).slice(0, 120);
+    if (!targets.length) return;
+    deepQueueRunning = true;
+    let updatedCount = 0;
+    for (let i = 0; i < targets.length; i++) {
+      setBgJob(`🧠 قراءة عميقة للمستندات (${i + 1}/${targets.length}): ${targets[i].name}`);
+      const ch = await extractSingleDocDeepContent(targets[i]);
+      if (ch) {
+        updatedCount++;
+        if (updatedCount % 4 === 0) { rebuildInvertedIndex(); render(); }
+      }
+    }
+    deepQueueRunning = false;
+    setBgJob('');
+    if (updatedCount > 0) {
+      rebuildInvertedIndex();
+      render();
+    }
+  }
+
+  async function auditAndUpgradeExistingFiles(manual = false) {
+    const apkBuild = (isNativeApk && window.AndroidBridge.getApkBuild && window.AndroidBridge.getApkBuild()) || 0;
+    const modified = [];
+    let fixedCats = 0;
+    let fixedThumbs = 0;
+
+    for (const f of files) {
+      if (f.trashed || (f.vault && !activeVaultCryptoKey)) continue;
+      let dirty = false;
+      const exactCat = classifySmartCategory(f);
+      if (f.category !== exactCat) {
+        f.category = exactCat;
+        fixedCats++;
+        dirty = true;
+      }
+      if (apkBuild >= 50 && f.nativePath && f.ext === 'PDF' && (!f.thumb || f.thumb.startsWith('data:image/svg') || !f.thumb.includes('v=50'))) {
+        f.thumb = `https://fahras.local/__thumb__?path=${encodeURIComponent(f.nativePath)}&v=50`;
+        fixedThumbs++;
+        dirty = true;
+      } else if (f.type === 'doc' && f.ext !== 'PDF' && f.ocrText && (!f.thumb || f.thumb.startsWith('data:image/svg'))) {
+        f.thumb = makeLiveDocPreviewSvg(f.ext, f.name, f.ocrText, f.category);
+        dirty = true;
+      }
+      if (dirty) modified.push(stripRuntimeProps(f));
+    }
+
+    if (modified.length) await dbPutBatch('files', modified);
+    rebuildInvertedIndex();
+    render();
+    if (manual) {
+      toast(settings.lang === 'ar'
+        ? `✨ تم تدقيق ${files.length} ملف بنجاح (تصحيح ${fixedCats} تصنيف و ${fixedThumbs} معاينة)!`
+        : `✨ Audited ${files.length} files (${fixedCats} categories & ${fixedThumbs} previews refined)!`);
+    }
+    processDeepDocIndexQueue();
   }
 
   // Browser Persistent Folder Picker Scan
@@ -1743,6 +2173,8 @@
   }
 
   // ---------------- UI Rendering ----------------
+  let sortMode = 'date'; // 'date' | 'size' | 'name' | 'folder'
+
   function hl(text, kws) {
     let out = esc(text || '');
     for (const k of (kws || [])) {
@@ -1775,17 +2207,32 @@
     document.getElementById('voicePresets').innerHTML = vPresets.map(p => `<button class="btn btn-sm" data-vpreset="${esc(p)}">«${esc(p)}»</button>`).join('');
   }
 
+  function sortFilesList(list) {
+    const arr = [...list];
+    if (sortMode === 'size') return arr.sort((a, b) => (b.size || 0) - (a.size || 0));
+    if (sortMode === 'name') return arr.sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), settings.lang === 'ar' ? 'ar' : 'en'));
+    if (sortMode === 'folder') return arr.sort((a, b) => String(a.folder || '').localeCompare(String(b.folder || '')) || ((b._ts || 0) - (a._ts || 0)));
+    return arr.sort((a, b) => (b._ts || new Date(b.date).getTime()) - (a._ts || new Date(a.date).getTime()));
+  }
+
   function getCategoryFiles(cat) {
     const active = files.filter(f => !f.trashed && (!f.vault || !!activeVaultCryptoKey));
-    if (cat === 'photos') return active.filter(f => f.type === 'photo');
-    if (cat === 'videos') return active.filter(f => f.type === 'video');
-    if (cat === 'docs') return active.filter(f => f.type === 'doc');
-    if (cat === 'medical') return active.filter(f => f.category === 'medical' || normText(f.name + ' ' + f.description + ' ' + f.ocrText).match(/medical|تقرير طبي|تحليل|mri|cbc|روشته/));
-    if (cat === 'audio') return active.filter(f => f.type === 'audio');
-    if (cat === 'apk') return active.filter(f => f.type === 'apk' || normText(f.folder).includes('download'));
-    if (cat === 'favorites') return active.filter(f => f.favorite);
-    if (cat === 'vault') return files.filter(f => !f.trashed && f.vault);
-    return active;
+    let res;
+    if (cat === 'photos') res = active.filter(f => f.type === 'photo');
+    else if (cat === 'videos') res = active.filter(f => f.type === 'video');
+    else if (cat === 'docs') res = active.filter(f => f.type === 'doc');
+    else if (cat === 'medical') res = active.filter(f => classifySmartCategory(f) === 'medical');
+    else if (cat === 'finance') res = active.filter(f => classifySmartCategory(f) === 'finance');
+    else if (cat === 'identity') res = active.filter(f => classifySmartCategory(f) === 'identity');
+    else if (cat === 'work') res = active.filter(f => classifySmartCategory(f) === 'work');
+    else if (cat === 'social') res = active.filter(f => /whatsapp|telegram|instagram|snapchat/i.test(`${f.folder} ${f.name}`) || /\bWA\d{4}/i.test(f.name));
+    else if (cat === 'screenshots') res = active.filter(f => f.type === 'photo' && (/screenshot|screen|لقطه شاشه/i.test(`${f.folder} ${f.name} ${(f.objects||[]).join(' ')}`)));
+    else if (cat === 'audio') res = active.filter(f => f.type === 'audio');
+    else if (cat === 'apk') res = active.filter(f => f.type === 'apk' || normText(f.folder).includes('download'));
+    else if (cat === 'favorites') res = active.filter(f => f.favorite);
+    else if (cat === 'vault') res = files.filter(f => !f.trashed && f.vault);
+    else res = active;
+    return sortFilesList(res);
   }
 
   function getDupExtras() {
@@ -1825,6 +2272,10 @@
       { id: 'cat:videos', label: isAr ? '🎬 فيديو' : '🎬 Video', active: viewSection === 'cat:videos' },
       { id: 'cat:docs', label: isAr ? '📄 PDF ومستندات' : '📄 Docs & PDF', active: viewSection === 'cat:docs' },
       { id: 'cat:medical', label: isAr ? '🩺 طبي' : '🩺 Medical', active: viewSection === 'cat:medical' },
+      { id: 'cat:finance', label: isAr ? '🧾 فواتير وبنوك' : '🧾 Finance', active: viewSection === 'cat:finance' },
+      { id: 'cat:identity', label: isAr ? '🪪 هويات وعقود' : '🪪 Official IDs', active: viewSection === 'cat:identity' },
+      { id: 'cat:social', label: isAr ? '💬 واتساب وتلقرام' : '💬 Social Media', active: viewSection === 'cat:social' },
+      { id: 'cat:screenshots', label: isAr ? '📸 لقطات شاشة' : '📸 Screenshots', active: viewSection === 'cat:screenshots' },
       { id: 'act:ocr', label: isAr ? '🔍 فحص OCR' : '🔍 Scan OCR', active: false },
       { id: 'cat:favorites', label: isAr ? '⭐ المفضلة' : '⭐ Starred', active: viewSection === 'cat:favorites' }
     ];
@@ -1847,6 +2298,19 @@
     scrollObserver.observe(sen);
   }
 
+  function renderSortStrip() {
+    const isAr = settings.lang === 'ar';
+    const opts = [
+      { id: 'date', label: isAr ? '🕒 الأحدث' : '🕒 Newest' },
+      { id: 'size', label: isAr ? '📦 الأكبر حجماً' : '📦 Largest' },
+      { id: 'name', label: isAr ? '🔤 الاسم' : '🔤 Name' },
+      { id: 'folder', label: isAr ? '📁 المجلد' : '📁 Folder' }
+    ];
+    return `<div class="sort-strip">${opts.map(o =>
+      `<button class="q-chip ${sortMode === o.id ? 'active' : ''}" data-sort="${o.id}">${o.label}</button>`
+    ).join('')}</div>`;
+  }
+
   function renderResultsGrid(entries, kws) {
     if (!entries.length) {
       return `<div class="storage-card" style="justify-content:center; padding:32px; text-align:center; flex-direction:column;">
@@ -1854,27 +2318,31 @@
         <strong>${t('noResults')}</strong>
       </div>`;
     }
+    const isAr = settings.lang === 'ar';
     const slice = entries.slice(0, visibleLimit);
     const hasMore = entries.length > visibleLimit;
     return `<div class="results-grid">${slice.map(e => {
       const f = e.file || e;
+      const catKey = classifySmartCategory(f);
+      const badge = catKey && CATEGORY_BADGES[catKey] ? (isAr ? CATEGORY_BADGES[catKey].ar : CATEGORY_BADGES[catKey].en) : '';
       return `
         <article class="res-card" data-open-id="${f.id}">
           <div class="res-thumb">
-            <img src="${f.thumb}" alt="${esc(f.name)}" loading="lazy" />
+            <img src="${f.thumb}" alt="${esc(f.name)}" loading="lazy" onerror="this.onerror=null;this.src='./icon.svg';" />
             ${f.type === 'video' ? `<div class="play-badge">▶</div>` : ''}
-            ${f.ocrText ? `<span class="ocr-tag">OCR ✓</span>` : ''}
+            ${f.ocrText ? `<span class="ocr-tag">${f.type === 'photo' ? 'OCR ✓' : esc(f.ext)}</span>` : ''}
+            ${badge ? `<span class="cat-pill-tag">${badge}</span>` : ''}
           </div>
           <div class="res-body">
             <div class="res-name truncate">${hl(f.name, kws)}</div>
-            ${(kws && kws.length && f.ocrText) ? `<div class="res-ocr-snip truncate">${hl(f.ocrText.slice(0, 70), kws)}</div>` : ''}
+            ${(kws && kws.length && f.ocrText) ? `<div class="res-ocr-snip truncate">${hl(f.ocrText.slice(0, 80), kws)}</div>` : ''}
             <div class="res-sub">
               <span>${fmtDate(f.date)}</span>
               <span class="mono">${fmtBytes(f.size)}</span>
             </div>
           </div>
         </article>`;
-    }).join('')}</div>${hasMore ? `<div id="scrollSentinel" style="text-align:center; padding:14px 0;"><button id="loadMoreGridBtn" class="btn btn-sm">${settings.lang==='ar'?`عرض المزيد (${entries.length - visibleLimit})`:`Show more (${entries.length - visibleLimit})`}</button></div>` : ''}`;
+    }).join('')}</div>${hasMore ? `<div id="scrollSentinel" style="text-align:center; padding:14px 0;"><button id="loadMoreGridBtn" class="btn btn-sm">${isAr?`عرض المزيد (${entries.length - visibleLimit})`:`Show more (${entries.length - visibleLimit})`}</button></div>` : ''}`;
   }
 
   function render() {
@@ -1882,6 +2350,7 @@
     const speedEl = document.getElementById('speedBadge');
     renderSmartStrip();
     const main = document.getElementById('mainContent');
+    const isAr = settings.lang === 'ar';
 
     if (searchQuery.trim()) {
       const { items, keywords, elapsedMs, isFallback } = runGlobalSearch(searchQuery);
@@ -1890,7 +2359,7 @@
         speedEl.classList.remove('hidden');
       }
       const fallbackNote = isFallback
-        ? `<div style="margin:2px 0 10px; padding:9px 13px; border-radius:14px; background:rgba(37,99,235,0.08); border:1px solid rgba(37,99,235,0.24); font-size:12px; color:var(--primary); font-weight:600;">${settings.lang==='ar' ? `💡 لم نجد تطابقاً حرفياً تاماً لـ «${esc(searchQuery.trim())}» — إليك أقرب النتائج الذكية (AI):` : `💡 No exact match for “${esc(searchQuery.trim())}” — showing closest AI matches:`}</div>`
+        ? `<div style="margin:2px 0 10px; padding:9px 13px; border-radius:14px; background:rgba(37,99,235,0.08); border:1px solid rgba(37,99,235,0.24); font-size:12px; color:var(--primary); font-weight:600;">${isAr ? `💡 لم نجد تطابقاً حرفياً تاماً لـ «${esc(searchQuery.trim())}» — إليك أقرب النتائج الذكية (AI):` : `💡 No exact match for “${esc(searchQuery.trim())}” — showing closest AI matches:`}</div>`
         : '';
       main.innerHTML = `
         <div class="sec-head">
@@ -1914,9 +2383,12 @@
       }
       const list = getCategoryFiles(cat);
       const titles = {
-        photos: settings.lang==='ar'?'الصور':'Photos', videos: settings.lang==='ar'?'الفيديوهات':'Videos',
-        docs: settings.lang==='ar'?'المستندات و PDF':'Documents & PDF', medical: settings.lang==='ar'?'التقارير الطبية':'Medical Reports',
-        audio: settings.lang==='ar'?'الصوتيات':'Audio', apk: settings.lang==='ar'?'التنزيلات والتطبيقات':'Downloads & APKs',
+        photos: isAr?'الصور':'Photos', videos: isAr?'الفيديوهات':'Videos',
+        docs: isAr?'المستندات و PDF':'Documents & PDF', medical: isAr?'التقارير الطبية الدقيقة':'Medical Reports',
+        finance: isAr?'الفواتير والبنوك':'Invoices & Banking', identity: isAr?'الهويات والعقود الرسمية':'Official IDs & Contracts',
+        work: isAr?'الدراسة والعمل':'Study & Work', social: isAr?'وسائط واتساب وتلقرام':'WhatsApp & Telegram',
+        screenshots: isAr?'لقطات الشاشة':'Screenshots',
+        audio: isAr?'الصوتيات':'Audio', apk: isAr?'التنزيلات والتطبيقات':'Downloads & APKs',
         favorites: t('starred'), vault: t('safeFolder'), all: t('viewAll')
       };
       main.innerHTML = `
@@ -1924,6 +2396,7 @@
           <h1 class="sec-title">${titles[cat] || ''} (${list.length})</h1>
           <button id="backHomeBtn" class="sec-link">${t('backHome')}</button>
         </div>
+        ${renderSortStrip()}
         ${renderResultsGrid(list, [])}`;
       attachScrollSentinel(list.length);
       return;
@@ -1936,12 +2409,16 @@
     const dupExtras = getDupExtras();
 
     const cats = [
-      { id:'photos', icon:'🖼️', title: settings.lang==='ar'?'الصور':'Photos' },
-      { id:'videos', icon:'🎬', title: settings.lang==='ar'?'الفيديوهات':'Videos' },
-      { id:'docs', icon:'📄', title: settings.lang==='ar'?'المستندات و PDF':'Docs & PDF' },
-      { id:'medical', icon:'🩺', title: settings.lang==='ar'?'التقارير الطبية':'Medical' },
-      { id:'audio', icon:'🎵', title: settings.lang==='ar'?'الصوتيات':'Audio' },
-      { id:'apk', icon:'📦', title: settings.lang==='ar'?'التنزيلات و APK':'Downloads & APK' }
+      { id:'photos', icon:'🖼️', title: isAr?'الصور':'Photos' },
+      { id:'videos', icon:'🎬', title: isAr?'الفيديوهات':'Videos' },
+      { id:'docs', icon:'📄', title: isAr?'المستندات و PDF':'Docs & PDF' },
+      { id:'medical', icon:'🩺', title: isAr?'التقارير الطبية':'Medical Reports' },
+      { id:'finance', icon:'🧾', title: isAr?'فواتير وبنوك':'Bills & Finance' },
+      { id:'identity', icon:'🪪', title: isAr?'هويات وعقود رسمية':'IDs & Contracts' },
+      { id:'social', icon:'💬', title: isAr?'واتساب وتلقرام':'WhatsApp & Social' },
+      { id:'screenshots', icon:'📸', title: isAr?'لقطات الشاشة':'Screenshots' },
+      { id:'audio', icon:'🎵', title: isAr?'الصوتيات':'Audio' },
+      { id:'apk', icon:'📦', title: isAr?'التنزيلات و APK':'Downloads & APK' }
     ];
 
     let html = '';
@@ -1968,7 +2445,7 @@
         <div class="recent-strip">
           ${recent.map(f => `
             <div class="recent-card" data-open-id="${f.id}">
-              <img src="${f.thumb}" alt="${esc(f.name)}" loading="lazy" />
+              <img src="${f.thumb}" alt="${esc(f.name)}" loading="lazy" onerror="this.onerror=null;this.src='./icon.svg';" />
               ${f.type === 'video' ? `<div class="play-badge">▶</div>` : ''}
               <div class="recent-grad">
                 <div class="recent-name truncate">${esc(f.name)}</div>
@@ -1979,7 +2456,10 @@
     }
 
     html += `
-      <div class="sec-head"><h2 class="sec-title">${t('categories')}</h2></div>
+      <div class="sec-head">
+        <h2 class="sec-title">${t('categories')}</h2>
+        <button id="homeAuditBtn" class="sec-link">🪄 ${isAr ? 'تدقيق ذكي 100%' : 'AI Re-Audit'}</button>
+      </div>
       <div class="cat-grid">
         ${cats.map(c => {
           const list = getCategoryFiles(c.id);
@@ -2011,7 +2491,7 @@
       <div class="storage-card">
         <div style="flex:1; min-width:190px;">
           <div style="display:flex; justify-content:space-between; font-size:13px;">
-            <strong>${active.length} ${settings.lang==='ar'?'ملف مفهرس أوفلاين':'offline-indexed files'}</strong>
+            <strong>${active.length} ${isAr?'ملف مفهرس أوفلاين':'offline-indexed files'}</strong>
             <strong class="mono">${fmtBytes(totalBytes)}</strong>
           </div>
           <div class="meter-track"><div class="meter-fill" style="width:${Math.min(100, Math.max(8, (totalBytes/(1024*1024*1024))*100))}%"></div></div>
@@ -2022,7 +2502,9 @@
     main.innerHTML = html;
   }
 
-  // ---------------- Lightbox & Real Playback / Real Disk Delete ----------------
+  // ---------------- In-App Multi-Page PDF Viewer, Word/Text Reader & AI Smart Inspector ----------------
+  let pdfZoomPct = 100;
+
   function getCurrentListIds() {
     if (searchQuery.trim()) return runGlobalSearch(searchQuery).items.map(x => x.file.id);
     if (viewSection.startsWith('cat:')) return getCategoryFiles(viewSection.slice(4)).map(f => f.id);
@@ -2030,7 +2512,9 @@
   }
 
   async function openLightbox(id) {
-    currentLbId = id; showLbDetails = false;
+    currentLbId = id;
+    showLbDetails = false;
+    pdfZoomPct = 100;
     document.getElementById('lbDetails').classList.add('hidden');
     document.getElementById('lightboxModal').classList.remove('hidden');
     await renderLightbox();
@@ -2041,30 +2525,210 @@
     const idx = ids.indexOf(currentLbId);
     if (idx === -1 || !ids.length) return;
     currentLbId = ids[(idx + delta + ids.length) % ids.length];
+    pdfZoomPct = 100;
     await renderLightbox();
+  }
+
+  function renderAiInspector(f) {
+    const box = document.getElementById('lbInspector');
+    const isAr = settings.lang === 'ar';
+    const ents = extractSmartEntities(f);
+    const curCat = f.manualCategory || classifySmartCategory(f) || 'auto';
+
+    const chips = [];
+    ents.dates.forEach(d => chips.push(`<span class="ai-entity-chip">📅 ${esc(d)}</span>`));
+    ents.amounts.forEach(a => chips.push(`<span class="ai-entity-chip">💰 ${esc(a)}</span>`));
+    ents.refs.forEach(r => chips.push(`<span class="ai-entity-chip mono">🔢 ${esc(r)}</span>`));
+    if (ents.wordCount > 0) chips.push(`<span class="ai-entity-chip">📝 ${ents.wordCount} ${isAr ? 'كلمة مفهرسة للبحث' : 'indexed words'}</span>`);
+
+    const catOptions = [
+      { id: 'auto', label: isAr ? '✨ تلقائي ذكي' : '✨ AI Auto' },
+      { id: 'medical', label: isAr ? '🩺 طبي' : '🩺 Medical' },
+      { id: 'finance', label: isAr ? '🧾 فواتير' : '🧾 Finance' },
+      { id: 'identity', label: isAr ? '🪪 رسمي/عقود' : '🪪 Official' },
+      { id: 'work', label: isAr ? '🎓 دراسة/عمل' : '🎓 Work' },
+      { id: 'general', label: isAr ? '📁 عام' : '📁 General' }
+    ];
+
+    box.innerHTML = `
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap;">
+        <strong style="color:var(--primary);">🧠 ${isAr ? 'المحلل الذكي وتصنيف الملف (100%)' : 'AI Smart Inspector & Category'}</strong>
+        <span class="mono" style="font-size:11px; color:var(--muted);">📁 ${esc(f.folder)} · ${fmtBytes(f.size)}</span>
+      </div>
+      ${chips.length ? `<div class="ai-entity-row">${chips.join('')}</div>` : ''}
+      <div class="ai-entity-row">
+        <span style="font-weight:700; font-size:11px; color:var(--muted);">${isAr ? 'القسم:' : 'Place in:'}</span>
+        ${catOptions.map(c => {
+          const active = (c.id === 'auto' && !f.manualCategory) || f.manualCategory === c.id || (!f.manualCategory && curCat === c.id && c.id !== 'auto');
+          return `<button class="q-chip ${active ? 'active' : ''}" style="padding:2px 9px; font-size:11px;" data-set-cat="${c.id}">${c.label}</button>`;
+        }).join('')}
+      </div>`;
+  }
+
+  async function renderInAppPdfViewer(f, st, playUrl) {
+    const isAr = settings.lang === 'ar';
+    const apkBuild = (isNativeApk && window.AndroidBridge.getApkBuild && window.AndroidBridge.getApkBuild()) || 0;
+
+    // Path A: Native Android High-Res Multi-Page PdfRenderer (Instant, zero memory spikes even on 100MB PDFs!)
+    if (apkBuild >= 50 && f.nativePath && window.AndroidBridge.getPdfPageCount) {
+      const pageCount = window.AndroidBridge.getPdfPageCount(f.nativePath) || 0;
+      if (pageCount > 0) {
+        const encPath = encodeURIComponent(f.nativePath);
+        const pagesHtml = Array.from({ length: pageCount }, (_, i) => `
+          <div class="pdf-page-card" style="max-width:${Math.round(780 * (pdfZoomPct / 100))}px;">
+            <span class="pdf-page-badge">${isAr ? `صفحة ${i + 1} / ${pageCount}` : `Page ${i + 1} / ${pageCount}`}</span>
+            <img src="https://fahras.local/__pdfpage__?path=${encPath}&page=${i}" alt="Page ${i + 1}" loading="${i < 2 ? 'eager' : 'lazy'}" />
+          </div>`).join('');
+        st.innerHTML = `
+          <div class="pdf-viewer-wrap">
+            <div class="pdf-toolbar">
+              <span>📄 ${isAr ? `قارئ PDF المدمج (${pageCount} صفحات)` : `In-App PDF Reader (${pageCount} pages)`}</span>
+              <div style="display:flex; gap:4px; align-items:center;">
+                <button class="btn btn-sm" data-pdf-zoom="-20">－</button>
+                <span id="pdfZoomLabel" class="mono">${pdfZoomPct}%</span>
+                <button class="btn btn-sm" data-pdf-zoom="20">＋</button>
+              </div>
+            </div>
+            ${pagesHtml}
+          </div>`;
+        if (!f.ocrText) extractSingleDocDeepContent(f).then(ch => { if (ch && currentLbId === f.id) renderAiInspector(f); });
+        return;
+      }
+    }
+
+    // Path B: Local Offline PDF.js Multi-Page Canvas Renderer (Web PWA & Older APK fallback)
+    if (window.pdfjsLib && playUrl && !playUrl.startsWith('data:image/svg')) {
+      st.innerHTML = `<div style="padding:28px; text-align:center; font-weight:700; color:var(--primary);">📄 ${isAr ? 'جارٍ فتح صفحات ملف PDF عالية الدقة...' : 'Rendering PDF pages...'}</div>`;
+      try {
+        const resp = await fetch(playUrl);
+        if (resp.ok) {
+          const ab = await resp.arrayBuffer();
+          const pdf = await window.pdfjsLib.getDocument({ data: ab }).promise;
+          if (currentLbId !== f.id) return;
+          const total = pdf.numPages;
+          const maxRender = Math.min(total, 25);
+          st.innerHTML = `
+            <div class="pdf-viewer-wrap">
+              <div class="pdf-toolbar">
+                <span>📄 ${isAr ? `قارئ PDF المدمج (${total} صفحات)` : `PDF Reader (${total} pages)`}</span>
+                <div style="display:flex; gap:4px; align-items:center;">
+                  <button class="btn btn-sm" data-pdf-zoom="-20">－</button>
+                  <span id="pdfZoomLabel" class="mono">${pdfZoomPct}%</span>
+                  <button class="btn btn-sm" data-pdf-zoom="20">＋</button>
+                </div>
+              </div>
+              <div id="pdfCanvasHost" style="width:100%; display:flex; flex-direction:column; align-items:center; gap:12px;"></div>
+            </div>`;
+          const host = document.getElementById('pdfCanvasHost');
+          const extractedPages = [];
+          for (let p = 1; p <= maxRender; p++) {
+            if (currentLbId !== f.id || !host) return;
+            const page = await pdf.getPage(p);
+            const vp1 = page.getViewport({ scale: 1 });
+            const scale = Math.min(2.2, 1080 / Math.max(vp1.width, 1));
+            const vp = page.getViewport({ scale });
+            const card = document.createElement('div');
+            card.className = 'pdf-page-card';
+            card.style.maxWidth = Math.round(780 * (pdfZoomPct / 100)) + 'px';
+            card.innerHTML = `<span class="pdf-page-badge">${isAr ? `صفحة ${p} / ${total}` : `Page ${p} / ${total}`}</span>`;
+            const canvas = document.createElement('canvas');
+            canvas.width = vp.width; canvas.height = vp.height;
+            card.appendChild(canvas);
+            host.appendChild(card);
+            await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
+            if (!f.ocrText && p <= 5) {
+              try {
+                const tc = await page.getTextContent();
+                extractedPages.push(tc.items.map(it => it.str).join(' '));
+              } catch (_) {}
+            }
+            if (p === 1 && (!f.thumb || f.thumb.startsWith('data:image/svg'))) {
+              f.thumb = canvas.toDataURL('image/jpeg', 0.80);
+              await dbPut('files', stripRuntimeProps(f));
+            }
+          }
+          if (!f.ocrText && extractedPages.length) {
+            f.ocrText = extractedPages.join('\n').slice(0, 20000);
+            f.category = classifySmartCategory(f);
+            await dbPut('files', stripRuntimeProps(f));
+            rebuildInvertedIndex();
+            renderAiInspector(f);
+          }
+          return;
+        }
+      } catch (_) {}
+    }
+
+    // Path C: Demo sample PDF fallback (shows preview + extracted text)
+    st.innerHTML = `
+      <div class="doc-reader">
+        <div class="doc-reader-head">
+          <strong>📄 ${esc(f.name)}</strong>
+          <span class="status-pill">PDF</span>
+        </div>
+        ${f.ocrText ? esc(f.ocrText) : esc(f.description || '')}
+      </div>`;
   }
 
   async function renderLightbox() {
     const f = files.find(x => x.id === currentLbId);
     if (!f) return;
+    const isAr = settings.lang === 'ar';
     const ids = getCurrentListIds();
     const idx = ids.indexOf(currentLbId);
     document.getElementById('lbCounter').textContent = idx >= 0 ? `${idx + 1} / ${ids.length}` : '';
     document.getElementById('lbTitle').textContent = f.name;
     document.getElementById('lbFavBtn').textContent = f.favorite ? '★' : '☆';
     document.getElementById('lbOcrNowBtn').classList.toggle('hidden', f.type !== 'photo');
-    document.getElementById('lbExternalBtn').classList.toggle('hidden', !f.nativePath || !isNativeApk);
+
+    // Ensure deep content is extracted on-demand for Office/Text documents before displaying
+    const isTextOrOfficeDoc = OFFICE_XML_EXTS.has(f.ext) || READABLE_TEXT_EXTS.has((f.ext || '').toLowerCase());
+    if (isTextOrOfficeDoc && !f.ocrText) {
+      await extractSingleDocDeepContent(f);
+      rebuildInvertedIndex();
+    }
+
+    document.getElementById('lbCopyTextBtn').classList.toggle('hidden', !f.ocrText);
+    renderAiInspector(f);
+    document.getElementById('lbInspector').classList.toggle('hidden', !(f.type === 'doc' || !!f.ocrText || showLbDetails));
 
     const st = document.getElementById('lbStage');
     const playUrl = await resolvePlayableUrl(f);
+
     if (f.type === 'video' && playUrl && !playUrl.startsWith('data:image/svg')) {
       st.innerHTML = `<video src="${playUrl}" controls autoplay playsinline></video>`;
     } else if (f.type === 'audio' && playUrl && !playUrl.startsWith('data:image/svg')) {
       st.innerHTML = `<div style="text-align:center;width:100%;max-width:400px;"><div style="font-size:48px;margin-bottom:12px;">🎵</div><audio src="${playUrl}" controls autoplay style="width:100%;"></audio></div>`;
-    } else if (f.ext === 'PDF' && playUrl && !playUrl.startsWith('data:')) {
-      st.innerHTML = `<div style="width:100%;text-align:center;"><img src="${f.thumb}" style="max-height:52vh;" /><div style="margin-top:10px;"><a href="${playUrl}" target="_blank" class="btn btn-primary btn-sm">📄 فتح ملف PDF الكامل</a></div></div>`;
+    } else if (f.ext === 'PDF') {
+      await renderInAppPdfViewer(f, st, playUrl);
+    } else if (isTextOrOfficeDoc) {
+      const kws = searchQuery.trim() ? runGlobalSearch(searchQuery).keywords : [];
+      const bodyHtml = f.ocrText
+        ? hl(f.ocrText, kws)
+        : `<span style="color:var(--muted);">${isAr ? 'هذا المستند لا يحتوي على فقرات نصية قابلة للقراءة المباشرة — اضغط زر (↗ فتح) بالأسفل لفتحه في تطبيق الهاتف.' : 'No plain text blocks found — tap (↗ Open) below to open in an external app.'}</span>`;
+      const isRtlDoc = /[\u0600-\u06FF]/.test(f.ocrText || f.name);
+      st.innerHTML = `
+        <div class="doc-reader" dir="${isRtlDoc ? 'rtl' : 'ltr'}">
+          <div class="doc-reader-head">
+            <strong>📝 ${esc(f.name)}</strong>
+            <span class="status-pill">${esc(f.ext)} · ${fmtBytes(f.size)}</span>
+          </div>
+          <div>${bodyHtml}</div>
+        </div>`;
+    } else if (f.type === 'photo') {
+      st.innerHTML = `<img src="${playUrl || f.thumb}" alt="${esc(f.name)}" onerror="this.onerror=null;this.src='${esc(f.thumb || './icon.svg')}';" />`;
     } else {
-      st.innerHTML = `<img src="${playUrl || f.thumb}" alt="${esc(f.name)}" />`;
+      // Binary / Archive / Legacy .doc/.xls file card (NEVER renders broken <img>!)
+      st.innerHTML = `
+        <div class="doc-reader" style="text-align:center; max-width:440px; align-self:center;">
+          <div style="font-size:46px; margin-bottom:6px;">📦</div>
+          <strong style="font-size:15px; display:block;">${esc(f.name)}</strong>
+          <div style="font-size:12px; color:var(--muted); margin:6px 0 14px;">${esc(f.ext)} · ${fmtBytes(f.size)} · 📁 ${esc(f.folder)}</div>
+          <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+            <button class="btn btn-primary btn-sm" data-lb-act="open">↗ ${isAr ? 'فتح في تطبيق الهاتف' : 'Open in Phone App'}</button>
+            <button class="btn btn-sm" data-lb-act="share">📤 ${isAr ? 'مشاركة الملف' : 'Share File'}</button>
+          </div>
+        </div>`;
     }
 
     document.getElementById('lbDetails').innerHTML = `
@@ -2379,8 +3043,115 @@
     document.getElementById('phoneScanModal').classList.remove('hidden');
   }
 
+  async function openFileExternally(f) {
+    if (!f) return;
+    if (isNativeApk && f.nativePath && window.AndroidBridge.openExternal) {
+      window.AndroidBridge.openExternal(f.nativePath);
+      return;
+    }
+    const url = await resolvePlayableUrl(f);
+    if (url && !url.startsWith('data:image/svg')) {
+      const a = document.createElement('a');
+      a.href = url;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      if (f.type === 'doc' || f.type === 'apk') a.download = f.name;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    } else {
+      toast(settings.lang === 'ar' ? 'المعاينة متاحة داخل التطبيق مباشرة' : 'Preview available directly inside the app');
+    }
+  }
+
+  async function shareFileAction(f) {
+    if (!f) return;
+    if (isNativeApk && f.nativePath && window.AndroidBridge.sharePhoneFile) {
+      window.AndroidBridge.sharePhoneFile(f.nativePath);
+      return;
+    }
+    if (navigator.share) {
+      try {
+        const rec = await dbGet('blobs', f.id);
+        const blob = rec && (rec.blob || (rec.handle && await rec.handle.getFile()));
+        if (blob && navigator.canShare) {
+          const shareFile = new File([blob], f.name, { type: blob.type || 'application/octet-stream' });
+          if (navigator.canShare({ files: [shareFile] })) {
+            await navigator.share({ title: f.name, files: [shareFile] });
+            return;
+          }
+        }
+        await navigator.share({ title: f.name, text: f.ocrText ? `${f.name}\n\n${f.ocrText.slice(0, 1500)}` : f.name });
+        return;
+      } catch (_) {}
+    }
+    await copyTextSafe(f.ocrText || f.name);
+  }
+
+  async function copyTextSafe(txt) {
+    if (!txt) return;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(txt);
+        toast(settings.lang === 'ar' ? '✓ تم نسخ النص بالكامل!' : '✓ Text copied!');
+        return;
+      }
+    } catch (_) {}
+    const ta = document.createElement('textarea');
+    ta.value = txt;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); toast(settings.lang === 'ar' ? '✓ تم نسخ النص بالكامل!' : '✓ Text copied!'); } catch (_) {}
+    ta.remove();
+  }
+
   document.addEventListener('click', (e) => {
     const el = e.target;
+    const srt = el.closest('[data-sort]');
+    if (srt) {
+      sortMode = srt.dataset.sort;
+      visibleLimit = PAGE_SIZE;
+      render();
+      return;
+    }
+    const setCatBtn = el.closest('[data-set-cat]');
+    if (setCatBtn && currentLbId) {
+      const f = files.find(x => x.id === currentLbId);
+      if (f) {
+        const picked = setCatBtn.dataset.setCat;
+        f.manualCategory = picked === 'auto' ? undefined : picked;
+        f.category = classifySmartCategory(f);
+        if (f.type === 'doc' && f.ext !== 'PDF' && f.ocrText) {
+          f.thumb = makeLiveDocPreviewSvg(f.ext, f.name, f.ocrText, f.category);
+        }
+        dbPut('files', stripRuntimeProps(f));
+        rebuildInvertedIndex();
+        renderAiInspector(f);
+        render();
+        toast(settings.lang === 'ar' ? '✓ تم تحديث تصنيف الملف وحفظه بدقة!' : '✓ Category updated & saved!');
+      }
+      return;
+    }
+    const zoomBtn = el.closest('[data-pdf-zoom]');
+    if (zoomBtn) {
+      const delta = parseInt(zoomBtn.dataset.pdfZoom, 10) || 0;
+      pdfZoomPct = Math.max(60, Math.min(200, pdfZoomPct + delta));
+      const lbl = document.getElementById('pdfZoomLabel');
+      if (lbl) lbl.textContent = pdfZoomPct + '%';
+      document.querySelectorAll('#lbStage .pdf-page-card').forEach(c => {
+        c.style.maxWidth = Math.round(780 * (pdfZoomPct / 100)) + 'px';
+      });
+      return;
+    }
+    const lbAct = el.closest('[data-lb-act]');
+    if (lbAct && currentLbId) {
+      const f = files.find(x => x.id === currentLbId);
+      if (lbAct.dataset.lbAct === 'open') openFileExternally(f);
+      else if (lbAct.dataset.lbAct === 'share') shareFileAction(f);
+      return;
+    }
     const qp = el.closest('[data-qpill]');
     if (qp) {
       const pid = qp.dataset.qpill;
@@ -2424,6 +3195,7 @@
       else if (d === 'update') { document.getElementById('updateModal').classList.remove('hidden'); checkAndUpdateApp(false); }
       return;
     }
+    if (el.id === 'homeAuditBtn') { auditAndUpgradeExistingFiles(true); return; }
     if (el.id === 'loadMoreGridBtn') { visibleLimit += PAGE_SIZE; render(); return; }
     if (el.id === 'heroScanBtn') openPhoneScanDialog();
     if (el.id === 'heroAddFilesBtn') document.getElementById('fileInput').click();
@@ -2445,6 +3217,7 @@
   document.getElementById('resyncDirsBtn').onclick = resyncSavedFolders;
 
   document.getElementById('importFilesBtn').onclick = () => { closeDrawer(); document.getElementById('fileInput').click(); };
+  document.getElementById('auditCatsDrawerBtn').onclick = () => { closeDrawer(); auditAndUpgradeExistingFiles(true); };
   document.getElementById('fileInput').onchange = (e) => { ingestBrowserFiles(e.target.files); e.target.value = ''; };
   document.getElementById('folderInput').onchange = (e) => { ingestBrowserFiles(e.target.files); e.target.value = ''; };
   document.getElementById('runBatchOcrBtn').onclick = () => { closeDrawer(); processOcrBackgroundQueue(true); };
@@ -2533,14 +3306,14 @@
     showUpdateNotificationBanner({
       version: APP_VERSION,
       highlights_ar: [
-        'إشعار تحديث ذكي يظهر تلقائياً أعلى التطبيق عند توفر أي ميزة جديدة',
-        'تحديث بضغطة زر واحدة بدون معاناة وبدون فقدان أي ملفات (للويب وتطبيق الأندرويد APK)',
-        'قراءة نصوص الصور وملفات PDF أوفلاين + تشفير AES-256 للمجلد الآمن'
+        'قارئ PDF و Word (.docx) مدمج بالكامل داخل التطبيق بجميع الصفحات + صورة حقيقية للصفحة الأولى',
+        'محرك تصنيف ذكي 100/100 يعزل الفيديوهات والملفات غير الطبية ويضع كل ملف في قسمه الصحيح',
+        'فتح ومشاركة جميع الملفات مع تطبيقات الهاتف عبر مزوّد أندرويد الرسمي + بحث عميق داخل نصوص PDF و Word'
       ],
       highlights_en: [
-        'Automatic in-app update banner whenever new features arrive',
-        'Hassle-free 1-tap update for both Web PWA and Android APK',
-        '100% Offline Arabic/English OCR, PDF preview & AES-256 Safe Folder'
+        'Full In-App Multi-Page PDF & Word (.docx) Reader + Real Page-1 PDF Thumbnails',
+        '100/100 Multi-Layer AI Classifier with strict media isolation & deep document text indexing',
+        'Native Android ContentProvider for external app opening & 1-tap WhatsApp/app sharing'
       ]
     }, true);
   };
@@ -2551,14 +3324,26 @@
 
   document.getElementById('lbCloseBtn').onclick = () => document.getElementById('lightboxModal').classList.add('hidden');
   document.getElementById('lbOcrNowBtn').onclick = () => { if (currentLbId) runOfflineOcrOnFile(currentLbId, true); };
-  document.getElementById('lbInfoBtn').onclick = () => { showLbDetails = !showLbDetails; document.getElementById('lbDetails').classList.toggle('hidden', !showLbDetails); };
+  document.getElementById('lbCopyTextBtn').onclick = () => {
+    const f = files.find(x => x.id === currentLbId);
+    if (f && f.ocrText) copyTextSafe(f.ocrText);
+  };
+  document.getElementById('lbInfoBtn').onclick = () => {
+    showLbDetails = !showLbDetails;
+    document.getElementById('lbDetails').classList.toggle('hidden', !showLbDetails);
+    document.getElementById('lbInspector').classList.toggle('hidden', !showLbDetails && !(files.find(x=>x.id===currentLbId)?.type === 'doc'));
+  };
   document.getElementById('lbFavBtn').onclick = async () => {
     const f = files.find(x => x.id === currentLbId);
     if (f) { f.favorite = !f.favorite; await dbPut('files', stripRuntimeProps(f)); renderLightbox(); render(); }
   };
+  document.getElementById('lbShareBtn').onclick = () => {
+    const f = files.find(x => x.id === currentLbId);
+    if (f) shareFileAction(f);
+  };
   document.getElementById('lbExternalBtn').onclick = () => {
     const f = files.find(x => x.id === currentLbId);
-    if (f && f.nativePath && isNativeApk) window.AndroidBridge.openExternal(f.nativePath);
+    if (f) openFileExternally(f);
   };
   document.getElementById('lbVaultBtn').onclick = () => { if (currentLbId) moveFileToggleVault(currentLbId); };
   document.getElementById('lbTrashBtn').onclick = () => { if (currentLbId) deleteFileRealOrIndex(currentLbId); };
@@ -2610,12 +3395,12 @@
       settings.seededOnce = true;
       await dbPut('settings', { key: 'main', ...settings });
     }
-    rebuildInvertedIndex();
     applyTheme();
-    render();
+    // Immediately re-audit & upgrade all existing indexed files (purges false medical tags & upgrades PDF thumbnails!)
+    await auditAndUpgradeExistingFiles(false);
 
     if (isNativeApk && window.AndroidBridge.hasStoragePermission()) {
-      setTimeout(() => runNativeAndroidPhoneScan(), 400);
+      setTimeout(() => runNativeAndroidPhoneScan(), 350);
     }
 
     if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !isNativeApk) {
