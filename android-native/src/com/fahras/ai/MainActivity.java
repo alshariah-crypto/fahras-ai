@@ -64,7 +64,7 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
 public class MainActivity extends Activity {
-    private static final int APK_BUILD_CODE = 71;
+    private static final int APK_BUILD_CODE = 72;
     private static final int REQ_FILE_CHOOSER = 1001;
     private static final int REQ_VOICE = 1002;
     private static final int REQ_PERMS = 1003;
@@ -96,6 +96,7 @@ public class MainActivity extends Activity {
         ws.setDomStorageEnabled(true);
         ws.setDatabaseEnabled(true);
         ws.setAllowFileAccess(false);
+        webView.setLayerType(View.LAYER_TYPE_HARDWARE, null);
         ws.setMediaPlaybackRequiresUserGesture(false);
         ws.setCacheMode(WebSettings.LOAD_DEFAULT);
 
@@ -372,6 +373,13 @@ public class MainActivity extends Activity {
         return serveBundledAsset("icon.svg");
     }
 
+    private Map<String, String> immutableHeaders() {
+        Map<String, String> h = new HashMap<>();
+        h.put("Access-Control-Allow-Origin", "*");
+        h.put("Cache-Control", "public, max-age=31536000, immutable");
+        return h;
+    }
+
     private WebResourceResponse serveNativeThumb(String filePath) {
         if (!isSafeOrVaultPath(filePath)) return serveBundledAsset("icon.svg");
         try {
@@ -383,7 +391,7 @@ public class MainActivity extends Activity {
             String cacheKey = Integer.toHexString(filePath.hashCode()) + "_" + f.lastModified() + ".jpg";
             File cachedFile = new File(cacheDir, cacheKey);
             if (cachedFile.exists() && cachedFile.length() > 100) {
-                return new WebResourceResponse("image/jpeg", null, 200, "OK", corsHeaders(),
+                return new WebResourceResponse("image/jpeg", null, 200, "OK", immutableHeaders(),
                         new FileInputStream(cachedFile));
             }
 
@@ -391,7 +399,7 @@ public class MainActivity extends Activity {
             byte[] jpegBytes = null;
 
             if (lower.endsWith(".pdf")) {
-                jpegBytes = renderPdfPageBytes(f, 0, 560);
+                jpegBytes = renderPdfPageBytes(f, 0, 420);
             } else {
                 Bitmap bmp = null;
                 if (lower.endsWith(".mp4") || lower.endsWith(".mov") || lower.endsWith(".mkv")
@@ -403,14 +411,15 @@ public class MainActivity extends Activity {
                     BitmapFactory.decodeFile(filePath, opts);
                     int sample = 1;
                     int maxDim = Math.max(opts.outWidth, opts.outHeight);
-                    while (maxDim / sample > 520) sample *= 2;
+                    while (maxDim / sample > 340) sample *= 2;
                     opts.inJustDecodeBounds = false;
                     opts.inSampleSize = sample;
+                    opts.inPreferredConfig = Bitmap.Config.RGB_565;
                     bmp = BitmapFactory.decodeFile(filePath, opts);
                 }
                 if (bmp != null) {
                     ByteArrayOutputStream bos = new ByteArrayOutputStream();
-                    bmp.compress(Bitmap.CompressFormat.JPEG, 78, bos);
+                    bmp.compress(Bitmap.CompressFormat.JPEG, 76, bos);
                     bmp.recycle();
                     jpegBytes = bos.toByteArray();
                 }
@@ -422,7 +431,7 @@ public class MainActivity extends Activity {
                     fos.write(jpegBytes);
                     fos.close();
                 } catch (Exception ignored) {}
-                return new WebResourceResponse("image/jpeg", null, 200, "OK", corsHeaders(),
+                return new WebResourceResponse("image/jpeg", null, 200, "OK", immutableHeaders(),
                         new ByteArrayInputStream(jpegBytes));
             }
         } catch (Exception ignored) {}

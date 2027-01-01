@@ -244,6 +244,7 @@
       background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
       overflow: hidden; box-shadow: var(--shadow); cursor: pointer;
       display: flex; flex-direction: column;
+      content-visibility: auto; contain-intrinsic-size: 165px;
       transition: transform 0.15s ease, border-color 0.15s ease;
     }
     .res-card:hover { transform: translateY(-2px); border-color: var(--primary); }
@@ -470,8 +471,7 @@
     .pin-card {
       width: 104px; height: 120px; flex-shrink: 0; scroll-snap-align: start;
       border-radius: 22px; border: 1px solid rgba(148,163,184,0.22);
-      background: rgba(235, 241, 253, 0.88);
-      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      background: rgba(235, 241, 253, 0.96);
       padding: 12px 8px 10px;
       display: flex; flex-direction: column; align-items: center; justify-content: space-between;
       text-align: center; transition: transform 0.15s ease, border-color 0.15s ease;
@@ -485,7 +485,7 @@
     }
     .pin-label { font-size: 12px; font-weight: 700; width: 100%; }
     .pin-dashed {
-      background: rgba(255,255,255,0.52);
+      background: rgba(255,255,255,0.72);
       border: 1.6px dashed rgba(100, 116, 139, 0.45);
       justify-content: center; gap: 6px; color: var(--muted);
     }
@@ -507,15 +507,14 @@
     .dev-folder-title { font-size: 12.5px; font-weight: 800; line-height: 1.25; }
     .dev-folder-cnt {
       position: absolute; top: 8px; inset-inline-start: 8px;
-      background: rgba(15,23,42,0.62); color: #fff;
+      background: rgba(15,23,42,0.72); color: #fff;
       font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px;
-      backdrop-filter: blur(6px);
     }
 
     .person-card {
       width: 104px; height: 132px; flex-shrink: 0; scroll-snap-align: start;
       border-radius: 22px; border: 1px solid rgba(148,163,184,0.22);
-      background: rgba(235, 241, 253, 0.88);
+      background: rgba(235, 241, 253, 0.96);
       padding: 10px 7px 9px;
       display: flex; flex-direction: column; align-items: center; justify-content: space-between;
       box-shadow: 0 4px 14px rgba(37, 99, 235, 0.05), inset 0 1px 0 #fff;
@@ -539,7 +538,7 @@
     .place-map-card:hover { transform: translateY(-2px); }
     .place-map-label {
       position: absolute; bottom: 10px; inset-inline: 10px;
-      background: rgba(255,255,255,0.92); backdrop-filter: blur(8px);
+      background: rgba(255,255,255,0.95);
       padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 800;
       color: var(--text); box-shadow: 0 4px 12px rgba(15,23,42,0.10);
       text-align: center;
@@ -904,7 +903,7 @@
 (() => {
   'use strict';
 
-  const APP_VERSION = '7.1.0';
+  const APP_VERSION = '7.2.0';
   const GITHUB_VERSION_URL = 'https://raw.githubusercontent.com/alshariah-crypto/fahras-ai/main/version.json';
   const GITHUB_INDEX_URL = 'https://raw.githubusercontent.com/alshariah-crypto/fahras-ai/main/index.html';
   const GITHUB_APK_URL = 'https://raw.githubusercontent.com/alshariah-crypto/fahras-ai/main/Fahras_AI.apk';
@@ -1396,6 +1395,7 @@
       f._nFolder = nFolder;
       f._nOcr = nOcr;
       f._normFull = full;
+      f._smartCat = classifySmartCategory(f) || '';
       f._initials = nameToks.map(tk => tk[0]).join('');
       const dt = new Date(f.date);
       f._ts = dt.getTime() || 0;
@@ -2488,9 +2488,9 @@
 
   async function processNativePhotoAiQueue() {
     if (photoAiQueueRunning || !isNativeApk || !window.AndroidBridge.inspectPhotoNative) return;
-    const targets = files.filter(f => !f.trashed && !f.vault && !f.isSample && f.type === 'photo' && f.nativePath && !f.visualChecked).slice(0, 260);
+    const targets = files.filter(f => !f.trashed && !f.vault && !f.isSample && f.type === 'photo' && f.nativePath && !f.visualChecked).slice(0, 28);
     if (!targets.length) {
-      processOcrBackgroundQueue(false, 20);
+      processOcrBackgroundQueue(false, 10);
       return;
     }
     photoAiQueueRunning = true;
@@ -2499,9 +2499,9 @@
 
     for (let i = 0; i < targets.length; i++) {
       const f = targets[i];
-      if (i % 4 === 0) {
+      if (i % 3 === 0) {
         setBgJob(`🧠 تحليل بصري للوجوه والأماكن والوثائق (${i + 1}/${targets.length})...`);
-        await new Promise(r => setTimeout(r, 12));
+        await new Promise(r => setTimeout(r, 28));
       }
       try {
         const raw = window.AndroidBridge.inspectPhotoNative(f.nativePath);
@@ -2540,8 +2540,7 @@
     setBgJob('');
     rebuildInvertedIndex();
     render();
-    // Automatically run offline OCR on newly discovered camera photos of documents/IDs/receipts!
-    processOcrBackgroundQueue(false, 22);
+    processOcrBackgroundQueue(false, 10);
   }
 
   // Deep Background Inside-File Content Indexer (PDF & Word/Text on Phone) + Scanned PDF OCR + Real PDF Thumb Upgrade
@@ -2627,17 +2626,15 @@
     const targets = files.filter(f =>
       !f.trashed && !f.vault && !f.isSample && !f.deepIndexed &&
       (f.ext === 'PDF' || OFFICE_XML_EXTS.has(f.ext) || READABLE_TEXT_EXTS.has((f.ext || '').toLowerCase()))
-    ).slice(0, 120);
+    ).slice(0, 20);
     if (!targets.length) return;
     deepQueueRunning = true;
     let updatedCount = 0;
     for (let i = 0; i < targets.length; i++) {
       setBgJob(`🧠 قراءة عميقة للمستندات (${i + 1}/${targets.length}): ${targets[i].name}`);
+      await new Promise(r => setTimeout(r, 35));
       const ch = await extractSingleDocDeepContent(targets[i]);
-      if (ch) {
-        updatedCount++;
-        if (updatedCount % 4 === 0) { rebuildInvertedIndex(); render(); }
-      }
+      if (ch) updatedCount++;
     }
     deepQueueRunning = false;
     setBgJob('');
@@ -2683,9 +2680,11 @@
       toast(settings.lang === 'ar'
         ? `✨ تم تدقيق ${files.length} ملف بنجاح (تصحيح ${fixedCats} تصنيف و ${fixedThumbs} معاينة)!`
         : `✨ Audited ${files.length} files (${fixedCats} categories & ${fixedThumbs} previews refined)!`);
+      processDeepDocIndexQueue();
+      processNativePhotoAiQueue();
+    } else {
+      setTimeout(() => { processDeepDocIndexQueue(); processNativePhotoAiQueue(); }, 2800);
     }
-    processDeepDocIndexQueue();
-    processNativePhotoAiQueue();
   }
 
   // Browser Persistent Folder Picker Scan
@@ -2958,6 +2957,8 @@
     return moments.sort((a, b) => b.ts - a.ts).slice(0, 10);
   }
 
+  const getFastSmartCat = (f) => (f._smartCat !== undefined ? f._smartCat : (f.category || classifySmartCategory(f) || ''));
+
   function getCategoryFiles(cat) {
     if (cat === 'trash') {
       return sortFilesList(files.filter(f => f.trashed));
@@ -2966,15 +2967,10 @@
     let res;
     if (cat === 'photos') res = active.filter(f => f.type === 'photo');
     else if (cat === 'videos') res = active.filter(f => f.type === 'video');
-    else if (cat === 'docs') res = active.filter(f => f.type === 'doc' || (f.type === 'photo' && (f.looksLikeDoc || !!classifySmartCategory(f))));
-    else if (cat === 'medical') res = active.filter(f => classifySmartCategory(f) === 'medical');
-    else if (cat === 'finance') res = active.filter(f => classifySmartCategory(f) === 'finance');
-    else if (cat === 'identity') res = active.filter(f => classifySmartCategory(f) === 'identity');
-    else if (cat === 'books') res = active.filter(f => classifySmartCategory(f) === 'books');
-    else if (cat === 'notes') res = active.filter(f => classifySmartCategory(f) === 'notes');
-    else if (cat === 'cards') res = active.filter(f => classifySmartCategory(f) === 'cards');
-    else if (cat === 'work') res = active.filter(f => classifySmartCategory(f) === 'work');
-    else if (cat === 'social') res = active.filter(f => /whatsapp|telegram|instagram|rsinsta|snapchat/i.test(`${f.folder} ${f.name}`) || /\bWA\d{4}/i.test(f.name));
+    else if (cat === 'docs') res = active.filter(f => f.type === 'doc' || (f.type === 'photo' && (f.looksLikeDoc || !!getFastSmartCat(f))));
+    else if (cat === 'medical' || cat === 'finance' || cat === 'identity' || cat === 'books' || cat === 'notes' || cat === 'cards' || cat === 'work') {
+      res = active.filter(f => getFastSmartCat(f) === cat);
+    } else if (cat === 'social') res = active.filter(f => /whatsapp|telegram|instagram|rsinsta|snapchat/i.test(`${f.folder} ${f.name}`) || /\bWA\d{4}/i.test(f.name));
     else if (cat === 'screenshots') res = active.filter(f => f.type === 'photo' && (/screenshot|screen|لقطه شاشه/i.test(`${f.folder} ${f.name} ${(f.objects||[]).join(' ')}`)));
     else if (cat === 'audio') res = active.filter(f => f.type === 'audio');
     else if (cat === 'apk') res = active.filter(f => f.type === 'apk' || normText(f.folder).includes('download'));
@@ -2982,6 +2978,54 @@
     else if (cat === 'vault') res = files.filter(f => !f.trashed && f.vault);
     else res = active;
     return sortFilesList(res);
+  }
+
+  // Single-Pass O(N) Home Dashboard Aggregator (Eliminates 15 redundant O(N) loops on every render!)
+  function computeHomeStats(active) {
+    const counts = {
+      photos: 0, videos: 0, audio: 0, apk: 0, docs: 0,
+      favorites: 0, screenshots: 0, social: 0,
+      medical: 0, finance: 0, identity: 0, books: 0, notes: 0, cards: 0, work: 0,
+      vault: 0, trash: 0
+    };
+    const sizes = { photos: 0, videos: 0, audio: 0, apk: 0 };
+    const docCovers = {};
+    const docCoverTs = {};
+    let totalBytes = 0;
+
+    for (const f of files) {
+      if (f.trashed) { counts.trash++; continue; }
+      if (f.vault) counts.vault++;
+    }
+    for (const f of active) {
+      const sz = f.size || 0;
+      totalBytes += sz;
+      if (f.favorite) counts.favorites++;
+      const sc = getFastSmartCat(f);
+      if (f.type === 'photo') {
+        counts.photos++; sizes.photos += sz;
+        if (/screenshot|screen|لقطه شاشه/i.test(`${f.folder} ${f.name}`)) counts.screenshots++;
+      } else if (f.type === 'video') {
+        counts.videos++; sizes.videos += sz;
+      } else if (f.type === 'audio') {
+        counts.audio++; sizes.audio += sz;
+      } else if (f.type === 'apk' || (f._nFolder && f._nFolder.includes('download'))) {
+        counts.apk++; sizes.apk += sz;
+      }
+      if (f.type === 'doc' || (f.type === 'photo' && (f.looksLikeDoc || !!sc))) counts.docs++;
+      if (/whatsapp|telegram|instagram|rsinsta|snapchat/i.test(`${f.folder} ${f.name}`)) counts.social++;
+      if (sc && counts[sc] !== undefined) {
+        counts[sc]++;
+        const ts = f._ts || 0;
+        const hasReal = f.thumb && !f.thumb.startsWith('data:image/svg');
+        if (!docCovers[sc] || (hasReal && (!docCoverTs[sc + '_real'] || ts > docCoverTs[sc]))) {
+          docCovers[sc] = f.thumb;
+          docCoverTs[sc] = ts;
+          if (hasReal) docCoverTs[sc + '_real'] = true;
+        }
+      }
+    }
+    return { counts, sizes, docCovers, totalBytes };
   }
 
   function resolveSectionFilesAndTitle(sec) {
@@ -3357,9 +3401,9 @@
       return;
     }
 
-    // 4. HOME VIEW: AI Visual Collections Hub 6.0 (Inspired by & Smarter than Reference UI!)
+    // 4. HOME VIEW: AI Visual Collections Hub 7.2 (Single-Pass O(N) Ultra-Fast Render!)
     const hasRealFiles = active.some(f => !f.isSample);
-    const totalBytes = active.reduce((s, f) => s + f.size, 0);
+    const { counts: homeCounts, sizes: homeSizes, docCovers: homeDocCovers, totalBytes } = computeHomeStats(active);
     const dupExtras = getDupExtras();
 
     let html = '';
@@ -3389,11 +3433,7 @@
       <div class="col-strip">
         ${pinnedIds.map(pid => {
           const def = PIN_DEFS.find(d => d.id === pid) || PIN_DEFS[0];
-          const cnt = pid === 'vault'
-            ? files.filter(f => !f.trashed && f.vault).length
-            : pid === 'trash'
-              ? files.filter(f => f.trashed).length
-              : getCategoryFiles(pid).length;
+          const cnt = homeCounts[def.id] || 0;
           return `
             <button class="pin-card" data-open-cat="${def.id}">
               <div class="pin-circle">${def.icon}</div>
@@ -3525,13 +3565,13 @@
       </div>
       <div class="col-strip">
         ${docCollections.map(dc => {
-          const list = getCategoryFiles(dc.id);
-          const cover = pickRealCoverThumb(list, dc.color, dc.badge);
+          const cnt = homeCounts[dc.id] || 0;
+          const cover = homeDocCovers[dc.id] || makeDocSvg(dc.color, dc.badge);
           return `
             <button class="vdoc-card" data-open-cat="${dc.id}">
               <div class="vdoc-cover">
                 <img src="${cover}" alt="${esc(isAr ? dc.ar : dc.en)}" loading="lazy" onerror="this.onerror=null;this.src='./icon.svg';" />
-                <span class="dev-folder-cnt">${list.length}</span>
+                <span class="dev-folder-cnt">${cnt}</span>
               </div>
               <div class="vdoc-title truncate">${isAr ? dc.ar : dc.en}</div>
             </button>`;
@@ -3548,12 +3588,13 @@
     html += `
       <div class="cat-grid" style="margin-top:8px;">
         ${quickMedia.map(c => {
-          const list = getCategoryFiles(c.id);
+          const cnt = homeCounts[c.id] || 0;
+          const sz = homeSizes[c.id] || 0;
           return `
             <button class="cat-card" data-open-cat="${c.id}">
               <div>
                 <div class="cat-title">${c.title}</div>
-                <div class="cat-meta">${list.length} · ${fmtBytes(list.reduce((s,f)=>s+f.size,0))}</div>
+                <div class="cat-meta">${cnt} · ${fmtBytes(sz)}</div>
               </div>
               <div class="cat-icon">${c.icon}</div>
             </button>`;
@@ -4356,7 +4397,15 @@
   document.getElementById('closeDrawerBtn').onclick = closeDrawer;
   document.getElementById('drawerBackdrop').onclick = closeDrawer;
 
-  document.getElementById('searchInput').oninput = (e) => { visibleLimit = PAGE_SIZE; searchQuery = e.target.value; render(); };
+  let searchDebounceTimer = null;
+  document.getElementById('searchInput').oninput = (e) => {
+    const val = e.target.value;
+    visibleLimit = PAGE_SIZE;
+    searchQuery = val;
+    clearTimeout(searchDebounceTimer);
+    if (!val.trim()) { render(); return; }
+    searchDebounceTimer = setTimeout(() => render(), 90);
+  };
   document.getElementById('clearSearchBtn').onclick = () => { visibleLimit = PAGE_SIZE; searchQuery = ''; document.getElementById('searchInput').value = ''; render(); };
 
   function openPhoneScanDialog() {
@@ -4964,10 +5013,14 @@
 
   window.addEventListener('online', () => { updateNetworkIndicator(); checkAndUpdateApp(false); });
   window.addEventListener('offline', updateNetworkIndicator);
+  let lastAutoScanTs = Date.now();
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') {
       if (navigator.onLine) checkAndUpdateApp(false);
-      if (isNativeApk && window.AndroidBridge.hasStoragePermission()) runNativeAndroidPhoneScan(true);
+      if (isNativeApk && window.AndroidBridge.hasStoragePermission() && (Date.now() - lastAutoScanTs > 45000)) {
+        lastAutoScanTs = Date.now();
+        runNativeAndroidPhoneScan(true);
+      }
     }
   });
 
@@ -4985,10 +5038,6 @@
     if (prevVer && prevVer !== APP_VERSION) {
       setTimeout(() => toast(settings.lang === 'ar' ? `✨ تم تحديث التطبيق بنجاح إلى الإصدار v${APP_VERSION}!` : `✨ Updated to v${APP_VERSION}!`), 450);
     }
-    if (prevVer !== APP_VERSION) {
-      settings.lastInstalledVersion = APP_VERSION;
-      await dbPut('settings', { key: 'main', ...settings });
-    }
 
     files = await dbGetAll('files');
     if (!files.length && !settings.seededOnce && !isNativeApk) {
@@ -4999,18 +5048,30 @@
       await dbPut('settings', { key: 'main', ...settings });
     }
     applyTheme();
-    await auditAndUpgradeExistingFiles(false);
+    rebuildInvertedIndex();
+    render(); // Instant < 80ms First Paint!
+
+    if (prevVer !== APP_VERSION) {
+      settings.lastInstalledVersion = APP_VERSION;
+      await dbPut('settings', { key: 'main', ...settings });
+      setTimeout(() => auditAndUpgradeExistingFiles(false), 900);
+    } else {
+      setTimeout(() => { processDeepDocIndexQueue(); processNativePhotoAiQueue(); }, 3000);
+    }
 
     if (isNativeApk && window.AndroidBridge.hasStoragePermission()) {
       const alreadyHasReal = files.some(f => !f.isSample);
-      setTimeout(() => runNativeAndroidPhoneScan(alreadyHasReal), 250);
+      setTimeout(() => {
+        lastAutoScanTs = Date.now();
+        runNativeAndroidPhoneScan(alreadyHasReal);
+      }, 1400);
     }
 
     if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !isNativeApk) {
       navigator.serviceWorker.addEventListener('controllerchange', () => {});
       navigator.serviceWorker.register('./sw.js').then(reg => reg.update().catch(()=>{})).catch(()=>{});
     }
-    setTimeout(() => checkAndUpdateApp(false), 1200);
+    setTimeout(() => checkAndUpdateApp(false), 1800);
   })();
 })();
 </script>
