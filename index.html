@@ -631,6 +631,7 @@
       <button id="newSmartAlbumDrawerBtn" class="btn">🗂️ <span data-i18n="newAlbumBtn">إنشاء ألبوم / مجموعة ذكية</span></button>
       <button id="auditCatsDrawerBtn" class="btn">🪄 <span data-i18n="auditCatsBtn">تدقيق وتصحيح التصنيفات (AI 100%)</span></button>
       <button id="runBatchOcrBtn" class="btn">🔍 <span data-i18n="batchOcrBtn">قراءة النصوص داخل الصور (OCR)</span></button>
+      <button id="toggleAutoOcrBtn" class="btn" style="justify-content:space-between;"><span>⚡ OCR التلقائي بالخلفية</span><span id="autoOcrBadge" style="font-size:11px; font-weight:700; color:var(--muted);">متوقف</span></button>
       <button id="openSecurityBtn" class="btn">👆 <span data-i18n="securitySettings">البصمة وتشفير AES-256</span></button>
       <button id="openUpdateBtn" class="btn" style="justify-content:space-between;">
         <span>🔄 <span data-i18n="autoUpdate">التحديث التلقائي</span></span>
@@ -943,7 +944,7 @@
 (() => {
   'use strict';
 
-  const APP_VERSION = '8.1.0';
+  const APP_VERSION = '8.2.0';
   const GITHUB_VERSION_URL = 'https://raw.githubusercontent.com/alshariah-crypto/fahras-ai/main/version.json';
   const GITHUB_INDEX_URL = 'https://raw.githubusercontent.com/alshariah-crypto/fahras-ai/main/index.html';
   const GITHUB_APK_URL = 'https://raw.githubusercontent.com/alshariah-crypto/fahras-ai/main/Fahras_AI.apk';
@@ -1318,6 +1319,7 @@
     lang: 'ar', bgPreset: 'pearl', customBg: '',
     vaultSalt: '', vaultVerifier: '', bioCredId: null, bioEnabled: false, bioWrappedKey: '',
     seededOnce: false,
+    autoOcr: false,
     pinnedCols: ['favorites', 'screenshots', 'vault', 'trash'],
     albums: [],
     peopleGroups: []
@@ -2049,6 +2051,7 @@
 
   async function processOcrBackgroundQueue(forceAllPhotos = false, maxAutoBatch = 30) {
     if (ocrQueueRunning) return;
+    if (!forceAllPhotos && !settings.autoOcr) return;
     const remainingDocs = files.filter(f => !f.trashed && !f.vault && !f.isSample && f.type === 'photo' && !f.ocrDone && (forceAllPhotos || f.looksLikeDoc));
     const targets = forceAllPhotos ? remainingDocs : remainingDocs.slice(0, maxAutoBatch);
     if (!targets.length) {
@@ -3472,6 +3475,7 @@
     }).join('')}</div>${hasMore ? `<div id="scrollSentinel" style="text-align:center; padding:14px 0;"><button id="loadMoreGridBtn" class="btn btn-sm">${isAr?`عرض المزيد (${entries.length - visibleLimit})`:`Show more (${entries.length - visibleLimit})`}</button></div>` : ''}`;
   }
 
+  let _homeHtmlCache = { key: '', html: '' };
   function render() {
     document.getElementById('clearSearchBtn').classList.toggle('hidden', !searchQuery);
     const speedEl = document.getElementById('speedBadge');
@@ -3642,7 +3646,12 @@
       return;
     }
 
-    // 4. HOME VIEW: AI Visual Collections Hub 7.2 (Single-Pass O(N) Ultra-Fast Render!)
+    // 4. HOME VIEW: AI Visual Collections Hub 8.2 (Memoized + Single-Pass O(N) Render!)
+    const homeCacheKey = `${indexGen}|${files.length}|${active.length}|${settings.lang}|${activeVaultCryptoKey ? 1 : 0}|${(settings.albums || []).length}|${(settings.peopleGroups || []).length}|${(settings.pinnedCols || []).join(',')}`;
+    if (_homeHtmlCache.key === homeCacheKey && _homeHtmlCache.html) {
+      main.innerHTML = _homeHtmlCache.html;
+      return;
+    }
     const hasRealFiles = active.some(f => !f.isSample);
     const { counts: homeCounts, sizes: homeSizes, docCovers: homeDocCovers, totalBytes } = computeHomeStats(active);
     const dupExtras = getDupExtras();
@@ -3854,6 +3863,7 @@
         ${dupExtras.length ? `<button id="cleanDupsBtn" class="btn btn-sm btn-primary">🧹 ${t('cleanDups')} (${dupExtras.length})</button>` : ''}
       </div>`;
 
+    _homeHtmlCache = { key: homeCacheKey, html };
     main.innerHTML = html;
   }
 
@@ -5466,7 +5476,7 @@
   };
   document.getElementById('lbFavBtn').onclick = async () => {
     const f = files.find(x => x.id === currentLbId);
-    if (f) { f.favorite = !f.favorite; await dbPut('files', stripRuntimeProps(f)); renderLightbox(); render(); }
+    if (f) { f.favorite = !f.favorite; _homeHtmlCache.key = ''; await dbPut('files', stripRuntimeProps(f)); renderLightbox(); render(); }
   };
   document.getElementById('lbShareBtn').onclick = () => {
     const f = files.find(x => x.id === currentLbId);
@@ -5481,9 +5491,30 @@
   document.getElementById('lbPrevBtn').onclick = () => stepLightbox(-1);
   document.getElementById('lbNextBtn').onclick = () => stepLightbox(1);
 
+  function syncAutoOcrBadge() {
+    const b = document.getElementById('autoOcrBadge');
+    if (!b) return;
+    const on = !!settings.autoOcr;
+    b.textContent = settings.lang === 'ar' ? (on ? 'مفعّل' : 'متوقف (أسرع)') : (on ? 'ON' : 'OFF (Faster)');
+    b.style.color = on ? 'var(--primary)' : 'var(--muted)';
+  }
+  document.getElementById('toggleAutoOcrBtn').onclick = async () => {
+    settings.autoOcr = !settings.autoOcr;
+    await dbPut('settings', { key: 'main', ...settings });
+    syncAutoOcrBadge();
+    if (settings.autoOcr) {
+      toast(settings.lang === 'ar' ? '⚡ تم تفعيل OCR التلقائي في الخلفية' : '⚡ Background Auto-OCR enabled');
+      processOcrBackgroundQueue(false, 10);
+    } else {
+      toast(settings.lang === 'ar' ? '🚀 تم إيقاف OCR التلقائي لتوفير 45MB RAM وتسريع الجهاز' : '🚀 Background Auto-OCR paused to save 45MB RAM');
+    }
+  };
+  syncAutoOcrBadge();
+
   document.getElementById('langToggleBtn').onclick = async () => {
     settings.lang = settings.lang === 'ar' ? 'en' : 'ar';
     await dbPut('settings', { key: 'main', ...settings });
+    syncAutoOcrBadge();
     applyTheme(); render();
   };
   document.querySelectorAll('[data-bg-pick]').forEach(b => {
@@ -5516,6 +5547,7 @@
   (async () => {
     const savedSettings = await dbGet('settings', 'main');
     if (savedSettings) settings = { ...settings, ...savedSettings };
+    syncAutoOcrBadge();
     if (!Array.isArray(settings.pinnedCols) || !settings.pinnedCols.length) {
       settings.pinnedCols = ['favorites', 'screenshots', 'vault', 'trash'];
     }

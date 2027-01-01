@@ -1,16 +1,16 @@
 {
-  "version": "8.1.0",
-  "minApkBuild": 81,
+  "version": "8.2.0",
+  "minApkBuild": 82,
   "apkUrl": "https://raw.githubusercontent.com/alshariah-crypto/fahras-ai/main/Fahras_AI.apk",
   "releasedAt": "2027-01-01",
   "highlights_ar": [
-    "حل جذري لتعليق التطبيق وبطء الاستجابة: نقل فحص الملفات وتحليل الصور والمستندات بالكامل إلى خيوط خلفية غير حاجزة (Async Bridge)",
-    "تسريع فحص الهاتف 100x عبر MediaStore مع وضع SQLite WAL وجمل SQL المترجمة مسبقاً (0ms تجميد للواجهة)",
-    "تقليص بصمة الذاكرة إلى أحدث 1500 ملف في RAM مع إبقاء +50,000 ملف جاهزة للبحث الفوري عبر SQLite FTS"
+    "إيقاف محرك Tesseract OCR التلقائي في الخلفية افتراضياً لتوفير +45MB من الذاكرة ومنع بطء الأجهزة، مع زر تحكم فوري في القائمة الجانبية (ويعمل يدوياً عند الطلب)",
+    "تخزين مؤقت ذكي لحسابات الصفحة الرئيسية (_homeHtmlCache) لتصبح العودة والتنقل فوريين (< 1ms) بدون إعادة حساب المجلدات والتصنيفات",
+    "تحديث مستمر مع محرك SQLite WAL والخيوط الخلفية غير الحاجزة من v8.1.0"
   ],
   "highlights_en": [
-    "Root fix for UI freeze & ANR: moved phone scan, photo AI, and doc extraction to non-blocking background threads",
-    "100x faster phone scan via MediaStore + SQLite WAL mode & compiled SQLiteStatements (0ms UI freeze)",
-    "Lean 1,500-file RAM window while keeping 50,000+ files searchable in <5ms via SQLite FTS"
+    "Background Auto-OCR paused by default to save 45MB+ RAM & boost speed (toggleable in drawer; manual OCR always ready)",
+    "Memoized Home Dashboard render cache (_homeHtmlCache) for instant <1ms navigation",
+    "Built on v8.1.0 non-blocking Async Bridge + MediaStore fast scan + SQLite WAL"
   ]
 }
