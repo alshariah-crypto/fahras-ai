@@ -944,7 +944,7 @@
 (() => {
   'use strict';
 
-  const APP_VERSION = '8.3.0';
+  const APP_VERSION = '8.4.0';
   const GITHUB_VERSION_URL = 'https://raw.githubusercontent.com/alshariah-crypto/fahras-ai/main/version.json';
   const GITHUB_INDEX_URL = 'https://raw.githubusercontent.com/alshariah-crypto/fahras-ai/main/index.html';
   const GITHUB_APK_URL = 'https://raw.githubusercontent.com/alshariah-crypto/fahras-ai/main/Fahras_AI.apk';
@@ -1096,7 +1096,7 @@
     ['عقد','عقود','اتفاقيه','ايجار','ايجاري','شقه','منزل','بيت','فيلا','ارض','عقار','سند ملكيه','بلديه','توثيق','contract','contracts','agreement','tenancy','lease','ejari','tawtheeq','rent','apartment','house','villa','land','property','real estate','title deed','municipality','nda'],
     // 12. الهوية، الجوازات، الإقامة، السفر، الطيران، الحج والعمرة
     ['جواز','جواز سفر','تاشيره','فيزا','اقامه','هويه','هويه اماراتيه','بطاقه هويه','وطنيه','رسمي','وثيقه','وثائق','passport','visa','residency','identity','emirates id','national id','official','document'],
-    ['طيران','تذكره','تذاكر','رحله','مطار','حجز','فندق','صعود','طائره','بوابه','سفر','سياحه','عمره','حج','flight','ticket','tickets','boarding','pass','gate','airport','booking','reservation','hotel','airline','travel','umrah','hajj'],
+    ['طيران','طياره','تذكره','تذاكر','رحله','مطار','حجز','فندق','صعود','طائره','بوابه','سفر','سياحه','عمره','حج','flight','ticket','tickets','boarding','pass','gate','airport','booking','reservation','hotel','airline','travel','umrah','hajj'],
     // 13. التعليم، الكتب، الشهادات، الملاحظات
     ['شهاده','شهادات','تخرج','جامعه','مدرسه','امتحان','اختبار','درجات','كشف درجات','كتاب','كتب','مجله','روايه','محاضره','درس','دراسه','certificate','degree','diploma','graduation','university','school','exam','transcript','book','books','magazine','novel','lecture','study','course'],
     ['ملاحظه','ملاحظات','مذكره','مذكرات','دفتر','مهام','تذكير','خواطر','قائمه مهام','note','notes','memo','notepad','notebook','todo','checklist','reminder','diary'],
@@ -1628,27 +1628,12 @@
         }
       }
 
-      // Only run bounded Levenshtein fuzzy scan if index found < 3 hits!
-      const fuzzyIds = new Set();
-      if (kw.length >= 4 && indexHitIds.size < 3) {
-        const maxDist = kw.length >= 7 ? 2 : 1;
-        let checked = 0;
-        for (const vocab of vocabArray) {
-          if (++checked > 2500) break;
-          if (vocab.length >= 4 && Math.abs(kw.length - vocab.length) <= maxDist && levenshtein(kw, vocab) <= maxDist) {
-            const ids = invertedIndex.get(vocab);
-            if (ids) for (const fid of ids) { fuzzyIds.add(fid); indexHitIds.add(fid); }
-          }
-        }
-      }
-
       return {
         kw,
         stem,
         expanded: exp.singleWords,
         expandedPhrases: exp.phrases,
-        indexHitIds,
-        fuzzyIds
+        indexHitIds
       };
     });
 
@@ -1728,7 +1713,7 @@
       let matchReason = null;
 
       for (const plan of kwPlans) {
-        const { kw, stem: kwStem, expanded, expandedPhrases, fuzzyIds } = plan;
+        const { kw, stem: kwStem, expanded, expandedPhrases } = plan;
         let hit = false;
         if (nName.includes(kw) || nNameCompact.includes(kw) || (kwStem.length >= 3 && nName.includes(kwStem))) {
           score += 50; hit = true;
@@ -1766,22 +1751,16 @@
             }
           }
         }
-        if (!hit && fuzzyIds.has(f.id)) {
-          score += 15; hit = true;
-          if (!matchReason) matchReason = isAr ? `🪄 تقارب إملائي` : `🪄 Fuzzy match`;
-        }
         if (hit) {
           matchedCount++;
           softScore += 30;
-        } else if (kw.length >= 2 && kw.length <= 6 && isSubseq(kw, nNameCompact)) {
-          softScore += 14;
         }
       }
 
       if (matchedCount === kwPlans.length) {
         scored.push({ file: f, score, matchReason });
-      } else if (matchedCount > 0 || softScore > 0 || typeFilter || extFilter) {
-        nearScored.push({ file: f, score: softScore + (typeFilter || extFilter ? 10 : 0), matchReason });
+      } else if (kwPlans.length >= 2 && matchedCount > 0) {
+        nearScored.push({ file: f, score: softScore, matchReason });
       }
     }
 
@@ -1789,13 +1768,10 @@
 
     let finalItems = scored.slice(0, 220);
     let isFallback = false;
-    if (!finalItems.length && nearScored.length) {
+    if (!finalItems.length && kwPlans.length >= 2 && nearScored.length) {
       nearScored.sort((a, b) => b.score - a.score || ((b.file._ts || 0) - (a.file._ts || 0)));
-      const positiveNear = nearScored.filter(x => x.score > 0);
-      if (positiveNear.length) {
-        finalItems = positiveNear.slice(0, 24);
-        isFallback = true;
-      }
+      finalItems = nearScored.slice(0, 40);
+      isFallback = true;
     }
 
     // Native SQLite FTS4/FTS5 Disk Search (queries all 50,000+ phone files beyond RAM window with semantic synonyms)

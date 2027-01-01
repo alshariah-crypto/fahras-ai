@@ -68,7 +68,7 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
 public class MainActivity extends Activity {
-    private static final int APK_BUILD_CODE = 83;
+    private static final int APK_BUILD_CODE = 84;
     private static final int REQ_FILE_CHOOSER = 1001;
     private static final int REQ_VOICE = 1002;
     private static final int REQ_PERMS = 1003;
@@ -925,7 +925,7 @@ public class MainActivity extends Activity {
                     if ((float) darkPx / samples > 0.55f) {
                         aiTags.put("ليل"); aiTags.put("ظلام"); aiTags.put("night"); aiTags.put("dark");
                     }
-                    if ((float) metalAsphaltLower / samples > 0.18f && (float) strongBottomEdges / samples > 0.03f && (float) greenPx / samples < 0.15f) {
+                    if ((float) metalAsphaltLower / samples > 0.24f && (float) strongBottomEdges / samples > 0.045f && (float) greenPx / samples < 0.15f) {
                         aiTags.put("سيارة"); aiTags.put("سياره"); aiTags.put("مركبة"); aiTags.put("مركبه"); aiTags.put("موتر"); aiTags.put("car"); aiTags.put("vehicle"); aiTags.put("auto");
                     }
                     if ((float) centerWarmFood / samples > 0.16f && (float) warmPx / samples < 0.30f) {

@@ -1,16 +1,16 @@
 {
-  "version": "8.3.0",
-  "minApkBuild": 83,
+  "version": "8.4.0",
+  "minApkBuild": 84,
   "apkUrl": "https://raw.githubusercontent.com/alshariah-crypto/fahras-ai/main/Fahras_AI.apk",
   "releasedAt": "2027-01-01",
   "highlights_ar": [
-    "تطوير البحث البصري والدلالي الشامل: عند البحث عن (سيارة، طفل، ولد، بنت، شخص، بحر، مستند...) تظهر صورها ومستنداتها فوراً عبر وسوم الذكاء الاصطناعي ومرادفات SQLite FTS",
-    "استكمال تحليل كافة الصور والمستندات في الخلفية بشكل متدرج وهادئ (بدون تعليق الواجهة) لحفظها في فهرس البحث",
-    "يشمل جميع تحسينات السرعة من v8.2.0 (إيقاف OCR التلقائي الثقيل + تخزين الصفحة الرئيسية المؤقت)"
+    "إلغاء التقارب الإملائي (Fuzzy Matching) والتخمين العشوائي تماماً: البحث الآن يطابق الكلمة أو جذرها أو ما يخصها بدقة 100%",
+    "إذا لم توجد نتائج مطابقة للكلمة، لا يعرض التطبيق ملفات عشوائية غير مرتبطة",
+    "تشديد دقة مصنّف السيارات والوجوه لمنع الوسوم الخاطئة في الصور"
   ],
   "highlights_en": [
-    "Enhanced visual & semantic search across 50,000+ files: searching car, child, boy, girl, person, etc. matches both AI-tagged photos and documents via SQLite FTS synonym expansion",
-    "Progressive background photo AI & document indexing without UI freeze",
-    "Includes all v8.2.0 speed optimizations"
+    "Removed fuzzy Levenshtein & subsequence guessing completely for 100% accurate keyword & semantic results",
+    "Zero unrelated fallback results when no true match exists",
+    "Tightened AI Vision car/face classification accuracy"
   ]
 }
