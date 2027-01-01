@@ -69,7 +69,7 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
 public class MainActivity extends Activity {
-    private static final int APK_BUILD_CODE = 86;
+    private static final int APK_BUILD_CODE = 90;
     private static final int REQ_FILE_CHOOSER = 1001;
     private static final int REQ_VOICE = 1002;
     private static final int REQ_PERMS = 1003;
@@ -887,32 +887,57 @@ public class MainActivity extends Activity {
                 mmr.setDataSource(path);
                 String loc = mmr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_LOCATION);
                 if (loc != null && loc.length() >= 6) {
-                    // Format like +25.2048+055.2708/
                     java.util.regex.Matcher m = java.util.regex.Pattern.compile("([+-]\\d+\\.\\d+)([+-]\\d+\\.\\d+)").matcher(loc);
                     if (m.find()) {
                         res.put("lat", Double.parseDouble(m.group(1)));
                         res.put("lng", Double.parseDouble(m.group(2)));
                     }
                 }
-                Bitmap raw = mmr.getFrameAtTime(1000000L, MediaMetadataRetriever.OPTION_CLOSEST_SYNC);
-                if (raw == null) raw = mmr.getFrameAtTime(0L);
-                if (raw != null) {
+                long durMs = 0L;
+                try {
+                    String dStr = mmr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION);
+                    if (dStr != null) durMs = Long.parseLong(dStr);
+                } catch (Exception ignored) {}
+
+                long[] frameTimesUs = (durMs > 6000L)
+                        ? new long[]{1000000L, (durMs * 1000L) / 2L, (durMs * 1000L * 4L) / 5L}
+                        : new long[]{500000L};
+
+                java.util.LinkedHashSet<String> mergedTags = new java.util.LinkedHashSet<>();
+                JSONArray mergedFaces = new JSONArray();
+                for (long tUs : frameTimesUs) {
+                    Bitmap raw = mmr.getFrameAtTime(tUs, MediaMetadataRetriever.OPTION_CLOSEST_SYNC);
+                    if (raw == null && tUs == frameTimesUs[0]) raw = mmr.getFrameAtTime(0L);
+                    if (raw == null) continue;
                     int w = raw.getWidth();
                     int h = raw.getHeight();
                     Bitmap scaled = raw;
                     int maxD = Math.max(w, h);
-                    if (maxD > 420) {
-                        float sc = 420f / maxD;
+                    if (maxD > 360) {
+                        float sc = 360f / maxD;
                         scaled = Bitmap.createScaledBitmap(raw, Math.max(2, Math.round(w * sc)), Math.max(2, Math.round(h * sc)), true);
                     }
                     Bitmap rgb565 = scaled.getConfig() == Bitmap.Config.RGB_565 ? scaled : scaled.copy(Bitmap.Config.RGB_565, false);
                     if (rgb565 != null) {
-                        analyzeBitmapAi(rgb565, res, false);
+                        JSONObject fRes = new JSONObject();
+                        analyzeBitmapAi(rgb565, fRes, false);
+                        JSONArray ft = fRes.optJSONArray("aiTags");
+                        if (ft != null) {
+                            for (int i = 0; i < ft.length(); i++) mergedTags.add(ft.optString(i));
+                        }
+                        JSONArray ff = fRes.optJSONArray("faces");
+                        if (ff != null && mergedFaces.length() < 5) {
+                            for (int i = 0; i < ff.length() && mergedFaces.length() < 5; i++) mergedFaces.put(ff.optJSONObject(i));
+                        }
                         if (rgb565 != scaled) rgb565.recycle();
                     }
                     if (scaled != raw) scaled.recycle();
                     raw.recycle();
                 }
+                JSONArray finalTags = new JSONArray();
+                for (String tg : mergedTags) if (tg != null && !tg.isEmpty()) finalTags.put(tg);
+                res.put("aiTags", finalTags);
+                res.put("faces", mergedFaces);
             } catch (Exception ignored) {
             } finally {
                 try { mmr.release(); } catch (Exception ignored) {}
@@ -972,28 +997,36 @@ public class MainActivity extends Activity {
                 res.put("isDocPhoto", isDocPhoto);
                 res.put("isNoteOrCard", isNoteOrCard);
 
-                JSONArray aiTags = new JSONArray();
+                java.util.LinkedHashSet<String> tagSet = new java.util.LinkedHashSet<>();
                 if (isDocPhoto) {
-                    aiTags.put("مستند"); aiTags.put("وثيقة"); aiTags.put("وثيقه"); aiTags.put("ورقة"); aiTags.put("ورقه"); aiTags.put("document"); aiTags.put("paper");
+                    tagSet.add("مستند"); tagSet.add("وثيقة"); tagSet.add("وثيقه"); tagSet.add("ورقة"); tagSet.add("ورقه"); tagSet.add("document"); tagSet.add("paper");
                 } else if (samples > 0) {
                     if ((float) bluePx / samples > 0.22f || (float) topBlue / samples > 0.14f) {
-                        aiTags.put("بحر"); aiTags.put("سماء"); aiTags.put("شاطئ"); aiTags.put("sea"); aiTags.put("sky"); aiTags.put("beach"); aiTags.put("blue");
+                        tagSet.add("بحر"); tagSet.add("سماء"); tagSet.add("شاطئ"); tagSet.add("sea"); tagSet.add("sky"); tagSet.add("beach"); tagSet.add("blue");
                     }
                     if ((float) greenPx / samples > 0.20f) {
-                        aiTags.put("طبيعة"); aiTags.put("طبيعه"); aiTags.put("اشجار"); aiTags.put("حديقة"); aiTags.put("nature"); aiTags.put("trees"); aiTags.put("green");
+                        tagSet.add("طبيعة"); tagSet.add("طبيعه"); tagSet.add("اشجار"); tagSet.add("حديقة"); tagSet.add("nature"); tagSet.add("trees"); tagSet.add("green");
                     }
                     if ((float) warmPx / samples > 0.24f) {
-                        aiTags.put("غروب"); aiTags.put("صحراء"); aiTags.put("رمل"); aiTags.put("sunset"); aiTags.put("desert");
+                        tagSet.add("غروب"); tagSet.add("صحراء"); tagSet.add("رمل"); tagSet.add("sunset"); tagSet.add("desert");
                     }
                     if ((float) darkPx / samples > 0.55f) {
-                        aiTags.put("ليل"); aiTags.put("ظلام"); aiTags.put("night"); aiTags.put("dark");
+                        tagSet.add("ليل"); tagSet.add("ظلام"); tagSet.add("night"); tagSet.add("dark");
                     }
                     if ((float) metalAsphaltLower / samples > 0.24f && (float) strongBottomEdges / samples > 0.045f && (float) greenPx / samples < 0.15f) {
-                        aiTags.put("سيارة"); aiTags.put("سياره"); aiTags.put("مركبة"); aiTags.put("مركبه"); aiTags.put("موتر"); aiTags.put("car"); aiTags.put("vehicle"); aiTags.put("auto");
+                        tagSet.add("سيارة"); tagSet.add("سياره"); tagSet.add("مركبة"); tagSet.add("مركبه"); tagSet.add("موتر"); tagSet.add("car"); tagSet.add("vehicle"); tagSet.add("auto");
                     }
                     if ((float) centerWarmFood / samples > 0.16f && (float) warmPx / samples < 0.30f) {
-                        aiTags.put("طعام"); aiTags.put("وجبة"); aiTags.put("وجبه"); aiTags.put("اكل"); aiTags.put("food"); aiTags.put("meal");
+                        tagSet.add("طعام"); tagSet.add("وجبة"); tagSet.add("وجبه"); tagSet.add("اكل"); tagSet.add("food"); tagSet.add("meal");
                     }
+                }
+
+                // Neural TensorFlow Lite MobileNet Classification (1,001 Real-World Objects Offline)
+                if (!isDocPhoto) {
+                    try {
+                        List<String> nnTags = FahrasVisionAI.getInstance(MainActivity.this).classifyBitmap(bmp);
+                        tagSet.addAll(nnTags);
+                    } catch (Throwable ignored) {}
                 }
 
                 // 3. Offline On-Device Face Detection
@@ -1039,11 +1072,13 @@ public class MainActivity extends Activity {
                     facesArr.put(fObj);
                 }
                 if (facesArr.length() > 0 && !isDocPhoto) {
-                    aiTags.put("شخص"); aiTags.put("وجه"); aiTags.put("انسان");
-                    aiTags.put("طفل"); aiTags.put("ولد"); aiTags.put("بنت");
-                    aiTags.put("عائلة"); aiTags.put("عائله");
-                    aiTags.put("person"); aiTags.put("face"); aiTags.put("child"); aiTags.put("boy"); aiTags.put("girl"); aiTags.put("family");
+                    tagSet.add("شخص"); tagSet.add("وجه"); tagSet.add("انسان");
+                    tagSet.add("طفل"); tagSet.add("ولد"); tagSet.add("بنت");
+                    tagSet.add("عائلة"); tagSet.add("عائله");
+                    tagSet.add("person"); tagSet.add("face"); tagSet.add("child"); tagSet.add("boy"); tagSet.add("girl"); tagSet.add("family");
                 }
+                JSONArray aiTags = new JSONArray();
+                for (String t : tagSet) if (t != null && !t.isEmpty()) aiTags.put(t);
                 res.put("faces", facesArr);
                 res.put("aiTags", aiTags);
 

@@ -1,16 +1,16 @@
 {
-  "version": "8.6.0",
-  "minApkBuild": 86,
+  "version": "9.0.0",
+  "minApkBuild": 90,
   "apkUrl": "https://raw.githubusercontent.com/alshariah-crypto/fahras-ai/main/Fahras_AI.apk",
   "releasedAt": "2027-01-01",
   "highlights_ar": [
-    "تطبيع عربي متكامل داخل SQLite FTS (حذف أل التعريف والتشكيل وتوحيد أ/إ/آ و ة/ه) لنتائج أدق وأشمل",
-    "استعلام SQLite متوازن يضمن ظهور الصور والفيديوهات والمستندات معاً وعدم طغيان نوع على آخر",
-    "فهرسة ذكاء اصطناعي شاملة لكامل أرشيف الهاتف (+50,000 صورة وفيديو في SQLite) والتحقق الدقيق من البحث متعدد الكلمات"
+    "دمج شبكة عصبية للذكاء الاصطناعي (TensorFlow Lite + MobileNet) أوفلاين على الهاتف للتعرف على +1000 عنصر ومشهد (سيارات، طائرات، حيوانات، طعام، أشخاص، مستندات، أجهزة...) بالعربية والإنجليزية",
+    "تحليل 3 إطارات متباعدة من كل فيديو (البداية، المنتصف، النهاية) لاكتشاف الأشخاص والأشياء في كامل الفيديو",
+    "قراءة تلقائية خفيفة جداً لنصوص الأوراق المصوّرة والهويات والملكية (دفعتين فقط مع تحرير فوري للذاكرة)"
   ],
   "highlights_en": [
-    "Full Arabic normalization inside SQLite FTS (al- prefix, alef, teh marbuta, separators) for higher accuracy",
-    "Balanced UNION SQLite FTS query ensuring Photos, Videos, and Documents always surface together",
-    "Background AI Vision tagging extended to all 50,000+ SQLite media files + strict multi-word verification"
+    "Bundled offline Neural TensorFlow Lite MobileNet (1,001 classes) with Arabic & English semantic tagging",
+    "3-Frame Video AI Vision sampling (start, middle, end) for comprehensive video search",
+    "Ultra-lightweight background OCR micro-batches (2 doc-photos) with instant RAM release"
   ]
 }
