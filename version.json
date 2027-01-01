@@ -1,16 +1,16 @@
 {
-  "version": "8.2.0",
-  "minApkBuild": 82,
+  "version": "8.3.0",
+  "minApkBuild": 83,
   "apkUrl": "https://raw.githubusercontent.com/alshariah-crypto/fahras-ai/main/Fahras_AI.apk",
   "releasedAt": "2027-01-01",
   "highlights_ar": [
-    "إيقاف محرك Tesseract OCR التلقائي في الخلفية افتراضياً لتوفير +45MB من الذاكرة ومنع بطء الأجهزة، مع زر تحكم فوري في القائمة الجانبية (ويعمل يدوياً عند الطلب)",
-    "تخزين مؤقت ذكي لحسابات الصفحة الرئيسية (_homeHtmlCache) لتصبح العودة والتنقل فوريين (< 1ms) بدون إعادة حساب المجلدات والتصنيفات",
-    "تحديث مستمر مع محرك SQLite WAL والخيوط الخلفية غير الحاجزة من v8.1.0"
+    "تطوير البحث البصري والدلالي الشامل: عند البحث عن (سيارة، طفل، ولد، بنت، شخص، بحر، مستند...) تظهر صورها ومستنداتها فوراً عبر وسوم الذكاء الاصطناعي ومرادفات SQLite FTS",
+    "استكمال تحليل كافة الصور والمستندات في الخلفية بشكل متدرج وهادئ (بدون تعليق الواجهة) لحفظها في فهرس البحث",
+    "يشمل جميع تحسينات السرعة من v8.2.0 (إيقاف OCR التلقائي الثقيل + تخزين الصفحة الرئيسية المؤقت)"
   ],
   "highlights_en": [
-    "Background Auto-OCR paused by default to save 45MB+ RAM & boost speed (toggleable in drawer; manual OCR always ready)",
-    "Memoized Home Dashboard render cache (_homeHtmlCache) for instant <1ms navigation",
-    "Built on v8.1.0 non-blocking Async Bridge + MediaStore fast scan + SQLite WAL"
+    "Enhanced visual & semantic search across 50,000+ files: searching car, child, boy, girl, person, etc. matches both AI-tagged photos and documents via SQLite FTS synonym expansion",
+    "Progressive background photo AI & document indexing without UI freeze",
+    "Includes all v8.2.0 speed optimizations"
   ]
 }

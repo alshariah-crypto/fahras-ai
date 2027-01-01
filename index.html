@@ -944,7 +944,7 @@
 (() => {
   'use strict';
 
-  const APP_VERSION = '8.2.0';
+  const APP_VERSION = '8.3.0';
   const GITHUB_VERSION_URL = 'https://raw.githubusercontent.com/alshariah-crypto/fahras-ai/main/version.json';
   const GITHUB_INDEX_URL = 'https://raw.githubusercontent.com/alshariah-crypto/fahras-ai/main/index.html';
   const GITHUB_APK_URL = 'https://raw.githubusercontent.com/alshariah-crypto/fahras-ai/main/Fahras_AI.apk';
@@ -1798,11 +1798,21 @@
       }
     }
 
-    // Native SQLite FTS4/FTS5 Disk Search (queries all 50,000+ phone files beyond RAM window)
+    // Native SQLite FTS4/FTS5 Disk Search (queries all 50,000+ phone files beyond RAM window with semantic synonyms)
     if (isNativeApk && window.AndroidBridge.querySqliteFiles && (keywords.length || rawTokens.length)) {
       try {
-        const ftsQ = (keywords.length ? keywords : rawTokens).slice(0, 5).join(' ');
-        const sqlRows = JSON.parse(window.AndroidBridge.querySqliteFiles(ftsQ, 120) || '[]');
+        const ftsSet = new Set();
+        for (const p of kwPlans) {
+          if (p.kw) ftsSet.add(p.kw);
+          if (p.stem && p.stem.length >= 2) ftsSet.add(p.stem);
+          for (const ex of (p.expanded || [])) {
+            if (ftsSet.size >= 18) break;
+            if (ex && ex.length >= 2) ftsSet.add(ex);
+          }
+        }
+        if (!ftsSet.size) for (const rt of rawTokens.slice(0, 5)) ftsSet.add(rt);
+        const ftsQ = Array.from(ftsSet).slice(0, 18).join(' ');
+        const sqlRows = JSON.parse(window.AndroidBridge.querySqliteFiles(ftsQ, 160) || '[]');
         if (Array.isArray(sqlRows) && sqlRows.length) {
           const seenPaths = new Set(finalItems.map(x => x.file.nativePath).filter(Boolean));
           const inRamByPath = new Map();
@@ -2763,6 +2773,8 @@
     setBgJob('');
     rebuildInvertedIndex();
     render();
+    const hasMorePhotos = files.some(f => !f.trashed && !f.vault && !f.isSample && f.type === 'photo' && f.nativePath && !f.visualChecked);
+    if (hasMorePhotos) setTimeout(() => processNativePhotoAiQueue(), 1600);
     processOcrBackgroundQueue(false, 10);
   }
 
@@ -2811,8 +2823,8 @@
           }
         } catch (_) {}
       }
-      // Scanned Image-Only PDF Fallback: if PDF has no text layer (< 20 chars), run offline Tesseract OCR on Page 1!
-      if ((!f.ocrText || f.ocrText.trim().length < 20) && !f.pdfOcrTried) {
+      // Scanned Image-Only PDF Fallback: if PDF has no text layer (< 20 chars) and Auto-OCR is enabled, run offline Tesseract OCR on Page 1!
+      if (settings.autoOcr && (!f.ocrText || f.ocrText.trim().length < 20) && !f.pdfOcrTried) {
         f.pdfOcrTried = true;
         try {
           const worker = await getTessWorker();
@@ -2861,7 +2873,7 @@
     const targets = files.filter(f =>
       !f.trashed && !f.vault && !f.isSample && !f.deepIndexed &&
       (f.ext === 'PDF' || OFFICE_XML_EXTS.has(f.ext) || READABLE_TEXT_EXTS.has((f.ext || '').toLowerCase()))
-    ).slice(0, 20);
+    ).slice(0, 10);
     if (!targets.length) return;
     deepQueueRunning = true;
     let updatedCount = 0;
@@ -2877,6 +2889,11 @@
       rebuildInvertedIndex();
       render();
     }
+    const hasMoreDocs = files.some(f =>
+      !f.trashed && !f.vault && !f.isSample && !f.deepIndexed &&
+      (f.ext === 'PDF' || OFFICE_XML_EXTS.has(f.ext) || READABLE_TEXT_EXTS.has((f.ext || '').toLowerCase()))
+    );
+    if (hasMoreDocs) setTimeout(() => processDeepDocIndexQueue(), 1800);
   }
 
   async function auditAndUpgradeExistingFiles(manual = false) {

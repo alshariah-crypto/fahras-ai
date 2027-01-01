@@ -68,7 +68,7 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
 public class MainActivity extends Activity {
-    private static final int APK_BUILD_CODE = 82;
+    private static final int APK_BUILD_CODE = 83;
     private static final int REQ_FILE_CHOOSER = 1001;
     private static final int REQ_VOICE = 1002;
     private static final int REQ_PERMS = 1003;
@@ -911,25 +911,25 @@ public class MainActivity extends Activity {
 
                 JSONArray aiTags = new JSONArray();
                 if (isDocPhoto) {
-                    aiTags.put("مستند"); aiTags.put("document"); aiTags.put("paper");
+                    aiTags.put("مستند"); aiTags.put("وثيقة"); aiTags.put("وثيقه"); aiTags.put("ورقة"); aiTags.put("ورقه"); aiTags.put("document"); aiTags.put("paper");
                 } else if (samples > 0) {
                     if ((float) bluePx / samples > 0.22f || (float) topBlue / samples > 0.14f) {
-                        aiTags.put("بحر"); aiTags.put("سماء"); aiTags.put("sea"); aiTags.put("sky"); aiTags.put("blue");
+                        aiTags.put("بحر"); aiTags.put("سماء"); aiTags.put("شاطئ"); aiTags.put("sea"); aiTags.put("sky"); aiTags.put("beach"); aiTags.put("blue");
                     }
                     if ((float) greenPx / samples > 0.20f) {
-                        aiTags.put("طبيعة"); aiTags.put("اشجار"); aiTags.put("nature"); aiTags.put("green");
+                        aiTags.put("طبيعة"); aiTags.put("طبيعه"); aiTags.put("اشجار"); aiTags.put("حديقة"); aiTags.put("nature"); aiTags.put("trees"); aiTags.put("green");
                     }
                     if ((float) warmPx / samples > 0.24f) {
-                        aiTags.put("غروب"); aiTags.put("صحراء"); aiTags.put("sunset"); aiTags.put("desert");
+                        aiTags.put("غروب"); aiTags.put("صحراء"); aiTags.put("رمل"); aiTags.put("sunset"); aiTags.put("desert");
                     }
                     if ((float) darkPx / samples > 0.55f) {
-                        aiTags.put("ليل"); aiTags.put("night"); aiTags.put("dark");
+                        aiTags.put("ليل"); aiTags.put("ظلام"); aiTags.put("night"); aiTags.put("dark");
                     }
                     if ((float) metalAsphaltLower / samples > 0.18f && (float) strongBottomEdges / samples > 0.03f && (float) greenPx / samples < 0.15f) {
-                        aiTags.put("سياره"); aiTags.put("مركبه"); aiTags.put("car"); aiTags.put("vehicle");
+                        aiTags.put("سيارة"); aiTags.put("سياره"); aiTags.put("مركبة"); aiTags.put("مركبه"); aiTags.put("موتر"); aiTags.put("car"); aiTags.put("vehicle"); aiTags.put("auto");
                     }
                     if ((float) centerWarmFood / samples > 0.16f && (float) warmPx / samples < 0.30f) {
-                        aiTags.put("طعام"); aiTags.put("وجبه"); aiTags.put("food"); aiTags.put("meal");
+                        aiTags.put("طعام"); aiTags.put("وجبة"); aiTags.put("وجبه"); aiTags.put("اكل"); aiTags.put("food"); aiTags.put("meal");
                     }
                 }
 
@@ -976,10 +976,10 @@ public class MainActivity extends Activity {
                     facesArr.put(fObj);
                 }
                 if (facesArr.length() > 0 && !isDocPhoto) {
-                    aiTags.put("شخص"); aiTags.put("وجه"); aiTags.put("person"); aiTags.put("face");
-                    if (facesArr.length() >= 3) {
-                        aiTags.put("عائله"); aiTags.put("family");
-                    }
+                    aiTags.put("شخص"); aiTags.put("وجه"); aiTags.put("انسان");
+                    aiTags.put("طفل"); aiTags.put("ولد"); aiTags.put("بنت");
+                    aiTags.put("عائلة"); aiTags.put("عائله");
+                    aiTags.put("person"); aiTags.put("face"); aiTags.put("child"); aiTags.put("boy"); aiTags.put("girl"); aiTags.put("family");
                 }
                 res.put("faces", facesArr);
                 res.put("aiTags", aiTags);
