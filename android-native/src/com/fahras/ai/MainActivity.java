@@ -69,7 +69,7 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
 public class MainActivity extends Activity {
-    private static final int APK_BUILD_CODE = 85;
+    private static final int APK_BUILD_CODE = 86;
     private static final int REQ_FILE_CHOOSER = 1001;
     private static final int REQ_VOICE = 1002;
     private static final int REQ_PERMS = 1003;
@@ -737,6 +737,12 @@ public class MainActivity extends Activity {
         public int getSqliteTotalCount() {
             if (nativeDb == null) return 0;
             return nativeDb.getTotalCount();
+        }
+
+        @JavascriptInterface
+        public String getUninspectedSqliteMedia(int limit) {
+            if (nativeDb == null) return "[]";
+            return nativeDb.getUninspectedMedia(limit);
         }
 
         @JavascriptInterface

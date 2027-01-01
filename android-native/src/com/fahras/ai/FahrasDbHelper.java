@@ -131,9 +131,10 @@ public class FahrasDbHelper extends SQLiteOpenHelper {
                     insFile.bindString(9, it.type + " " + it.ext.toLowerCase());
                     insFile.executeInsert();
                     if (insFts != null) {
+                        String rawBody = it.name + " " + it.folder + " " + it.ext + " " + it.type;
                         insFts.clearBindings();
                         insFts.bindString(1, id);
-                        insFts.bindString(2, it.name + " " + it.folder + " " + it.ext + " " + it.type);
+                        insFts.bindString(2, rawBody + " " + normalizeArabicForFts(rawBody));
                         insFts.executeInsert();
                     }
                     added++;
@@ -174,6 +175,30 @@ public class FahrasDbHelper extends SQLiteOpenHelper {
         return summary;
     }
 
+    public static String normalizeArabicForFts(String input) {
+        if (input == null || input.isEmpty()) return "";
+        String s = input
+                .replaceAll("[\\u064B-\\u065F\\u0670\\u0640]", "")
+                .replace('\u0623', '\u0627')
+                .replace('\u0625', '\u0627')
+                .replace('\u0622', '\u0627')
+                .replace('\u0629', '\u0647')
+                .replace('\u0649', '\u064A')
+                .replace('_', ' ')
+                .replace('-', ' ')
+                .replace('.', ' ')
+                .replace('/', ' ');
+        StringBuilder sb = new StringBuilder(s.length() + 32);
+        sb.append(s);
+        String[] words = s.split("\\s+");
+        for (String w : words) {
+            if (w.length() > 3 && w.startsWith("\u0627\u0644")) {
+                sb.append(' ').append(w.substring(2));
+            }
+        }
+        return sb.toString();
+    }
+
     private void upsertFtsRow(SQLiteDatabase db, String id, String body) {
         if ("none".equals(ftsTableType)) return;
         try {
@@ -203,8 +228,8 @@ public class FahrasDbHelper extends SQLiteOpenHelper {
                 if (category != null) cv.put("category", category);
                 if (visualChecked >= 0) cv.put("visual_checked", visualChecked);
                 db.update("files", cv, "id = ?", new String[]{id});
-                String body = (name + " " + folder + " " + ext + " " + (aiTags != null ? aiTags : "") + " " + (city != null ? city : "") + " " + (ocrText != null ? ocrText : "")).trim();
-                upsertFtsRow(db, id, body);
+                String rawBody = (name + " " + folder + " " + ext + " " + (aiTags != null ? aiTags : "") + " " + (city != null ? city : "") + " " + (ocrText != null ? ocrText : "")).trim();
+                upsertFtsRow(db, id, rawBody + " " + normalizeArabicForFts(rawBody));
             }
         } catch (Exception ignored) {
         } finally {
@@ -219,11 +244,12 @@ public class FahrasDbHelper extends SQLiteOpenHelper {
         try {
             String q = queryText == null ? "" : queryText.trim();
             int safeLimit = Math.max(1, Math.min(limit <= 0 ? 150 : limit, 500));
+            int halfLimit = Math.max(40, safeLimit / 2);
             if (q.isEmpty()) {
                 c = db.rawQuery("SELECT path, name, folder, type, ext, size, mtime, ocr_text, ai_tags, city, category FROM files WHERE trashed = 0 AND vault = 0 ORDER BY mtime DESC LIMIT ?",
                         new String[]{String.valueOf(safeLimit)});
             } else {
-                String safeFts = q.replaceAll("[\"'*():^]", " ").trim();
+                String safeFts = normalizeArabicForFts(q).replaceAll("[\"'*():^]", " ").trim();
                 String[] parts = safeFts.split("\\s+");
                 StringBuilder ftsExpr = new StringBuilder();
                 for (String p : parts) {
@@ -233,11 +259,17 @@ public class FahrasDbHelper extends SQLiteOpenHelper {
                 }
                 if (ftsExpr.length() > 0 && !"none".equals(ftsTableType)) {
                     try {
+                        String matchQ = ftsExpr.toString();
+                        String limStr = String.valueOf(halfLimit);
                         c = db.rawQuery(
-                                "SELECT f.path, f.name, f.folder, f.type, f.ext, f.size, f.mtime, f.ocr_text, f.ai_tags, f.city, f.category " +
+                                "SELECT * FROM (SELECT f.path, f.name, f.folder, f.type, f.ext, f.size, f.mtime, f.ocr_text, f.ai_tags, f.city, f.category " +
                                 "FROM files f INNER JOIN files_fts t ON f.id = t.id " +
-                                "WHERE f.trashed = 0 AND f.vault = 0 AND files_fts MATCH ? ORDER BY f.mtime DESC LIMIT ?",
-                                new String[]{ftsExpr.toString(), String.valueOf(safeLimit)});
+                                "WHERE f.trashed = 0 AND f.vault = 0 AND f.type IN ('photo','video') AND files_fts MATCH ? ORDER BY f.mtime DESC LIMIT ?) " +
+                                "UNION ALL " +
+                                "SELECT * FROM (SELECT f.path, f.name, f.folder, f.type, f.ext, f.size, f.mtime, f.ocr_text, f.ai_tags, f.city, f.category " +
+                                "FROM files f INNER JOIN files_fts t ON f.id = t.id " +
+                                "WHERE f.trashed = 0 AND f.vault = 0 AND f.type NOT IN ('photo','video') AND files_fts MATCH ? ORDER BY f.mtime DESC LIMIT ?)",
+                                new String[]{matchQ, limStr, matchQ, limStr});
                     } catch (Exception e) {
                         c = null;
                     }
@@ -264,6 +296,35 @@ public class FahrasDbHelper extends SQLiteOpenHelper {
                 o.put("aiTags", c.getString(8));
                 o.put("city", c.getString(9));
                 o.put("category", c.getString(10));
+                arr.put(o);
+            }
+        } catch (Exception ignored) {
+        } finally {
+            if (c != null) c.close();
+        }
+        return arr.toString();
+    }
+
+    public String getUninspectedMedia(int limit) {
+        JSONArray arr = new JSONArray();
+        SQLiteDatabase db = getReadableDatabase();
+        Cursor c = null;
+        try {
+            int safeLimit = Math.max(1, Math.min(limit <= 0 ? 16 : limit, 50));
+            c = db.rawQuery(
+                    "SELECT path, name, folder, type, ext, size, mtime FROM files " +
+                    "WHERE trashed = 0 AND vault = 0 AND visual_checked = 0 AND type IN ('photo','video') " +
+                    "ORDER BY mtime DESC LIMIT ?",
+                    new String[]{String.valueOf(safeLimit)});
+            while (c.moveToNext()) {
+                JSONObject o = new JSONObject();
+                o.put("path", c.getString(0));
+                o.put("name", c.getString(1));
+                o.put("folder", c.getString(2));
+                o.put("type", c.getString(3));
+                o.put("ext", c.getString(4));
+                o.put("size", c.getLong(5));
+                o.put("mtime", c.getLong(6));
                 arr.put(o);
             }
         } catch (Exception ignored) {
