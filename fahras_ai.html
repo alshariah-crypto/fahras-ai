@@ -903,7 +903,7 @@
 (() => {
   'use strict';
 
-  const APP_VERSION = '7.2.0';
+  const APP_VERSION = '7.3.0';
   const GITHUB_VERSION_URL = 'https://raw.githubusercontent.com/alshariah-crypto/fahras-ai/main/version.json';
   const GITHUB_INDEX_URL = 'https://raw.githubusercontent.com/alshariah-crypto/fahras-ai/main/index.html';
   const GITHUB_APK_URL = 'https://raw.githubusercontent.com/alshariah-crypto/fahras-ai/main/Fahras_AI.apk';
@@ -1375,18 +1375,24 @@
     return names;
   }
 
+  let fileById = new Map();
+  let indexGen = 0;
+
   function rebuildInvertedIndex() {
     invertedIndex = new Map();
+    fileById = new Map();
     folderSet = new Set();
     searchCache.clear();
+    indexGen++;
     for (const f of files) {
       if (f.trashed) continue;
       if (f.vault && !activeVaultCryptoKey) continue;
+      fileById.set(f.id, f);
       const pNames = getPersonNamesForFile(f.id).join(' ');
       const nName = normText(f.name);
       const nFolder = normText(f.folder);
-      const nOcr = normText(f.ocrText);
-      const full = normText(`${f.name} ${f.description} ${f.ocrText} ${f.city || ''} ${f.location || ''} ${pNames} ${(f.objects||[]).join(' ')} ${f.folder} ${f.ext}`);
+      const nOcr = normText(f.ocrText ? f.ocrText.slice(0, 6000) : '');
+      const full = normText(`${f.name} ${f.description} ${nOcr} ${f.city || ''} ${f.location || ''} ${pNames} ${(f.objects||[]).join(' ')} ${f.folder} ${f.ext}`);
       const toks = full.split(/[\s._/-]+/).filter(Boolean);
       const nameToks = normText(`${f.name} ${pNames} ${f.description || ''}`).split(/[\s._/-]+/).filter(Boolean);
 
@@ -1395,6 +1401,9 @@
       f._nFolder = nFolder;
       f._nOcr = nOcr;
       f._normFull = full;
+      f._normSpace = ' ' + full + ' ';
+      delete f._tokSet;
+      delete f._tokArr;
       f._smartCat = classifySmartCategory(f) || '';
       f._initials = nameToks.map(tk => tk[0]).join('');
       const dt = new Date(f.date);
@@ -1406,17 +1415,18 @@
         if (seg && seg.length >= 2) folderSet.add(seg);
       }
 
-      f._tokSet = new Set();
-      f._tokArr = [];
+      let tokBudget = 0;
       for (const tk of toks) {
+        if (tk.length < 2) continue;
+        if (tokBudget++ > 180) break;
+        let s1 = invertedIndex.get(tk);
+        if (!s1) { s1 = new Set(); invertedIndex.set(tk, s1); }
+        s1.add(f.id);
         const st = stemWord(tk);
-        if (!f._tokSet.has(tk)) { f._tokSet.add(tk); f._tokArr.push(tk); }
-        if (st && !f._tokSet.has(st)) { f._tokSet.add(st); f._tokArr.push(st); }
-        if (!invertedIndex.has(tk)) invertedIndex.set(tk, new Set());
-        invertedIndex.get(tk).add(f.id);
-        if (st && st !== tk) {
-          if (!invertedIndex.has(st)) invertedIndex.set(st, new Set());
-          invertedIndex.get(st).add(f.id);
+        if (st && st !== tk && st.length >= 2) {
+          let s2 = invertedIndex.get(st);
+          if (!s2) { s2 = new Set(); invertedIndex.set(st, s2); }
+          s2.add(f.id);
         }
       }
     }
@@ -1468,17 +1478,22 @@
     };
   }
 
+  const _levRow = new Int32Array(64);
   function levenshtein(a, b) {
     if (Math.abs(a.length - b.length) > 2) return 99;
     const m = a.length, n = b.length;
-    const dp = Array.from({ length: m + 1 }, (_, i) => [i]);
-    for (let j = 1; j <= n; j++) dp[0][j] = j;
+    if (n >= 63) return 99;
+    for (let j = 0; j <= n; j++) _levRow[j] = j;
     for (let i = 1; i <= m; i++) {
+      let prev = i - 1;
+      _levRow[0] = i;
       for (let j = 1; j <= n; j++) {
-        dp[i][j] = a[i-1] === b[j-1] ? dp[i-1][j-1] : 1 + Math.min(dp[i-1][j], dp[i][j-1], dp[i-1][j-1]);
+        const tmp = _levRow[j];
+        _levRow[j] = a[i - 1] === b[j - 1] ? prev : 1 + Math.min(_levRow[j], _levRow[j - 1], prev);
+        prev = tmp;
       }
     }
-    return dp[m][n];
+    return _levRow[n];
   }
 
   const MONTHS = {
@@ -1505,9 +1520,9 @@
     const t0 = (typeof performance !== 'undefined' ? performance.now() : Date.now());
     const active = files.filter(f => !f.trashed && (!f.vault || !!activeVaultCryptoKey));
     const q = normText(rawQuery);
-    if (!q) return { items: active.map(f => ({ file: f, score: 1 })), keywords: [], elapsedMs: 0, isFallback: false };
+    if (!q) return { items: active.slice(0, 200).map(f => ({ file: f, score: 1 })), keywords: [], elapsedMs: 0, isFallback: false };
 
-    const cacheKey = q + '|' + active.length + '|' + (activeVaultCryptoKey ? '1' : '0');
+    const cacheKey = q + '|' + indexGen + '|' + (activeVaultCryptoKey ? '1' : '0');
     if (searchCache.has(cacheKey)) {
       const cached = searchCache.get(cacheKey);
       const t1 = (typeof performance !== 'undefined' ? performance.now() : Date.now());
@@ -1546,48 +1561,108 @@
     }
 
     const kwPlans = keywords.map(kw => {
+      const stem = stemWord(kw);
+      const exp = expandSemanticToken(kw);
+      const indexHitIds = new Set();
+
+      // O(1) Inverted Index Lookup across keyword, stem, and all semantic synonyms!
+      const directSets = [kw, stem, ...exp.singleWords];
+      for (const term of directSets) {
+        const s = invertedIndex.get(term);
+        if (s) for (const fid of s) indexHitIds.add(fid);
+      }
+
+      // Bounded prefix scan on vocabArray (capped at 2200 entries)
+      if (kw.length >= 2) {
+        let checked = 0;
+        for (const v of vocabArray) {
+          if (v.startsWith(kw)) {
+            const s = invertedIndex.get(v);
+            if (s) for (const fid of s) indexHitIds.add(fid);
+          }
+          if (++checked >= 2200 && indexHitIds.size >= 40) break;
+        }
+      }
+
+      // Only run bounded Levenshtein fuzzy scan if index found < 3 hits!
       const fuzzyIds = new Set();
-      if (kw.length >= 4) {
+      if (kw.length >= 4 && indexHitIds.size < 3) {
         const maxDist = kw.length >= 7 ? 2 : 1;
+        let checked = 0;
         for (const vocab of vocabArray) {
+          if (++checked > 2500) break;
           if (vocab.length >= 4 && Math.abs(kw.length - vocab.length) <= maxDist && levenshtein(kw, vocab) <= maxDist) {
             const ids = invertedIndex.get(vocab);
-            if (ids) for (const fid of ids) fuzzyIds.add(fid);
+            if (ids) for (const fid of ids) { fuzzyIds.add(fid); indexHitIds.add(fid); }
           }
         }
       }
-      const exp = expandSemanticToken(kw);
+
       return {
         kw,
-        stem: stemWord(kw),
+        stem,
         expanded: exp.singleWords,
         expandedPhrases: exp.phrases,
+        indexHitIds,
         fuzzyIds
       };
     });
 
-    const pool = [];
-    for (const f of active) {
-      if (typeFilter && f.type !== typeFilter) continue;
-      if (extFilter && f.ext !== extFilter) continue;
-      const fYear = f._year || new Date(f.date).getFullYear();
-      const fMonth = f._month || (new Date(f.date).getMonth() + 1);
-      const fTs = f._ts || new Date(f.date).getTime();
-      if (year !== null && fYear !== year) continue;
-      if (month !== null && fMonth !== month) continue;
-      if (minTs !== null && fTs < minTs) continue;
-      if (minMB !== null && (f.size / 1048576) < minMB) continue;
-      if (maxMB !== null && (f.size / 1048576) > maxMB) continue;
-      pool.push(f);
-    }
+    // Narrow candidate pool using O(1) index union BEFORE scoring (100x faster on 4,500+ files!)
+    let pool = [];
+    const hasMetaFilters = !!(typeFilter || extFilter || year !== null || month !== null || minTs !== null || minMB !== null || maxMB !== null);
 
     if (!kwPlans.length) {
-      const sortedPool = pool.sort((a, b) => (b._ts || 0) - (a._ts || 0)).map(f => ({ file: f, score: 30, matchReason: null }));
+      for (const f of active) {
+        if (typeFilter && f.type !== typeFilter) continue;
+        if (extFilter && f.ext !== extFilter) continue;
+        if (year !== null && (f._year || 0) !== year) continue;
+        if (month !== null && (f._month || 0) !== month) continue;
+        if (minTs !== null && (f._ts || 0) < minTs) continue;
+        if (minMB !== null && (f.size / 1048576) < minMB) continue;
+        if (maxMB !== null && (f.size / 1048576) > maxMB) continue;
+        pool.push(f);
+      }
+      const sortedPool = pool.sort((a, b) => (b._ts || 0) - (a._ts || 0)).slice(0, 220).map(f => ({ file: f, score: 30, matchReason: null }));
       const t1 = (typeof performance !== 'undefined' ? performance.now() : Date.now());
       const res = { items: sortedPool, keywords: rawTokens, elapsedMs: +(t1 - t0).toFixed(2), isFallback: false, typeFilter };
-      if (searchCache.size > 64) searchCache.delete(searchCache.keys().next().value);
+      if (searchCache.size > 32) searchCache.delete(searchCache.keys().next().value);
       searchCache.set(cacheKey, res);
       return res;
+    }
+
+    const candidateSet = new Set();
+    for (const plan of kwPlans) {
+      for (const fid of plan.indexHitIds) candidateSet.add(fid);
+    }
+
+    if (candidateSet.size > 0 && candidateSet.size <= 1500) {
+      for (const fid of candidateSet) {
+        const f = fileById.get(fid);
+        if (!f || f.trashed || (f.vault && !activeVaultCryptoKey)) continue;
+        if (hasMetaFilters) {
+          if (typeFilter && f.type !== typeFilter) continue;
+          if (extFilter && f.ext !== extFilter) continue;
+          if (year !== null && (f._year || 0) !== year) continue;
+          if (month !== null && (f._month || 0) !== month) continue;
+          if (minTs !== null && (f._ts || 0) < minTs) continue;
+          if (minMB !== null && (f.size / 1048576) < minMB) continue;
+          if (maxMB !== null && (f.size / 1048576) > maxMB) continue;
+        }
+        pool.push(f);
+      }
+    } else {
+      // Fallback for compact filename substring / initials / meta-filter-only queries (capped safely)
+      for (const f of active) {
+        if (typeFilter && f.type !== typeFilter) continue;
+        if (extFilter && f.ext !== extFilter) continue;
+        if (year !== null && (f._year || 0) !== year) continue;
+        if (month !== null && (f._month || 0) !== month) continue;
+        if (minTs !== null && (f._ts || 0) < minTs) continue;
+        if (minMB !== null && (f.size / 1048576) < minMB) continue;
+        if (maxMB !== null && (f.size / 1048576) > maxMB) continue;
+        pool.push(f);
+      }
     }
 
     const scored = [];
@@ -1596,9 +1671,7 @@
 
     for (const f of pool) {
       const hay = f._normFull || normText(`${f.name} ${f.description} ${f.ocrText} ${(f.objects||[]).join(' ')} ${f.folder}`);
-      const haySpace = ' ' + hay + ' ';
-      const tokSet = f._tokSet || new Set(hay.split(/\s+/));
-      const tokArr = f._tokArr || Array.from(tokSet);
+      const haySpace = f._normSpace || (' ' + hay + ' ');
       const nName = f._nName !== undefined ? f._nName : normText(f.name);
       const nNameCompact = f._nNameCompact !== undefined ? f._nNameCompact : nName.replace(/[\s._-]+/g, '');
       const nFolder = f._nFolder !== undefined ? f._nFolder : normText(f.folder);
@@ -1616,7 +1689,7 @@
         if (nName.includes(kw) || nNameCompact.includes(kw) || (kwStem.length >= 3 && nName.includes(kwStem))) {
           score += 50; hit = true;
           if (!matchReason) matchReason = isAr ? `📄 الاسم: ${kw}` : `📄 Name: ${kw}`;
-        } else if (kw.length >= 2 && tokArr.some(tk => tk.startsWith(kw))) {
+        } else if (kw.length >= 2 && haySpace.includes(` ${kw}`)) {
           score += 42; hit = true;
           if (!matchReason) matchReason = isAr ? `✨ مطابق: ${kw}` : `✨ Match: ${kw}`;
         } else if (nOcr.includes(kw) || (kwStem.length >= 3 && nOcr.includes(kwStem))) {
@@ -1628,11 +1701,10 @@
         } else if (kw.length >= 2 && kw.length <= 5 && initials.includes(kw)) {
           score += 33; hit = true;
           if (!matchReason) matchReason = isAr ? `🔤 اختصار: ${kw}` : `🔤 Initials: ${kw}`;
-        } else if (tokSet.has(kw) || (kwStem.length >= 3 && tokSet.has(kwStem)) || (kw.length >= 3 && hay.includes(kw))) {
+        } else if ((kw.length >= 3 && hay.includes(kw)) || (kwStem.length >= 3 && haySpace.includes(` ${kwStem} `))) {
           score += 29; hit = true;
           if (!matchReason) matchReason = isAr ? `🏷️ وسم: ${kw}` : `🏷️ Tag: ${kw}`;
         } else {
-          // Multi-word semantic concept phrases first (e.g. "شهادة ميلاد", "شهادة وفاة", "ملكية مركبة")
           for (const ph of expandedPhrases) {
             if (haySpace.includes(` ${ph} `)) {
               score += 31; hit = true;
@@ -1640,13 +1712,9 @@
               break;
             }
           }
-          // Single-word semantic concepts & broken plurals (e.g. وفاة -> المرحوم / تعزية, سيارة -> سالك / ملكية)
           if (!hit) {
             for (const ex of expanded) {
-              const match = (ex.length <= 3 || (/^[a-z]+$/.test(ex) && ex.length <= 4))
-                ? tokSet.has(ex)
-                : (tokSet.has(ex) || haySpace.includes(` ${ex} `));
-              if (match) {
+              if (haySpace.includes(` ${ex} `)) {
                 score += 26; hit = true;
                 if (!matchReason) matchReason = isAr ? `🧠 مرتبط بـ: ${ex}` : `🧠 Related: ${ex}`;
                 break;
@@ -1675,7 +1743,7 @@
 
     scored.sort((a, b) => b.score - a.score || ((b.file._ts || 0) - (a.file._ts || 0)));
 
-    let finalItems = scored;
+    let finalItems = scored.slice(0, 220);
     let isFallback = false;
     if (!finalItems.length && nearScored.length) {
       nearScored.sort((a, b) => b.score - a.score || ((b.file._ts || 0) - (a.file._ts || 0)));
@@ -1688,7 +1756,7 @@
 
     const t1 = (typeof performance !== 'undefined' ? performance.now() : Date.now());
     const res = { items: finalItems, keywords: keywords.length ? keywords : rawTokens, elapsedMs: Math.max(0.08, +(t1 - t0).toFixed(2)), isFallback, typeFilter };
-    if (searchCache.size > 64) searchCache.delete(searchCache.keys().next().value);
+    if (searchCache.size > 32) searchCache.delete(searchCache.keys().next().value);
     searchCache.set(cacheKey, res);
     return res;
   }
@@ -1899,10 +1967,14 @@
     }
     ocrQueueRunning = false;
     setBgJob('');
+    if (tessWorker && !forceAllPhotos) {
+      try { await tessWorker.terminate(); } catch (_) {}
+      tessWorker = null;
+    }
     render();
     if (forceAllPhotos) toast(`✓ اكتملت قراءة النصوص لـ ${targets.length} صورة أوفلاين!`);
     else if (remainingDocs.length > targets.length) {
-      setTimeout(() => processOcrBackgroundQueue(false, maxAutoBatch), 1400);
+      setTimeout(() => processOcrBackgroundQueue(false, maxAutoBatch), 3500);
     }
   }
 

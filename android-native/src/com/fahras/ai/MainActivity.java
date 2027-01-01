@@ -64,7 +64,7 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
 public class MainActivity extends Activity {
-    private static final int APK_BUILD_CODE = 72;
+    private static final int APK_BUILD_CODE = 73;
     private static final int REQ_FILE_CHOOSER = 1001;
     private static final int REQ_VOICE = 1002;
     private static final int REQ_PERMS = 1003;
@@ -137,6 +137,21 @@ public class MainActivity extends Activity {
                 }
                 String assetPath = path.startsWith("/") ? path.substring(1) : path;
                 return serveBundledAsset(assetPath);
+            }
+
+            @Override
+            public boolean onRenderProcessGone(WebView view, android.webkit.RenderProcessGoneDetail detail) {
+                try {
+                    view.post(new Runnable() {
+                        @Override
+                        public void run() {
+                            view.reload();
+                        }
+                    });
+                    return true;
+                } catch (Exception e) {
+                    return false;
+                }
             }
         });
 
@@ -551,7 +566,7 @@ public class MainActivity extends Activity {
                         return Long.compare(b.lastModified(), a.lastModified());
                     }
                 });
-                int limit = Math.min(found.size(), 15000);
+                int limit = Math.min(found.size(), 4500);
                 String rootPath = root.getAbsolutePath();
                 JSONArray arr = new JSONArray();
                 for (int i = 0; i < limit; i++) {
@@ -575,7 +590,7 @@ public class MainActivity extends Activity {
         }
 
         private void walkDir(File dir, List<File> out, int depth) {
-            if (dir == null || depth > 8 || out.size() >= 15000) return;
+            if (dir == null || depth > 7 || out.size() >= 6500) return;
             String dName = dir.getName();
             if (dName.startsWith(".") || "obb".equalsIgnoreCase(dName) || "cache".equalsIgnoreCase(dName)) return;
             if (depth == 1 && "Android".equals(dName)) return;
