@@ -7,6 +7,7 @@ import android.content.ClipData;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.database.Cursor;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Color;
@@ -60,11 +61,14 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
 public class MainActivity extends Activity {
-    private static final int APK_BUILD_CODE = 80;
+    private static final int APK_BUILD_CODE = 81;
     private static final int REQ_FILE_CHOOSER = 1001;
     private static final int REQ_VOICE = 1002;
     private static final int REQ_PERMS = 1003;
@@ -74,6 +78,8 @@ public class MainActivity extends Activity {
     private ValueCallback<Uri[]> filePathCallback;
     private boolean deviceUnlockedSession = false;
     private FahrasDbHelper nativeDb;
+    private final ExecutorService bgExecutor = Executors.newFixedThreadPool(2);
+    private final AtomicBoolean scanInProgress = new AtomicBoolean(false);
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -568,55 +574,156 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public String scanPhoneFilesAsync(final String callbackName) {
+            if (!scanInProgress.compareAndSet(false, true)) {
+                return "busy";
+            }
+            bgExecutor.execute(new Runnable() {
+                @Override
+                public void run() {
+                    String json = "[]";
+                    try {
+                        json = scanPhoneFilesInternal(1500);
+                    } catch (Exception ignored) {
+                    } finally {
+                        scanInProgress.set(false);
+                    }
+                    final String outJson = json;
+                    final String cb = (callbackName == null || callbackName.isEmpty()) ? "__onNativeScanDone" : callbackName;
+                    if (webView != null) {
+                        webView.post(new Runnable() {
+                            @Override
+                            public void run() {
+                                webView.evaluateJavascript(
+                                        "window[" + JSONObject.quote(cb) + "] && window[" + JSONObject.quote(cb) + "](" + JSONObject.quote(outJson) + ");",
+                                        null);
+                            }
+                        });
+                    }
+                }
+            });
+            return "started";
+        }
+
+        @JavascriptInterface
         public String scanPhoneFiles() {
+            return scanPhoneFilesInternal(1500);
+        }
+
+        private String scanPhoneFilesInternal(int jsLimitCap) {
             try {
                 File root = Environment.getExternalStorageDirectory();
-                List<File> found = new ArrayList<>();
-                walkDir(root, found, 0);
-                Collections.sort(found, new Comparator<File>() {
-                    @Override
-                    public int compare(File a, File b) {
-                        return Long.compare(b.lastModified(), a.lastModified());
-                    }
-                });
                 String rootPath = root.getAbsolutePath();
-                int totalCap = Math.min(found.size(), 50000);
-                List<FahrasDbHelper.FileItem> sqliteItems = new ArrayList<>(totalCap);
-                JSONArray arr = new JSONArray();
-                int jsLimit = Math.min(totalCap, 3500);
+                int totalCap = 50000;
+                List<FahrasDbHelper.FileItem> sqliteItems = scanMediaStoreFast(rootPath, totalCap);
 
-                for (int i = 0; i < totalCap; i++) {
-                    File f = found.get(i);
-                    String fname = f.getName();
-                    String parent = f.getParent() != null ? f.getParent() : "";
+                if (sqliteItems.size() < 20) {
+                    sqliteItems.clear();
+                    List<File> found = new ArrayList<>();
+                    walkDir(root, found, 0);
+                    final int n = found.size();
+                    final long[] mtimes = new long[n];
+                    Integer[] order = new Integer[n];
+                    for (int i = 0; i < n; i++) {
+                        mtimes[i] = found.get(i).lastModified();
+                        order[i] = i;
+                    }
+                    java.util.Arrays.sort(order, new Comparator<Integer>() {
+                        @Override
+                        public int compare(Integer a, Integer b) {
+                            return Long.compare(mtimes[b], mtimes[a]);
+                        }
+                    });
+                    int cap = Math.min(n, totalCap);
+                    for (int k = 0; k < cap; k++) {
+                        int idx = order[k];
+                        File f = found.get(idx);
+                        String fname = f.getName();
+                        String parent = f.getParent() != null ? f.getParent() : "";
+                        String relFolder = parent.startsWith(rootPath) ? parent.substring(rootPath.length()) : parent;
+                        if (relFolder.startsWith("/")) relFolder = relFolder.substring(1);
+                        if (relFolder.isEmpty()) relFolder = "Internal Storage";
+                        int dot = fname.lastIndexOf('.');
+                        String ext = (dot > 0 && dot < fname.length() - 1) ? fname.substring(dot + 1).toUpperCase(Locale.US) : "FILE";
+                        String fType = inferSimpleType(fname);
+                        long sz = f.length();
+                        long mt = mtimes[idx];
+                        sqliteItems.add(new FahrasDbHelper.FileItem(f.getAbsolutePath(), fname, relFolder, fType, ext, sz, mt));
+                    }
+                }
+
+                if (nativeDb != null && !sqliteItems.isEmpty()) {
+                    nativeDb.syncScannedFiles(sqliteItems);
+                }
+
+                JSONArray arr = new JSONArray();
+                int jsLimit = Math.min(sqliteItems.size(), jsLimitCap);
+                for (int i = 0; i < jsLimit; i++) {
+                    FahrasDbHelper.FileItem it = sqliteItems.get(i);
+                    JSONObject obj = new JSONObject();
+                    obj.put("name", it.name);
+                    obj.put("path", it.path);
+                    obj.put("folder", it.folder);
+                    obj.put("size", it.size);
+                    obj.put("mtime", it.mtime);
+                    arr.put(obj);
+                }
+                return arr.toString();
+            } catch (Exception e) {
+                return "[]";
+            }
+        }
+
+        private List<FahrasDbHelper.FileItem> scanMediaStoreFast(String rootPath, int maxCap) {
+            List<FahrasDbHelper.FileItem> out = new ArrayList<>();
+            Cursor cursor = null;
+            try {
+                Uri uri = MediaStore.Files.getContentUri("external");
+                String[] proj = new String[]{
+                        MediaStore.Files.FileColumns.DATA,
+                        MediaStore.Files.FileColumns.DISPLAY_NAME,
+                        MediaStore.Files.FileColumns.SIZE,
+                        MediaStore.Files.FileColumns.DATE_MODIFIED
+                };
+                String sel = MediaStore.Files.FileColumns.SIZE + " > 0";
+                String sort = MediaStore.Files.FileColumns.DATE_MODIFIED + " DESC";
+                cursor = getContentResolver().query(uri, proj, sel, null, sort);
+                if (cursor == null) return out;
+                int cData = cursor.getColumnIndex(MediaStore.Files.FileColumns.DATA);
+                int cName = cursor.getColumnIndex(MediaStore.Files.FileColumns.DISPLAY_NAME);
+                int cSize = cursor.getColumnIndex(MediaStore.Files.FileColumns.SIZE);
+                int cMtime = cursor.getColumnIndex(MediaStore.Files.FileColumns.DATE_MODIFIED);
+                while (cursor.moveToNext() && out.size() < maxCap) {
+                    String path = cData >= 0 ? cursor.getString(cData) : null;
+                    if (path == null || path.isEmpty()) continue;
+                    if (path.contains("/.") || path.contains("/Android/data/") || path.contains("/Android/obb/")) continue;
+                    String fname = cName >= 0 ? cursor.getString(cName) : null;
+                    if (fname == null || fname.isEmpty()) {
+                        int slash = path.lastIndexOf('/');
+                        fname = slash >= 0 ? path.substring(slash + 1) : path;
+                    }
+                    if (fname.startsWith(".")) continue;
+                    long sz = cSize >= 0 ? cursor.getLong(cSize) : 0L;
+                    if (sz <= 0) continue;
+                    long mtSec = cMtime >= 0 ? cursor.getLong(cMtime) : 0L;
+                    long mt = mtSec > 100000000000L ? mtSec : (mtSec * 1000L);
+                    int slash = path.lastIndexOf('/');
+                    String parent = slash > 0 ? path.substring(0, slash) : "";
                     String relFolder = parent.startsWith(rootPath) ? parent.substring(rootPath.length()) : parent;
                     if (relFolder.startsWith("/")) relFolder = relFolder.substring(1);
                     if (relFolder.isEmpty()) relFolder = "Internal Storage";
                     int dot = fname.lastIndexOf('.');
                     String ext = (dot > 0 && dot < fname.length() - 1) ? fname.substring(dot + 1).toUpperCase(Locale.US) : "FILE";
                     String fType = inferSimpleType(fname);
-                    long sz = f.length();
-                    long mt = f.lastModified();
-                    String fullPath = f.getAbsolutePath();
-
-                    sqliteItems.add(new FahrasDbHelper.FileItem(fullPath, fname, relFolder, fType, ext, sz, mt));
-                    if (i < jsLimit) {
-                        JSONObject obj = new JSONObject();
-                        obj.put("name", fname);
-                        obj.put("path", fullPath);
-                        obj.put("folder", relFolder);
-                        obj.put("size", sz);
-                        obj.put("mtime", mt);
-                        arr.put(obj);
-                    }
+                    out.add(new FahrasDbHelper.FileItem(path, fname, relFolder, fType, ext, sz, mt));
                 }
-                if (nativeDb != null) {
-                    nativeDb.syncScannedFiles(sqliteItems);
+            } catch (Exception ignored) {
+            } finally {
+                if (cursor != null) {
+                    try { cursor.close(); } catch (Exception ignored) {}
                 }
-                return arr.toString();
-            } catch (Exception e) {
-                return "[]";
             }
+            return out;
         }
 
         @JavascriptInterface
@@ -632,10 +739,55 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
-        public void updateSqliteFileMeta(String path, String ocrText, String aiTags, String city, String category, int visualChecked) {
+        public void updateSqliteFileMeta(final String path, final String ocrText, final String aiTags, final String city, final String category, final int visualChecked) {
             if (nativeDb != null) {
-                nativeDb.updateFileMetadata(path, ocrText, aiTags, city, category, visualChecked);
+                bgExecutor.execute(new Runnable() {
+                    @Override
+                    public void run() {
+                        nativeDb.updateFileMetadata(path, ocrText, aiTags, city, category, visualChecked);
+                    }
+                });
             }
+        }
+
+        @JavascriptInterface
+        public void inspectPhotoNativeAsync(final String path, final String reqId) {
+            bgExecutor.execute(new Runnable() {
+                @Override
+                public void run() {
+                    final String res = inspectPhotoNative(path);
+                    if (webView != null) {
+                        webView.post(new Runnable() {
+                            @Override
+                            public void run() {
+                                webView.evaluateJavascript(
+                                        "window.__onNativeAsyncResult && window.__onNativeAsyncResult(" + JSONObject.quote(reqId) + "," + JSONObject.quote(res) + ");",
+                                        null);
+                            }
+                        });
+                    }
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void extractDocTextAsync(final String path, final String reqId) {
+            bgExecutor.execute(new Runnable() {
+                @Override
+                public void run() {
+                    final String res = extractDocText(path);
+                    if (webView != null) {
+                        webView.post(new Runnable() {
+                            @Override
+                            public void run() {
+                                webView.evaluateJavascript(
+                                        "window.__onNativeAsyncResult && window.__onNativeAsyncResult(" + JSONObject.quote(reqId) + "," + JSONObject.quote(res) + ");",
+                                        null);
+                            }
+                        });
+                    }
+                }
+            });
         }
 
         private void walkDir(File dir, List<File> out, int depth) {
@@ -1187,5 +1339,11 @@ public class MainActivity extends Activity {
         } else {
             super.onBackPressed();
         }
+    }
+
+    @Override
+    protected void onDestroy() {
+        try { bgExecutor.shutdownNow(); } catch (Exception ignored) {}
+        super.onDestroy();
     }
 }

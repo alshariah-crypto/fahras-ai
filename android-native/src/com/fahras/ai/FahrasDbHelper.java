@@ -5,6 +5,7 @@ import android.content.Context;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
+import android.database.sqlite.SQLiteStatement;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -16,8 +17,8 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Native SQLite + FTS5/FTS4 High-Speed Storage & Search Engine for Fahras AI v8.0.
- * Supports 50,000+ phone files with < 5ms full-text search and minimal RAM usage.
+ * Native SQLite + FTS5/FTS4 High-Speed Storage & Search Engine for Fahras AI v8.1.
+ * Supports 50,000+ phone files with WAL mode, compiled statements, and < 5ms full-text search.
  */
 public class FahrasDbHelper extends SQLiteOpenHelper {
     private static final String DB_NAME = "fahras_native_v8.db";
@@ -26,6 +27,7 @@ public class FahrasDbHelper extends SQLiteOpenHelper {
 
     public FahrasDbHelper(Context context) {
         super(context, DB_NAME, null, DB_VERSION);
+        setWriteAheadLoggingEnabled(true);
     }
 
     @Override
@@ -95,8 +97,20 @@ public class FahrasDbHelper extends SQLiteOpenHelper {
         int added = 0;
         int updated = 0;
 
-        db.beginTransaction();
+        SQLiteStatement insFile = null;
+        SQLiteStatement updFile = null;
+        SQLiteStatement insFts = null;
+        db.beginTransactionNonExclusive();
         try {
+            insFile = db.compileStatement(
+                    "INSERT OR REPLACE INTO files(id,path,name,folder,type,ext,size,mtime,ocr_text,ai_tags,city,category,visual_checked,trashed,vault) " +
+                    "VALUES(?,?,?,?,?,?,?,?,'',?,'','',0,0,0)");
+            updFile = db.compileStatement(
+                    "UPDATE files SET name=?, folder=?, type=?, ext=?, size=?, mtime=? WHERE path=?");
+            if (!"none".equals(ftsTableType)) {
+                insFts = db.compileStatement("INSERT INTO files_fts(id,body) VALUES(?,?)");
+            }
+
             for (FileItem it : scanned) {
                 seenPaths.add(it.path);
                 long[] prev = existing.get(it.path);
@@ -104,28 +118,35 @@ public class FahrasDbHelper extends SQLiteOpenHelper {
                     continue; // O(1) Delta Skip
                 }
                 String id = makeIdForPath(it.path, it.size);
-                ContentValues cv = new ContentValues();
-                cv.put("id", id);
-                cv.put("path", it.path);
-                cv.put("name", it.name);
-                cv.put("folder", it.folder);
-                cv.put("type", it.type);
-                cv.put("ext", it.ext);
-                cv.put("size", it.size);
-                cv.put("mtime", it.mtime);
                 if (prev == null) {
-                    cv.put("ocr_text", "");
-                    cv.put("ai_tags", it.type + " " + it.ext.toLowerCase());
-                    cv.put("city", "");
-                    cv.put("category", "");
-                    cv.put("visual_checked", 0);
-                    cv.put("trashed", 0);
-                    cv.put("vault", 0);
-                    db.insertWithOnConflict("files", null, cv, SQLiteDatabase.CONFLICT_REPLACE);
-                    upsertFtsRow(db, id, it.name + " " + it.folder + " " + it.ext + " " + it.type);
+                    insFile.clearBindings();
+                    insFile.bindString(1, id);
+                    insFile.bindString(2, it.path);
+                    insFile.bindString(3, it.name);
+                    insFile.bindString(4, it.folder);
+                    insFile.bindString(5, it.type);
+                    insFile.bindString(6, it.ext);
+                    insFile.bindLong(7, it.size);
+                    insFile.bindLong(8, it.mtime);
+                    insFile.bindString(9, it.type + " " + it.ext.toLowerCase());
+                    insFile.executeInsert();
+                    if (insFts != null) {
+                        insFts.clearBindings();
+                        insFts.bindString(1, id);
+                        insFts.bindString(2, it.name + " " + it.folder + " " + it.ext + " " + it.type);
+                        insFts.executeInsert();
+                    }
                     added++;
                 } else {
-                    db.update("files", cv, "path = ?", new String[]{it.path});
+                    updFile.clearBindings();
+                    updFile.bindString(1, it.name);
+                    updFile.bindString(2, it.folder);
+                    updFile.bindString(3, it.type);
+                    updFile.bindString(4, it.ext);
+                    updFile.bindLong(5, it.size);
+                    updFile.bindLong(6, it.mtime);
+                    updFile.bindString(7, it.path);
+                    updFile.executeUpdateDelete();
                     updated++;
                 }
             }
@@ -145,6 +166,9 @@ public class FahrasDbHelper extends SQLiteOpenHelper {
             summary.put("removed", removed);
         } catch (Exception ignored) {
         } finally {
+            try { if (insFile != null) insFile.close(); } catch (Exception ignored) {}
+            try { if (updFile != null) updFile.close(); } catch (Exception ignored) {}
+            try { if (insFts != null) insFts.close(); } catch (Exception ignored) {}
             db.endTransaction();
         }
         return summary;

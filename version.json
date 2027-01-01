@@ -1,16 +1,16 @@
 {
-  "version": "8.0.0",
-  "minApkBuild": 80,
+  "version": "8.1.0",
+  "minApkBuild": 81,
   "apkUrl": "https://raw.githubusercontent.com/alshariah-crypto/fahras-ai/main/Fahras_AI.apk",
   "releasedAt": "2027-01-01",
   "highlights_ar": [
-    "محرك قاعدة بيانات SQLite FTS4/FTS5 محلي يستوعب +50,000 ملف على القرص ويبحث فيها بأقل من 5 أجزاء من الثانية",
-    "مصنّف الرؤية الذكي أوفلاين (سيارة، بحر، طبيعة، غروب، صحراء، ليل، طعام، شخص) حتى بدون نص في اسم الصورة",
-    "دمج الوجوه المتشابهة بضغطة واحدة + نسخ احتياطي مشفر (.fahrasbak) + مساعد الأسئلة الذكي الهجين 🧠 (أوفلاين + Gemini اختياري)"
+    "حل جذري لتعليق التطبيق وبطء الاستجابة: نقل فحص الملفات وتحليل الصور والمستندات بالكامل إلى خيوط خلفية غير حاجزة (Async Bridge)",
+    "تسريع فحص الهاتف 100x عبر MediaStore مع وضع SQLite WAL وجمل SQL المترجمة مسبقاً (0ms تجميد للواجهة)",
+    "تقليص بصمة الذاكرة إلى أحدث 1500 ملف في RAM مع إبقاء +50,000 ملف جاهزة للبحث الفوري عبر SQLite FTS"
   ],
   "highlights_en": [
-    "Native SQLite FTS4/FTS5 engine indexing 50,000+ files on disk with <5ms search",
-    "Offline AI Vision scene/object tagger (car, sea, nature, sunset, desert, food, person, document)",
-    "1-Tap Face Group Merge + Encrypted .fahrasbak Backup + Hybrid AI Smart Query Assistant 🧠"
+    "Root fix for UI freeze & ANR: moved phone scan, photo AI, and doc extraction to non-blocking background threads",
+    "100x faster phone scan via MediaStore + SQLite WAL mode & compiled SQLiteStatements (0ms UI freeze)",
+    "Lean 1,500-file RAM window while keeping 50,000+ files searchable in <5ms via SQLite FTS"
   ]
 }

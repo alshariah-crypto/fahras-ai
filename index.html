@@ -943,7 +943,7 @@
 (() => {
   'use strict';
 
-  const APP_VERSION = '8.0.0';
+  const APP_VERSION = '8.1.0';
   const GITHUB_VERSION_URL = 'https://raw.githubusercontent.com/alshariah-crypto/fahras-ai/main/version.json';
   const GITHUB_INDEX_URL = 'https://raw.githubusercontent.com/alshariah-crypto/fahras-ai/main/index.html';
   const GITHUB_APK_URL = 'https://raw.githubusercontent.com/alshariah-crypto/fahras-ai/main/Fahras_AI.apk';
@@ -2515,9 +2515,48 @@
     return added;
   }
 
-  // Delta Instant Sync Native Android Phone Storage Scan (< 0.1s for unchanged files!)
+  // Non-Blocking Async Native Bridge Helpers (Zero UI Freeze)
+  const _nativePending = new Map();
+  let _nativeReqSeq = 0;
+  window.__onNativeAsyncResult = (reqId, payload) => {
+    const fn = _nativePending.get(reqId);
+    if (fn) { _nativePending.delete(reqId); fn(payload); }
+  };
+  function callNativeAsync(fnName, argPath, fallbackSync) {
+    return new Promise((resolve) => {
+      if (window.AndroidBridge && window.AndroidBridge[fnName]) {
+        const id = 'r' + (++_nativeReqSeq);
+        const timer = setTimeout(() => {
+          if (_nativePending.has(id)) { _nativePending.delete(id); resolve(''); }
+        }, 20000);
+        _nativePending.set(id, (val) => { clearTimeout(timer); resolve(val || ''); });
+        window.AndroidBridge[fnName](argPath, id);
+      } else {
+        try { resolve(fallbackSync ? fallbackSync(argPath) : ''); } catch (_) { resolve(''); }
+      }
+    });
+  }
+  function scanPhoneFilesNonBlocking() {
+    return new Promise((resolve) => {
+      if (window.AndroidBridge && window.AndroidBridge.scanPhoneFilesAsync) {
+        const timer = setTimeout(() => resolve('[]'), 45000);
+        window.__onNativeScanDone = (jsonStr) => {
+          clearTimeout(timer);
+          resolve(jsonStr || '[]');
+        };
+        const st = window.AndroidBridge.scanPhoneFilesAsync('__onNativeScanDone');
+        if (st === 'busy') { clearTimeout(timer); resolve('__BUSY__'); }
+      } else {
+        try { resolve(window.AndroidBridge.scanPhoneFiles() || '[]'); } catch (_) { resolve('[]'); }
+      }
+    });
+  }
+
+  // Delta Instant Sync Native Android Phone Storage Scan (Non-Blocking Background Thread!)
+  let nativeScanRunning = false;
   async function runNativeAndroidPhoneScan(silentDelta = false) {
-    if (!isNativeApk) return false;
+    if (!isNativeApk || nativeScanRunning) return false;
+    nativeScanRunning = true;
     try {
       const hasPerm = window.AndroidBridge.hasStoragePermission();
       if (!hasPerm) {
@@ -2528,7 +2567,8 @@
         return true;
       }
       if (!silentDelta) setBgJob('📱 مزامنة ذكية سريعة لملفات الهاتف...');
-      const jsonStr = window.AndroidBridge.scanPhoneFiles();
+      const jsonStr = await scanPhoneFilesNonBlocking();
+      if (jsonStr === '__BUSY__') return true;
       const rawItems = JSON.parse(jsonStr || '[]');
       if (rawItems.length && files.some(f => f.isSample)) {
         for (const s of files.filter(f => f.isSample)) await dbDelete('files', s.id);
@@ -2542,7 +2582,9 @@
 
       const seenDiskPaths = new Set();
       const newRecords = [];
-      for (const it of rawItems) {
+      for (let idxItem = 0; idxItem < rawItems.length; idxItem++) {
+        if (idxItem > 0 && idxItem % 250 === 0) await new Promise(r => setTimeout(r, 0));
+        const it = rawItems[idxItem];
         seenDiskPaths.add(it.path);
         const existing = byPath.get(it.path);
         if (existing && existing.size === it.size) continue; // Instant O(1) Delta Skip!
@@ -2551,12 +2593,7 @@
         const encPath = encodeURIComponent(it.path);
         const nativeUrl = `https://fahras.local/__phone__?path=${encPath}`;
 
-        let extractedText = '';
-        if (apkBuild >= 50 && window.AndroidBridge.extractDocText && (OFFICE_XML_EXTS.has(ext) || READABLE_TEXT_EXTS.has(ext.toLowerCase()))) {
-          try { extractedText = window.AndroidBridge.extractDocText(it.path) || ''; } catch (_) {}
-        }
-
-        let thumbUrl = (type === 'photo' || type === 'video' || (ext === 'PDF' && apkBuild >= 50))
+        const thumbUrl = (type === 'photo' || type === 'video' || (ext === 'PDF' && apkBuild >= 50))
           ? `https://fahras.local/__thumb__?path=${encPath}&v=60`
           : '';
 
@@ -2570,7 +2607,7 @@
           date: new Date(it.mtime || Date.now()).toISOString(),
           description: it.folder || '', location: '',
           objects: [type, ext.toLowerCase()],
-          ocrText: extractedText, ocrDone: false, deepIndexed: !!extractedText, visualChecked: false,
+          ocrText: '', ocrDone: false, deepIndexed: false, visualChecked: false,
           looksLikeDoc: /screen|doc|scan|report|invoice|receipt/i.test(it.name),
           hash: `native:${it.size}:${it.name}`,
           favorite: existing ? existing.favorite : false,
@@ -2580,9 +2617,7 @@
         inferCityForFile(rec);
         rec.category = classifySmartCategory(rec);
         if (!rec.thumb) {
-          rec.thumb = extractedText
-            ? makeLiveDocPreviewSvg(ext, rec.name, extractedText, rec.category)
-            : makeDocSvg((rec.category && CATEGORY_BADGES[rec.category]?.color) || '#2563eb', ext);
+          rec.thumb = makeDocSvg((rec.category && CATEGORY_BADGES[rec.category]?.color) || '#2563eb', ext);
         }
 
         if (existing) {
@@ -2615,13 +2650,14 @@
           ? `✓ تمت مزامنة ${newRecords.length} ملف جديد (${files.filter(f=>!f.trashed).length} إجمالاً)!`
           : `✓ الهاتف متزامن بالكامل (${files.filter(f=>!f.trashed).length} ملف)`);
       }
-      processDeepDocIndexQueue();
-      processNativePhotoAiQueue();
+      setTimeout(() => { processDeepDocIndexQueue(); processNativePhotoAiQueue(); }, 600);
       return true;
     } catch (e) {
       setBgJob('');
       if (!silentDelta) toast('خطأ أثناء الفحص: ' + e.message);
       return true;
+    } finally {
+      nativeScanRunning = false;
     }
   }
 
@@ -2655,8 +2691,8 @@
   }
 
   async function processNativePhotoAiQueue() {
-    if (photoAiQueueRunning || !isNativeApk || !window.AndroidBridge.inspectPhotoNative) return;
-    const targets = files.filter(f => !f.trashed && !f.vault && !f.isSample && f.type === 'photo' && f.nativePath && !f.visualChecked).slice(0, 28);
+    if (photoAiQueueRunning || !isNativeApk || (!window.AndroidBridge.inspectPhotoNativeAsync && !window.AndroidBridge.inspectPhotoNative)) return;
+    const targets = files.filter(f => !f.trashed && !f.vault && !f.isSample && f.type === 'photo' && f.nativePath && !f.visualChecked).slice(0, 12);
     if (!targets.length) {
       processOcrBackgroundQueue(false, 10);
       return;
@@ -2669,10 +2705,10 @@
       const f = targets[i];
       if (i % 3 === 0) {
         setBgJob(`🧠 تحليل بصري للوجوه والأماكن والوثائق (${i + 1}/${targets.length})...`);
-        await new Promise(r => setTimeout(r, 28));
       }
+      await new Promise(r => setTimeout(r, 60));
       try {
-        const raw = window.AndroidBridge.inspectPhotoNative(f.nativePath);
+        const raw = await callNativeAsync('inspectPhotoNativeAsync', f.nativePath, (p) => window.AndroidBridge.inspectPhotoNative(p));
         const info = JSON.parse(raw || '{}');
         f.visualChecked = true;
         if (typeof info.lat === 'number' && typeof info.lng === 'number') {
@@ -2734,9 +2770,9 @@
     let changed = false;
     const apkBuild = (isNativeApk && window.AndroidBridge.getApkBuild && window.AndroidBridge.getApkBuild()) || 0;
 
-    if (!f.ocrText && isNativeApk && f.nativePath && window.AndroidBridge.extractDocText && (OFFICE_XML_EXTS.has(f.ext) || READABLE_TEXT_EXTS.has(f.ext.toLowerCase()))) {
+    if (!f.ocrText && isNativeApk && f.nativePath && (window.AndroidBridge.extractDocTextAsync || window.AndroidBridge.extractDocText) && (OFFICE_XML_EXTS.has(f.ext) || READABLE_TEXT_EXTS.has(f.ext.toLowerCase()))) {
       try {
-        const txt = window.AndroidBridge.extractDocText(f.nativePath) || '';
+        const txt = await callNativeAsync('extractDocTextAsync', f.nativePath, (p) => window.AndroidBridge.extractDocText(p));
         if (txt) { f.ocrText = txt; changed = true; }
       } catch (_) {}
     }
