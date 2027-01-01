@@ -904,7 +904,7 @@
 (() => {
   'use strict';
 
-  const APP_VERSION = '7.0.0';
+  const APP_VERSION = '7.1.0';
   const GITHUB_VERSION_URL = 'https://raw.githubusercontent.com/alshariah-crypto/fahras-ai/main/version.json';
   const GITHUB_INDEX_URL = 'https://raw.githubusercontent.com/alshariah-crypto/fahras-ai/main/index.html';
   const GITHUB_APK_URL = 'https://raw.githubusercontent.com/alshariah-crypto/fahras-ai/main/Fahras_AI.apk';
@@ -2499,9 +2499,9 @@
 
     for (let i = 0; i < targets.length; i++) {
       const f = targets[i];
-      if (i % 12 === 0) {
+      if (i % 4 === 0) {
         setBgJob(`🧠 تحليل بصري للوجوه والأماكن والوثائق (${i + 1}/${targets.length})...`);
-        await new Promise(r => setTimeout(r, 8));
+        await new Promise(r => setTimeout(r, 12));
       }
       try {
         const raw = window.AndroidBridge.inspectPhotoNative(f.nativePath);
@@ -2544,7 +2544,7 @@
     processOcrBackgroundQueue(false, 22);
   }
 
-  // Deep Background Inside-File Content Indexer (PDF & Word/Text on Phone) + Real PDF Thumb Upgrade
+  // Deep Background Inside-File Content Indexer (PDF & Word/Text on Phone) + Scanned PDF OCR + Real PDF Thumb Upgrade
   let deepQueueRunning = false;
   async function extractSingleDocDeepContent(f) {
     if (!f || f.trashed || f.vault) return false;
@@ -2585,6 +2585,24 @@
               const pdfRes = await processRealPdf(await r.blob());
               if (pdfRes.text && !f.ocrText) { f.ocrText = pdfRes.text; changed = true; }
               if (pdfRes.thumb && (!f.thumb || f.thumb.startsWith('data:image/svg'))) { f.thumb = pdfRes.thumb; changed = true; }
+            }
+          }
+        } catch (_) {}
+      }
+      // Scanned Image-Only PDF Fallback: if PDF has no text layer (< 20 chars), run offline Tesseract OCR on Page 1!
+      if ((!f.ocrText || f.ocrText.trim().length < 20) && !f.pdfOcrTried) {
+        f.pdfOcrTried = true;
+        try {
+          const worker = await getTessWorker();
+          const imgSrc = (apkBuild >= 50 && f.nativePath)
+            ? `https://fahras.local/__pdfpage__?path=${encodeURIComponent(f.nativePath)}&page=0`
+            : (f.thumb && !f.thumb.startsWith('data:image/svg') ? f.thumb : null);
+          if (worker && imgSrc) {
+            const ocrRes = await worker.recognize(imgSrc);
+            const ocrTxt = (ocrRes?.data?.text || '').replace(/\s+/g, ' ').trim();
+            if (ocrTxt.length >= 6) {
+              f.ocrText = ocrTxt.slice(0, 8000);
+              changed = true;
             }
           }
         } catch (_) {}
@@ -3890,10 +3908,72 @@
   // ---------------- Vault & Biometric Helpers (With True Physical Android Isolation!) ----------------
   const bioSupported = () => isNativeApk || (window.isSecureContext && !!window.PublicKeyCredential && !!navigator.credentials);
   let pendingVaultBatchIds = null;
+  let pendingNativeBioResolve = null;
+
+  window.onNativeBiometricResult = (ok) => {
+    if (pendingNativeBioResolve) {
+      const fn = pendingNativeBioResolve;
+      pendingNativeBioResolve = null;
+      fn(!!ok);
+    }
+  };
+
+  function requestNativeBiometricAsync() {
+    return new Promise((resolve) => {
+      try {
+        const immediate = !!window.AndroidBridge.authenticateBiometric();
+        if (immediate) { resolve(true); return; }
+        pendingNativeBioResolve = resolve;
+        setTimeout(() => {
+          if (pendingNativeBioResolve === resolve) {
+            pendingNativeBioResolve = null;
+            resolve(false);
+          }
+        }, 45000);
+      } catch (_) {
+        resolve(false);
+      }
+    });
+  }
+
+  window.onNativeBackPressed = () => {
+    const modals = ['lightboxModal', 'albumModal', 'personModal', 'mapModal', 'pinModal', 'phoneScanModal', 'voiceModal', 'securityModal', 'vaultPinModal', 'updateModal'];
+    for (const mid of modals) {
+      const m = document.getElementById(mid);
+      if (m && !m.classList.contains('hidden')) {
+        m.classList.add('hidden');
+        return 'handled';
+      }
+    }
+    const dr = document.getElementById('drawer');
+    if (dr && dr.classList.contains('open')) {
+      closeDrawer();
+      return 'handled';
+    }
+    if (multiSelectMode) {
+      exitMultiSelect();
+      render();
+      return 'handled';
+    }
+    if (searchQuery.trim()) {
+      searchQuery = '';
+      document.getElementById('searchInput').value = '';
+      visibleLimit = PAGE_SIZE;
+      render();
+      return 'handled';
+    }
+    if (viewSection !== 'home') {
+      viewSection = 'home';
+      visibleLimit = PAGE_SIZE;
+      render();
+      return 'handled';
+    }
+    return 'exit';
+  };
 
   async function enrollBiometrics() {
     if (isNativeApk) {
-      const ok = window.AndroidBridge.authenticateBiometric();
+      const ok = await requestNativeBiometricAsync();
       if (ok) {
         settings.bioEnabled = true;
         if (activeVaultCryptoKey) {
@@ -3926,7 +4006,7 @@
 
   async function verifyBiometrics() {
     if (isNativeApk) {
-      try { return !!window.AndroidBridge.authenticateBiometric(); } catch (_) { return false; }
+      return await requestNativeBiometricAsync();
     }
     if (!bioSupported() || !settings.bioCredId) return false;
     try {
@@ -3961,7 +4041,7 @@
       if (isNativeApk && f.nativePath && window.AndroidBridge.moveToPrivateVault) {
         f.origNativePath = f.origNativePath || f.nativePath;
         try {
-          const vPath = window.AndroidBridge.moveToPrivateVault(f.nativePath, f.id);
+          const vPath = window.AndroidBridge.moveToPrivateVault(f.id, f.nativePath);
           if (vPath) {
             f.nativePath = vPath;
             const encP = encodeURIComponent(vPath);

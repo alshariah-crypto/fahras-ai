@@ -64,7 +64,7 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
 public class MainActivity extends Activity {
-    private static final int APK_BUILD_CODE = 70;
+    private static final int APK_BUILD_CODE = 71;
     private static final int REQ_FILE_CHOOSER = 1001;
     private static final int REQ_VOICE = 1002;
     private static final int REQ_PERMS = 1003;
@@ -542,7 +542,7 @@ public class MainActivity extends Activity {
                         return Long.compare(b.lastModified(), a.lastModified());
                     }
                 });
-                int limit = Math.min(found.size(), 4000);
+                int limit = Math.min(found.size(), 15000);
                 String rootPath = root.getAbsolutePath();
                 JSONArray arr = new JSONArray();
                 for (int i = 0; i < limit; i++) {
@@ -566,7 +566,7 @@ public class MainActivity extends Activity {
         }
 
         private void walkDir(File dir, List<File> out, int depth) {
-            if (dir == null || depth > 7 || out.size() >= 6000) return;
+            if (dir == null || depth > 8 || out.size() >= 15000) return;
             String dName = dir.getName();
             if (dName.startsWith(".") || "obb".equalsIgnoreCase(dName) || "cache".equalsIgnoreCase(dName)) return;
             if (depth == 1 && "Android".equals(dName)) return;
@@ -800,11 +800,11 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
-        public boolean restoreFromPrivateVault(String vaultPath, String origPath) {
-            if (!isSafeOrVaultPath(vaultPath) || !isSafeStoragePath(origPath)) return false;
+        public String restoreFromPrivateVault(String vaultPath, String origPath) {
+            if (!isSafeOrVaultPath(vaultPath) || !isSafeStoragePath(origPath)) return "";
             try {
                 File vFile = new File(vaultPath);
-                if (!vFile.exists()) return false;
+                if (!vFile.exists()) return "";
                 File dst = new File(origPath);
                 File parent = dst.getParentFile();
                 if (parent != null && !parent.exists()) parent.mkdirs();
@@ -812,10 +812,10 @@ public class MainActivity extends Activity {
                 if (dst.exists() && dst.length() == vFile.length()) {
                     vFile.delete();
                     MediaScannerConnection.scanFile(MainActivity.this, new String[]{dst.getAbsolutePath()}, null, null);
-                    return true;
+                    return dst.getAbsolutePath();
                 }
             } catch (Exception ignored) {}
-            return false;
+            return "";
         }
 
         @JavascriptInterface
@@ -1044,15 +1044,38 @@ public class MainActivity extends Activity {
                     }
                 });
             }
-        } else if (requestCode == REQ_KEYGUARD && resultCode == Activity.RESULT_OK) {
-            deviceUnlockedSession = true;
+        } else if (requestCode == REQ_KEYGUARD) {
+            final boolean ok = (resultCode == Activity.RESULT_OK);
+            if (ok) deviceUnlockedSession = true;
+            if (webView != null) {
+                webView.post(new Runnable() {
+                    @Override
+                    public void run() {
+                        webView.evaluateJavascript("window.onNativeBiometricResult && window.onNativeBiometricResult(" + ok + ");", null);
+                    }
+                });
+            }
         }
     }
 
     @Override
     public void onBackPressed() {
-        if (webView != null && webView.canGoBack()) {
-            webView.goBack();
+        if (webView != null) {
+            webView.evaluateJavascript(
+                    "(function(){return (typeof window.onNativeBackPressed==='function')?window.onNativeBackPressed():'exit';})();",
+                    new android.webkit.ValueCallback<String>() {
+                        @Override
+                        public void onReceiveValue(String value) {
+                            if (value != null && value.contains("handled")) return;
+                            runOnUiThread(new Runnable() {
+                                @Override
+                                public void run() {
+                                    if (webView.canGoBack()) webView.goBack();
+                                    else finish();
+                                }
+                            });
+                        }
+                    });
         } else {
             super.onBackPressed();
         }

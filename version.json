@@ -1,16 +1,16 @@
 {
-  "version": "7.0.0",
-  "minApkBuild": 70,
+  "version": "7.1.0",
+  "minApkBuild": 71,
   "apkUrl": "https://raw.githubusercontent.com/alshariah-crypto/fahras-ai/main/Fahras_AI.apk",
-  "releasedAt": "2026-12-31",
+  "releasedAt": "2027-01-01",
   "highlights_ar": [
-    "محرك البحث الدلالي العميق 7.0 (Deep Semantic Graph): يربط الكلمات بمعانيها ومشتقاتها الشاملة (مثل: وفاة ↔ عزاء/دفن/حصر إرث، مولود ↔ شهادة ميلاد/تطعيم، بنت/ولد ↔ ابنة/ابن/أولاد، سيارة ↔ ملكية/سالك/مخالفات/تأمين)",
-    "وسم ذكي (🧠 سبب التطابق) أسفل كل نتيجة يوضح سبب ظهور الملف + أزرار التوسيع الفوري تحت شريط البحث",
-    "محلل جذور وجمع تكسير عربي أوفلاين 100% + استمرار تلقائي لفهرسة OCR للوثائق المصوّرة في الخلفية"
+    "إصلاح جذري لعزل الخزنة الخاصة (نقل فعلي كامل للمساحة المعزولة وإخفاء من الاستوديو واسترجاع لمساره الأصلي)",
+    "فتح القفل والخزنة بالبصمة من ضغطة واحدة تلقائياً + دعم زر الرجوع في الهاتف لإغلاق الصور والنوافذ والبحث بسلاسة",
+    "قراءة النصوص تلقائياً بـ OCR من ملفات PDF الممسوحة ضوئياً (الصور داخل PDF) + رفع سقف الفحص الشامل إلى 15,000 ملف"
   ],
   "highlights_en": [
-    "Deep Semantic Graph 7.0: associative search across 100+ life, family, vehicle & legal concepts (death, newborn, daughter, son, car/mulkiya/salik/fines)",
-    "AI Match Reason badges on every search result + instant related concept expansion chips",
-    "Arabic root & broken-plural linker + auto-chained background OCR for scanned documents"
+    "Fixed Private Vault physical isolation & exact-path restore",
+    "1-tap instant biometric unlock callback + smart Android hardware Back button navigation",
+    "Auto-OCR for scanned image-only PDFs + expanded 15,000-file phone scan capacity"
   ]
 }
