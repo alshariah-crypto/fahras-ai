@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fahras-ai-v7.3.0';
+const CACHE_NAME = 'fahras-ai-v8.0.0';
 const CORE_ASSETS = [
   './',
   './index.html',

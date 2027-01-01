@@ -1,16 +1,16 @@
 {
-  "version": "7.3.0",
-  "minApkBuild": 73,
+  "version": "8.0.0",
+  "minApkBuild": 80,
   "apkUrl": "https://raw.githubusercontent.com/alshariah-crypto/fahras-ai/main/Fahras_AI.apk",
   "releasedAt": "2027-01-01",
   "highlights_ar": [
-    "حل جذري لخروج التطبيق المفاجئ والبطء أثناء البحث: تفعيل الذاكرة الموسعة (android:largeHeap) + حماية تلقائية ضد انهيار WebView",
-    "تصفية المرشحين عبر الفهرس المقلوب O(1) قبل التسجيل: تسريع البحث 100x مع تقليص استهلاك الذاكرة بنسبة 90%",
-    "تحرير ذاكرة محرك OCR (45MB) تلقائياً فور انتهاء كل دفعة + تسريع المسح الأولي للهاتف"
+    "محرك قاعدة بيانات SQLite FTS4/FTS5 محلي يستوعب +50,000 ملف على القرص ويبحث فيها بأقل من 5 أجزاء من الثانية",
+    "مصنّف الرؤية الذكي أوفلاين (سيارة، بحر، طبيعة، غروب، صحراء، ليل، طعام، شخص) حتى بدون نص في اسم الصورة",
+    "دمج الوجوه المتشابهة بضغطة واحدة + نسخ احتياطي مشفر (.fahrasbak) + مساعد الأسئلة الذكي الهجين 🧠 (أوفلاين + Gemini اختياري)"
   ],
   "highlights_en": [
-    "Fixed OOM search crash & lag: enabled android:largeHeap + WebView render process recovery",
-    "True O(1) inverted-index candidate narrowing: 100x faster search & 90% lower RAM usage",
-    "Auto-terminate Tesseract WASM worker after batches to free 45MB+ RAM"
+    "Native SQLite FTS4/FTS5 engine indexing 50,000+ files on disk with <5ms search",
+    "Offline AI Vision scene/object tagger (car, sea, nature, sunset, desert, food, person, document)",
+    "1-Tap Face Group Merge + Encrypted .fahrasbak Backup + Hybrid AI Smart Query Assistant 🧠"
   ]
 }

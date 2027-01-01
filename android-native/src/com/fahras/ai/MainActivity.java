@@ -64,7 +64,7 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
 public class MainActivity extends Activity {
-    private static final int APK_BUILD_CODE = 73;
+    private static final int APK_BUILD_CODE = 80;
     private static final int REQ_FILE_CHOOSER = 1001;
     private static final int REQ_VOICE = 1002;
     private static final int REQ_PERMS = 1003;
@@ -73,10 +73,12 @@ public class MainActivity extends Activity {
     private WebView webView;
     private ValueCallback<Uri[]> filePathCallback;
     private boolean deviceUnlockedSession = false;
+    private FahrasDbHelper nativeDb;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        nativeDb = new FahrasDbHelper(this);
         StrictMode.VmPolicy.Builder builder = new StrictMode.VmPolicy.Builder();
         StrictMode.setVmPolicy(builder.build());
 
@@ -554,6 +556,17 @@ public class MainActivity extends Activity {
             }
         }
 
+        private String inferSimpleType(String name) {
+            String ext = "";
+            int dot = name.lastIndexOf('.');
+            if (dot > 0 && dot < name.length() - 1) ext = name.substring(dot + 1).toLowerCase(Locale.US);
+            if ("jpg".equals(ext) || "jpeg".equals(ext) || "png".equals(ext) || "webp".equals(ext) || "gif".equals(ext) || "bmp".equals(ext) || "heic".equals(ext)) return "photo";
+            if ("mp4".equals(ext) || "mov".equals(ext) || "mkv".equals(ext) || "avi".equals(ext) || "webm".equals(ext) || "3gp".equals(ext)) return "video";
+            if ("mp3".equals(ext) || "m4a".equals(ext) || "wav".equals(ext) || "ogg".equals(ext) || "aac".equals(ext) || "flac".equals(ext) || "opus".equals(ext)) return "audio";
+            if ("apk".equals(ext) || "xapk".equals(ext) || "zip".equals(ext) || "rar".equals(ext) || "7z".equals(ext)) return "apk";
+            return "doc";
+        }
+
         @JavascriptInterface
         public String scanPhoneFiles() {
             try {
@@ -566,22 +579,39 @@ public class MainActivity extends Activity {
                         return Long.compare(b.lastModified(), a.lastModified());
                     }
                 });
-                int limit = Math.min(found.size(), 4500);
                 String rootPath = root.getAbsolutePath();
+                int totalCap = Math.min(found.size(), 50000);
+                List<FahrasDbHelper.FileItem> sqliteItems = new ArrayList<>(totalCap);
                 JSONArray arr = new JSONArray();
-                for (int i = 0; i < limit; i++) {
+                int jsLimit = Math.min(totalCap, 3500);
+
+                for (int i = 0; i < totalCap; i++) {
                     File f = found.get(i);
+                    String fname = f.getName();
                     String parent = f.getParent() != null ? f.getParent() : "";
                     String relFolder = parent.startsWith(rootPath) ? parent.substring(rootPath.length()) : parent;
                     if (relFolder.startsWith("/")) relFolder = relFolder.substring(1);
                     if (relFolder.isEmpty()) relFolder = "Internal Storage";
-                    JSONObject obj = new JSONObject();
-                    obj.put("name", f.getName());
-                    obj.put("path", f.getAbsolutePath());
-                    obj.put("folder", relFolder);
-                    obj.put("size", f.length());
-                    obj.put("mtime", f.lastModified());
-                    arr.put(obj);
+                    int dot = fname.lastIndexOf('.');
+                    String ext = (dot > 0 && dot < fname.length() - 1) ? fname.substring(dot + 1).toUpperCase(Locale.US) : "FILE";
+                    String fType = inferSimpleType(fname);
+                    long sz = f.length();
+                    long mt = f.lastModified();
+                    String fullPath = f.getAbsolutePath();
+
+                    sqliteItems.add(new FahrasDbHelper.FileItem(fullPath, fname, relFolder, fType, ext, sz, mt));
+                    if (i < jsLimit) {
+                        JSONObject obj = new JSONObject();
+                        obj.put("name", fname);
+                        obj.put("path", fullPath);
+                        obj.put("folder", relFolder);
+                        obj.put("size", sz);
+                        obj.put("mtime", mt);
+                        arr.put(obj);
+                    }
+                }
+                if (nativeDb != null) {
+                    nativeDb.syncScannedFiles(sqliteItems);
                 }
                 return arr.toString();
             } catch (Exception e) {
@@ -589,8 +619,27 @@ public class MainActivity extends Activity {
             }
         }
 
+        @JavascriptInterface
+        public String querySqliteFiles(String queryText, int limit) {
+            if (nativeDb == null) return "[]";
+            return nativeDb.queryFiles(queryText, limit);
+        }
+
+        @JavascriptInterface
+        public int getSqliteTotalCount() {
+            if (nativeDb == null) return 0;
+            return nativeDb.getTotalCount();
+        }
+
+        @JavascriptInterface
+        public void updateSqliteFileMeta(String path, String ocrText, String aiTags, String city, String category, int visualChecked) {
+            if (nativeDb != null) {
+                nativeDb.updateFileMetadata(path, ocrText, aiTags, city, category, visualChecked);
+            }
+        }
+
         private void walkDir(File dir, List<File> out, int depth) {
-            if (dir == null || depth > 7 || out.size() >= 6500) return;
+            if (dir == null || depth > 8 || out.size() >= 50000) return;
             String dName = dir.getName();
             if (dName.startsWith(".") || "obb".equalsIgnoreCase(dName) || "cache".equalsIgnoreCase(dName)) return;
             if (depth == 1 && "Android".equals(dName)) return;
@@ -607,10 +656,11 @@ public class MainActivity extends Activity {
         }
 
         /**
-         * Fast 3-in-1 Native Photo AI Inspector (100% Offline):
+         * Fast 4-in-1 Native Photo AI Inspector (100% Offline):
          * 1. Extracts real EXIF GPS (lat, lng) + EXIF DateTime
          * 2. Detects printed paper documents / ID cards / bank receipts / notes in camera photos (< 4ms)
-         * 3. Detects human faces on-device via Android FaceDetector and returns normalized crop coordinates + signature
+         * 3. Offline AI Vision scene & object classifier (car/vehicle, sea/beach, nature, sunset/desert, night, food)
+         * 4. Detects human faces on-device via Android FaceDetector and returns normalized crop coordinates + signature
          */
         @JavascriptInterface
         public String inspectPhotoNative(String path) {
@@ -633,7 +683,6 @@ public class MainActivity extends Activity {
                         String dt = exif.getAttribute(ExifInterface.TAG_DATETIME_ORIGINAL);
                         if (dt == null) dt = exif.getAttribute(ExifInterface.TAG_DATETIME);
                         if (dt != null && dt.length() >= 19) {
-                            // Convert "YYYY:MM:DD HH:MM:SS" -> ISO
                             String iso = dt.substring(0, 4) + "-" + dt.substring(5, 7) + "-" + dt.substring(8, 10)
                                     + "T" + dt.substring(11, 19);
                             res.put("exifDate", iso);
@@ -641,7 +690,7 @@ public class MainActivity extends Activity {
                     } catch (Exception ignored) {}
                 }
 
-                // 2. Fast Visual Paper / ID Card / Receipt / Note & Face Analysis
+                // 2. Fast Visual Paper / ID Card / Receipt / Scene & Object AI Vision Analysis
                 BitmapFactory.Options bounds = new BitmapFactory.Options();
                 bounds.inJustDecodeBounds = true;
                 BitmapFactory.decodeFile(path, bounds);
@@ -662,16 +711,17 @@ public class MainActivity extends Activity {
                 int bw = bmp.getWidth();
                 int bh = bmp.getHeight();
 
-                int paperLight = 0;
-                int coloredPaper = 0;
-                int inkEdges = 0;
-                int samples = 0;
+                int paperLight = 0, coloredPaper = 0, inkEdges = 0, samples = 0;
+                int bluePx = 0, topBlue = 0, greenPx = 0, warmPx = 0, darkPx = 0, metalAsphaltLower = 0, centerWarmFood = 0, strongBottomEdges = 0;
                 int stepY = Math.max(1, bh / 48);
                 int stepX = Math.max(1, bw / 48);
                 int prevLum = -1;
 
                 for (int y = stepY; y < bh - stepY; y += stepY) {
                     prevLum = -1;
+                    boolean isTop = y < (bh * 0.42);
+                    boolean isBottom = y > (bh * 0.55);
+                    boolean isCenterY = y > (bh * 0.25) && y < (bh * 0.78);
                     for (int x = stepX; x < bw - stepX; x += stepX) {
                         int c = bmp.getPixel(x, y);
                         int r = Color.red(c);
@@ -681,14 +731,18 @@ public class MainActivity extends Activity {
                         int mn = Math.min(r, Math.min(g, b));
                         int lum = (r * 299 + g * 587 + b * 114) / 1000;
                         samples++;
-                        if (lum > 172 && (mx - mn) < 34) {
-                            paperLight++;
-                        } else if (lum > 140 && (mx - mn) >= 38 && (mx - mn) < 135) {
-                            coloredPaper++;
-                        }
-                        if (prevLum >= 0 && Math.abs(lum - prevLum) > 48 && Math.max(lum, prevLum) > 160) {
-                            inkEdges++;
-                        }
+                        if (lum > 172 && (mx - mn) < 34) paperLight++;
+                        else if (lum > 140 && (mx - mn) >= 38 && (mx - mn) < 135) coloredPaper++;
+                        if (prevLum >= 0 && Math.abs(lum - prevLum) > 48 && Math.max(lum, prevLum) > 160) inkEdges++;
+
+                        if (b > r + 24 && b > g + 8) { bluePx++; if (isTop) topBlue++; }
+                        if (g > r + 15 && g > b + 12) greenPx++;
+                        if (r > b + 40 && g > b + 16 && lum > 80) warmPx++;
+                        if (lum < 52) darkPx++;
+                        if (isBottom && (mx - mn) < 22 && lum >= 38 && lum <= 145) metalAsphaltLower++;
+                        if (isBottom && prevLum >= 0 && Math.abs(lum - prevLum) > 55) strongBottomEdges++;
+                        if (isCenterY && x > (bw * 0.22) && x < (bw * 0.78) && r > b + 35 && lum > 75) centerWarmFood++;
+
                         prevLum = lum;
                     }
                 }
@@ -703,7 +757,31 @@ public class MainActivity extends Activity {
                 res.put("isDocPhoto", isDocPhoto);
                 res.put("isNoteOrCard", isNoteOrCard);
 
-                // 3. Offline On-Device Face Detection (only on non-document photos or ID cards with portraits)
+                JSONArray aiTags = new JSONArray();
+                if (isDocPhoto) {
+                    aiTags.put("مستند"); aiTags.put("document"); aiTags.put("paper");
+                } else if (samples > 0) {
+                    if ((float) bluePx / samples > 0.22f || (float) topBlue / samples > 0.14f) {
+                        aiTags.put("بحر"); aiTags.put("سماء"); aiTags.put("sea"); aiTags.put("sky"); aiTags.put("blue");
+                    }
+                    if ((float) greenPx / samples > 0.20f) {
+                        aiTags.put("طبيعة"); aiTags.put("اشجار"); aiTags.put("nature"); aiTags.put("green");
+                    }
+                    if ((float) warmPx / samples > 0.24f) {
+                        aiTags.put("غروب"); aiTags.put("صحراء"); aiTags.put("sunset"); aiTags.put("desert");
+                    }
+                    if ((float) darkPx / samples > 0.55f) {
+                        aiTags.put("ليل"); aiTags.put("night"); aiTags.put("dark");
+                    }
+                    if ((float) metalAsphaltLower / samples > 0.18f && (float) strongBottomEdges / samples > 0.03f && (float) greenPx / samples < 0.15f) {
+                        aiTags.put("سياره"); aiTags.put("مركبه"); aiTags.put("car"); aiTags.put("vehicle");
+                    }
+                    if ((float) centerWarmFood / samples > 0.16f && (float) warmPx / samples < 0.30f) {
+                        aiTags.put("طعام"); aiTags.put("وجبه"); aiTags.put("food"); aiTags.put("meal");
+                    }
+                }
+
+                // 3. Offline On-Device Face Detection
                 Bitmap faceBmp = bmp;
                 if (bw % 2 != 0 && bw > 2) {
                     faceBmp = Bitmap.createBitmap(bmp, 0, 0, bw - 1, bh);
@@ -729,7 +807,6 @@ public class MainActivity extends Activity {
                     float cy = Math.max(0.05f, Math.min(0.95f, mid.y / fh));
                     float rad = Math.max(0.12f, Math.min(0.46f, (eyeDist * 2.15f) / Math.min(fw, fh)));
 
-                    // Sample skin/hair region signature for smart grouping hint
                     int sx = Math.max(0, Math.min(fw - 1, Math.round(mid.x)));
                     int sy = Math.max(0, Math.min(fh - 1, Math.round(mid.y)));
                     int hy = Math.max(0, Math.min(fh - 1, Math.round(mid.y - eyeDist * 1.1f)));
@@ -746,7 +823,14 @@ public class MainActivity extends Activity {
                     fObj.put("sig", sig);
                     facesArr.put(fObj);
                 }
+                if (facesArr.length() > 0 && !isDocPhoto) {
+                    aiTags.put("شخص"); aiTags.put("وجه"); aiTags.put("person"); aiTags.put("face");
+                    if (facesArr.length() >= 3) {
+                        aiTags.put("عائله"); aiTags.put("family");
+                    }
+                }
                 res.put("faces", facesArr);
+                res.put("aiTags", aiTags);
 
                 if (faceBmp != bmp) faceBmp.recycle();
                 bmp.recycle();
