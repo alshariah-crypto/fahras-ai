@@ -944,7 +944,7 @@
 (() => {
   'use strict';
 
-  const APP_VERSION = '8.4.0';
+  const APP_VERSION = '8.5.0';
   const GITHUB_VERSION_URL = 'https://raw.githubusercontent.com/alshariah-crypto/fahras-ai/main/version.json';
   const GITHUB_INDEX_URL = 'https://raw.githubusercontent.com/alshariah-crypto/fahras-ai/main/index.html';
   const GITHUB_APK_URL = 'https://raw.githubusercontent.com/alshariah-crypto/fahras-ai/main/Fahras_AI.apk';
@@ -1788,12 +1788,13 @@
         }
         if (!ftsSet.size) for (const rt of rawTokens.slice(0, 5)) ftsSet.add(rt);
         const ftsQ = Array.from(ftsSet).slice(0, 18).join(' ');
-        const sqlRows = JSON.parse(window.AndroidBridge.querySqliteFiles(ftsQ, 160) || '[]');
+        const sqlRows = JSON.parse(window.AndroidBridge.querySqliteFiles(ftsQ, 220) || '[]');
         if (Array.isArray(sqlRows) && sqlRows.length) {
           const seenPaths = new Set(finalItems.map(x => x.file.nativePath).filter(Boolean));
           const inRamByPath = new Map();
           for (const rf of files) { if (rf.nativePath) inRamByPath.set(rf.nativePath, rf); }
           const sqlExtras = [];
+          const primaryKw = (keywords[0] || rawTokens[0] || '');
           for (const row of sqlRows) {
             if (!row || !row.path || seenPaths.has(row.path)) continue;
             if (typeFilter && row.type !== typeFilter) continue;
@@ -1828,11 +1829,27 @@
               inRamByPath.set(row.path, fObj);
             }
             if (fObj.trashed || (fObj.vault && !activeVaultCryptoKey)) continue;
-            sqlExtras.push({ file: fObj, score: 24, matchReason: isAr ? '🗄️ فهرس SQLite الشامل' : '🗄️ SQLite Disk Index' });
+            const nRowName = normText(fObj.name || '');
+            const nRowTags = normText((fObj.objects || []).join(' '));
+            const nRowOcr = normText(fObj.ocrText || '');
+            let sqlScore = 26;
+            let sqlReason = isAr ? '🗄️ فهرس SQLite الشامل' : '🗄️ SQLite Disk Index';
+            if (primaryKw && nRowName.includes(primaryKw)) {
+              sqlScore = 54; sqlReason = isAr ? `📄 الاسم: ${primaryKw}` : `📄 Name: ${primaryKw}`;
+            } else if (primaryKw && nRowOcr.includes(primaryKw)) {
+              sqlScore = 44; sqlReason = isAr ? `🔍 داخل النص: ${primaryKw}` : `🔍 In Text: ${primaryKw}`;
+            } else if (primaryKw && nRowTags.includes(primaryKw)) {
+              sqlScore = 40; sqlReason = isAr ? `🏷️ وسم ذكي: ${primaryKw}` : `🏷️ AI Tag: ${primaryKw}`;
+            }
+            sqlExtras.push({ file: fObj, score: sqlScore, matchReason: sqlReason });
           }
           if (sqlExtras.length) {
             if (isFallback) { finalItems = sqlExtras; isFallback = false; }
-            else { finalItems = finalItems.concat(sqlExtras).slice(0, 260); }
+            else {
+              finalItems = finalItems.concat(sqlExtras);
+              finalItems.sort((a, b) => b.score - a.score || ((b.file._ts || 0) - (a.file._ts || 0)));
+              finalItems = finalItems.slice(0, 260);
+            }
           }
         }
       } catch (_) {}
@@ -2681,7 +2698,7 @@
 
   async function processNativePhotoAiQueue() {
     if (photoAiQueueRunning || !isNativeApk || (!window.AndroidBridge.inspectPhotoNativeAsync && !window.AndroidBridge.inspectPhotoNative)) return;
-    const targets = files.filter(f => !f.trashed && !f.vault && !f.isSample && f.type === 'photo' && f.nativePath && !f.visualChecked).slice(0, 12);
+    const targets = files.filter(f => !f.trashed && !f.vault && !f.isSample && (f.type === 'photo' || f.type === 'video') && f.nativePath && !f.visualChecked).slice(0, 18);
     if (!targets.length) {
       processOcrBackgroundQueue(false, 10);
       return;
@@ -2692,10 +2709,10 @@
 
     for (let i = 0; i < targets.length; i++) {
       const f = targets[i];
-      if (i % 3 === 0) {
-        setBgJob(`🧠 تحليل بصري للوجوه والأماكن والوثائق (${i + 1}/${targets.length})...`);
+      if (i % 4 === 0) {
+        setBgJob(`🧠 تحليل بصري للصور والفيديوهات والوجوه (${i + 1}/${targets.length})...`);
       }
-      await new Promise(r => setTimeout(r, 60));
+      await new Promise(r => setTimeout(r, 25));
       try {
         const raw = await callNativeAsync('inspectPhotoNativeAsync', f.nativePath, (p) => window.AndroidBridge.inspectPhotoNative(p));
         const info = JSON.parse(raw || '{}');
@@ -2749,8 +2766,8 @@
     setBgJob('');
     rebuildInvertedIndex();
     render();
-    const hasMorePhotos = files.some(f => !f.trashed && !f.vault && !f.isSample && f.type === 'photo' && f.nativePath && !f.visualChecked);
-    if (hasMorePhotos) setTimeout(() => processNativePhotoAiQueue(), 1600);
+    const hasMoreMedia = files.some(f => !f.trashed && !f.vault && !f.isSample && (f.type === 'photo' || f.type === 'video') && f.nativePath && !f.visualChecked);
+    if (hasMoreMedia) setTimeout(() => processNativePhotoAiQueue(), 1200);
     processOcrBackgroundQueue(false, 10);
   }
 

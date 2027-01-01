@@ -16,6 +16,7 @@ import android.graphics.PointF;
 import android.graphics.pdf.PdfRenderer;
 import android.media.ExifInterface;
 import android.media.FaceDetector;
+import android.media.MediaMetadataRetriever;
 import android.media.MediaScannerConnection;
 import android.media.ThumbnailUtils;
 import android.net.Uri;
@@ -68,7 +69,7 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
 public class MainActivity extends Activity {
-    private static final int APK_BUILD_CODE = 84;
+    private static final int APK_BUILD_CODE = 85;
     private static final int REQ_FILE_CHOOSER = 1001;
     private static final int REQ_VOICE = 1002;
     private static final int REQ_PERMS = 1003;
@@ -755,7 +756,10 @@ public class MainActivity extends Activity {
             bgExecutor.execute(new Runnable() {
                 @Override
                 public void run() {
-                    final String res = inspectPhotoNative(path);
+                    final String lower = path == null ? "" : path.toLowerCase(Locale.US);
+                    final boolean isVid = lower.endsWith(".mp4") || lower.endsWith(".mov") || lower.endsWith(".mkv")
+                            || lower.endsWith(".webm") || lower.endsWith(".3gp") || lower.endsWith(".avi") || lower.endsWith(".m4v");
+                    final String res = isVid ? inspectVideoNative(path) : inspectPhotoNative(path);
                     if (webView != null) {
                         webView.post(new Runnable() {
                             @Override
@@ -860,8 +864,61 @@ public class MainActivity extends Activity {
                 Bitmap bmp = BitmapFactory.decodeFile(path, opts);
                 if (bmp == null) return res.toString();
 
+                analyzeBitmapAi(bmp, res, true);
+                bmp.recycle();
+            } catch (Exception ignored) {}
+            return res.toString();
+        }
+
+        @JavascriptInterface
+        public String inspectVideoNative(String path) {
+            JSONObject res = new JSONObject();
+            if (!isSafeOrVaultPath(path)) return res.toString();
+            MediaMetadataRetriever mmr = new MediaMetadataRetriever();
+            try {
+                File f = new File(path);
+                if (!f.exists()) return res.toString();
+                mmr.setDataSource(path);
+                String loc = mmr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_LOCATION);
+                if (loc != null && loc.length() >= 6) {
+                    // Format like +25.2048+055.2708/
+                    java.util.regex.Matcher m = java.util.regex.Pattern.compile("([+-]\\d+\\.\\d+)([+-]\\d+\\.\\d+)").matcher(loc);
+                    if (m.find()) {
+                        res.put("lat", Double.parseDouble(m.group(1)));
+                        res.put("lng", Double.parseDouble(m.group(2)));
+                    }
+                }
+                Bitmap raw = mmr.getFrameAtTime(1000000L, MediaMetadataRetriever.OPTION_CLOSEST_SYNC);
+                if (raw == null) raw = mmr.getFrameAtTime(0L);
+                if (raw != null) {
+                    int w = raw.getWidth();
+                    int h = raw.getHeight();
+                    Bitmap scaled = raw;
+                    int maxD = Math.max(w, h);
+                    if (maxD > 420) {
+                        float sc = 420f / maxD;
+                        scaled = Bitmap.createScaledBitmap(raw, Math.max(2, Math.round(w * sc)), Math.max(2, Math.round(h * sc)), true);
+                    }
+                    Bitmap rgb565 = scaled.getConfig() == Bitmap.Config.RGB_565 ? scaled : scaled.copy(Bitmap.Config.RGB_565, false);
+                    if (rgb565 != null) {
+                        analyzeBitmapAi(rgb565, res, false);
+                        if (rgb565 != scaled) rgb565.recycle();
+                    }
+                    if (scaled != raw) scaled.recycle();
+                    raw.recycle();
+                }
+            } catch (Exception ignored) {
+            } finally {
+                try { mmr.release(); } catch (Exception ignored) {}
+            }
+            return res.toString();
+        }
+
+        private void analyzeBitmapAi(Bitmap bmp, JSONObject res, boolean allowDocFlag) {
+            try {
                 int bw = bmp.getWidth();
                 int bh = bmp.getHeight();
+                if (bw <= 2 || bh <= 2) return;
 
                 int paperLight = 0, coloredPaper = 0, inkEdges = 0, samples = 0;
                 int bluePx = 0, topBlue = 0, greenPx = 0, warmPx = 0, darkPx = 0, metalAsphaltLower = 0, centerWarmFood = 0, strongBottomEdges = 0;
@@ -903,9 +960,9 @@ public class MainActivity extends Activity {
                 float edgeRatio = samples > 0 ? (float) inkEdges / samples : 0f;
                 float colorSheetRatio = samples > 0 ? (float) coloredPaper / samples : 0f;
 
-                boolean isDocPhoto = (paperRatio >= 0.33f && edgeRatio >= 0.042f)
-                        || (paperRatio >= 0.52f && edgeRatio >= 0.025f);
-                boolean isNoteOrCard = !isDocPhoto && (colorSheetRatio >= 0.36f && edgeRatio >= 0.035f);
+                boolean isDocPhoto = allowDocFlag && ((paperRatio >= 0.33f && edgeRatio >= 0.042f)
+                        || (paperRatio >= 0.52f && edgeRatio >= 0.025f));
+                boolean isNoteOrCard = allowDocFlag && !isDocPhoto && (colorSheetRatio >= 0.36f && edgeRatio >= 0.035f);
                 res.put("isDocPhoto", isDocPhoto);
                 res.put("isNoteOrCard", isNoteOrCard);
 
@@ -985,9 +1042,7 @@ public class MainActivity extends Activity {
                 res.put("aiTags", aiTags);
 
                 if (faceBmp != bmp) faceBmp.recycle();
-                bmp.recycle();
             } catch (Exception ignored) {}
-            return res.toString();
         }
 
         @JavascriptInterface

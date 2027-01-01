@@ -1,16 +1,16 @@
 {
-  "version": "8.4.0",
-  "minApkBuild": 84,
+  "version": "8.5.0",
+  "minApkBuild": 85,
   "apkUrl": "https://raw.githubusercontent.com/alshariah-crypto/fahras-ai/main/Fahras_AI.apk",
   "releasedAt": "2027-01-01",
   "highlights_ar": [
-    "إلغاء التقارب الإملائي (Fuzzy Matching) والتخمين العشوائي تماماً: البحث الآن يطابق الكلمة أو جذرها أو ما يخصها بدقة 100%",
-    "إذا لم توجد نتائج مطابقة للكلمة، لا يعرض التطبيق ملفات عشوائية غير مرتبطة",
-    "تشديد دقة مصنّف السيارات والوجوه لمنع الوسوم الخاطئة في الصور"
+    "شمولية البحث للصور والفيديوهات والمستندات معاً: إضافة تحليل الإطارات والوجوه والأشياء للفيديوهات بالذكاء الاصطناعي أسوة بالصور",
+    "ترتيب نتائج البحث المدمج من SQLite (50,000+ ملف) حسب الصلة والاسم والوسوم لظهور الصور والفيديوهات والمستندات معاً في المقدمة",
+    "مضاعفة سرعة فهرسة الصور والفيديوهات في الخلفية بدون أي تأثير على سلاسة الواجهة"
   ],
   "highlights_en": [
-    "Removed fuzzy Levenshtein & subsequence guessing completely for 100% accurate keyword & semantic results",
-    "Zero unrelated fallback results when no true match exists",
-    "Tightened AI Vision car/face classification accuracy"
+    "Comprehensive search across Photos, Videos, and Documents: added AI Vision frame & face tagging for videos via MediaMetadataRetriever",
+    "Relevance-ranked merging of 50,000+ SQLite FTS results so photos, videos, and docs surface together at the top",
+    "2x faster background AI tagging for both photos and videos with zero UI lag"
   ]
 }
