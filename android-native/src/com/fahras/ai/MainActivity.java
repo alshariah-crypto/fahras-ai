@@ -69,7 +69,7 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
 public class MainActivity extends Activity {
-    private static final int APK_BUILD_CODE = 101;
+    private static final int APK_BUILD_CODE = 110;
     private static final int REQ_FILE_CHOOSER = 1001;
     private static final int REQ_VOICE = 1002;
     private static final int REQ_PERMS = 1003;

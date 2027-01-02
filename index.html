@@ -948,7 +948,7 @@
 (() => {
   'use strict';
 
-  const APP_VERSION = '10.0.1';
+  const APP_VERSION = '11.0.0';
   const GITHUB_VERSION_URL = 'https://raw.githubusercontent.com/alshariah-crypto/fahras-ai/main/version.json';
   const GITHUB_INDEX_URL = 'https://raw.githubusercontent.com/alshariah-crypto/fahras-ai/main/index.html';
   const GITHUB_APK_URL = 'https://raw.githubusercontent.com/alshariah-crypto/fahras-ai/main/Fahras_AI.apk';
@@ -1562,7 +1562,21 @@
     'تطبيقات': { type: 'apk' }, 'برامج': { type: 'apk' }, 'apk': { type: 'apk' }, 'apks': { type: 'apk' }, 'apps': { type: 'apk' },
     'pdf': { ext: 'PDF' }, 'pdfs': { ext: 'PDF' }
   };
-  const STOP = new Set(['في','من','على','الى','عن','مع','او','و','كل','اي','ملف','ملفات','ابحث','اظهر','لي','هات','اعرض','تخص','يتعلق','بخصوص','in','of','the','a','an','to','for','with','and','or','file','files','show','find','about']);
+  const STOP = new Set(['في','من','على','الى','عن','مع','او','و','كل','اي','ملف','ملفات','ابحث','اظهر','لي','هات','اعرض','تخص','يتعلق','بخصوص','ابغى','ابغي','ورني','طلع','اريد','عايز','المتعلقه','شهر','السنه','درهم','ريال','دولار','aed','sar','usd','in','of','the','a','an','to','for','with','and','or','file','files','show','find','about']);
+
+  function getFileAmounts(f) {
+    if (f._amountsParsed) return f._amountsParsed;
+    const txt = `${f.name || ''} ${(f.ocrText || '').slice(0, 3000)}`;
+    const rx = /(?:AED|SAR|USD|درهم|ريال|دولار)\s*([0-9]+(?:[.,][0-9]{1,2})?)|([0-9]+(?:[.,][0-9]{1,2})?)\s*(?:AED|SAR|USD|درهم|ريال|دولار)/gi;
+    const vals = [];
+    let m;
+    while ((m = rx.exec(txt)) !== null) {
+      const v = parseFloat(String(m[1] || m[2] || '0').replace(',', '.'));
+      if (isFinite(v) && v > 0 && v < 50000000) vals.push(v);
+    }
+    f._amountsParsed = vals;
+    return vals;
+  }
 
   function runGlobalSearch(rawQuery) {
     const t0 = (typeof performance !== 'undefined' ? performance.now() : Date.now());
@@ -1578,7 +1592,7 @@
     }
 
     let rem = ' ' + q + ' ';
-    let year = null, month = null, minMB = null, maxMB = null, minTs = null, typeFilter = null, extFilter = null;
+    let year = null, month = null, minMB = null, maxMB = null, minTs = null, minAmount = null, maxAmount = null, typeFilter = null, extFilter = null;
 
     if (rem.includes(' بي دي اف ')) { extFilter = 'PDF'; rem = rem.replace(' بي دي اف ', ' '); }
     const now = Date.now();
@@ -1591,10 +1605,15 @@
     for (const [mn, mnum] of Object.entries(MONTHS)) {
       if (rem.includes(` ${mn} `)) { month = mnum; rem = rem.replace(` ${mn} `, ' '); break; }
     }
-    const gt = rem.match(/(?:اكبر من|larger than|over|>)\s*(\d+(?:\.\d+)?)\s*(?:ميجا|mb)?/);
-    if (gt) { minMB = parseFloat(gt[1]); rem = rem.replace(gt[0], ' '); }
-    const lt = rem.match(/(?:اصغر من|اقل من|smaller than|under|<)\s*(\d+(?:\.\d+)?)\s*(?:ميجا|mb)?/);
-    if (lt) { maxMB = parseFloat(lt[1]); rem = rem.replace(lt[0], ' '); }
+    const gtMb = rem.match(/(?:اكبر من|larger than|over|>)\s*(\d+(?:\.\d+)?)\s*(?:ميجا|mb)\b/);
+    if (gtMb) { minMB = parseFloat(gtMb[1]); rem = rem.replace(gtMb[0], ' '); }
+    const ltMb = rem.match(/(?:اصغر من|اقل من|smaller than|under|<)\s*(\d+(?:\.\d+)?)\s*(?:ميجا|mb)\b/);
+    if (ltMb) { maxMB = parseFloat(ltMb[1]); rem = rem.replace(ltMb[0], ' '); }
+
+    const gtAmt = rem.match(/(?:اكبر من|فوق|اكثر من|اعلى من|over|above|>)\s*(\d+(?:\.\d+)?)\s*(?:درهم|ريال|دولار|aed|sar|usd)?/);
+    if (gtAmt) { minAmount = parseFloat(gtAmt[1]); rem = rem.replace(gtAmt[0], ' '); }
+    const ltAmt = rem.match(/(?:اقل من|تحت|اصغر من|under|below|<)\s*(\d+(?:\.\d+)?)\s*(?:درهم|ريال|دولار|aed|sar|usd)?/);
+    if (ltAmt) { maxAmount = parseFloat(ltAmt[1]); rem = rem.replace(ltAmt[0], ' '); }
 
     const rawTokens = rem.trim().split(/\s+/).filter(w => w && !STOP.has(w));
     const keywords = [];
@@ -1643,7 +1662,7 @@
 
     // Narrow candidate pool using O(1) index union BEFORE scoring (100x faster on 4,500+ files!)
     let pool = [];
-    const hasMetaFilters = !!(typeFilter || extFilter || year !== null || month !== null || minTs !== null || minMB !== null || maxMB !== null);
+    const hasMetaFilters = !!(typeFilter || extFilter || year !== null || month !== null || minTs !== null || minMB !== null || maxMB !== null || minAmount !== null || maxAmount !== null);
 
     if (!kwPlans.length) {
       for (const f of active) {
@@ -1654,6 +1673,12 @@
         if (minTs !== null && (f._ts || 0) < minTs) continue;
         if (minMB !== null && (f.size / 1048576) < minMB) continue;
         if (maxMB !== null && (f.size / 1048576) > maxMB) continue;
+        if (minAmount !== null || maxAmount !== null) {
+          const amts = getFileAmounts(f);
+          if (!amts.length) continue;
+          if (minAmount !== null && !amts.some(v => v >= minAmount)) continue;
+          if (maxAmount !== null && !amts.some(v => v <= maxAmount)) continue;
+        }
         pool.push(f);
       }
       const sortedPool = pool.sort((a, b) => (b._ts || 0) - (a._ts || 0)).slice(0, 220).map(f => ({ file: f, score: 30, matchReason: null }));
@@ -1681,6 +1706,12 @@
           if (minTs !== null && (f._ts || 0) < minTs) continue;
           if (minMB !== null && (f.size / 1048576) < minMB) continue;
           if (maxMB !== null && (f.size / 1048576) > maxMB) continue;
+          if (minAmount !== null || maxAmount !== null) {
+            const amts = getFileAmounts(f);
+            if (!amts.length) continue;
+            if (minAmount !== null && !amts.some(v => v >= minAmount)) continue;
+            if (maxAmount !== null && !amts.some(v => v <= maxAmount)) continue;
+          }
         }
         pool.push(f);
       }
@@ -1694,6 +1725,12 @@
         if (minTs !== null && (f._ts || 0) < minTs) continue;
         if (minMB !== null && (f.size / 1048576) < minMB) continue;
         if (maxMB !== null && (f.size / 1048576) > maxMB) continue;
+        if (minAmount !== null || maxAmount !== null) {
+          const amts = getFileAmounts(f);
+          if (!amts.length) continue;
+          if (minAmount !== null && !amts.some(v => v >= minAmount)) continue;
+          if (maxAmount !== null && !amts.some(v => v <= maxAmount)) continue;
+        }
         pool.push(f);
       }
     }
@@ -3528,6 +3565,87 @@
     ).join('')}</div>`;
   }
 
+  function getSmartAutoTitle(f, isAr) {
+    if (!f || !f.name) return '';
+    if (!/^(IMG|PXL|DSC|VID|Screenshot|WhatsApp|WIN|Photo|Image)[_-]?\d/i.test(f.name)) return '';
+    const amts = getFileAmounts(f);
+    const cat = f.manualCategory || f.category;
+    const parts = [];
+    if (cat === 'finance') parts.push(isAr ? '🧾 فاتورة/إيصال' : '🧾 Receipt');
+    else if (cat === 'medical') parts.push(isAr ? '🩺 تقرير طبي' : '🩺 Medical');
+    else if (cat === 'identity') parts.push(isAr ? '🪪 وثيقة رسمية' : '🪪 Official ID');
+    else if (cat === 'cards') parts.push(isAr ? '💳 بطاقة/كود' : '💳 Card/QR');
+    else if (Array.isArray(f.objects)) {
+      const arObj = f.objects.find(o => /[\u0600-\u06FF]/.test(o) && !['صوره','فيديو','مستند'].includes(o));
+      if (arObj) parts.push(`🏷️ ${arObj}`);
+    }
+    if (amts.length) parts.push(`${amts[0]} AED`);
+    if (f.city) parts.push(f.city);
+    return parts.slice(0, 2).join(' · ');
+  }
+
+  function detectSensitiveFiles(activeList) {
+    const out = [];
+    const sensRx = /\b784-\d{4}-\d{7}-\d\b|\b(?:AE|SA)\d{2}[0-9A-Z]{18,22}\b|\b(?:\d[ -]?){15,16}\b|كلمة\s*المرور|كلمه\s*السر|باسورد|password|cvv|pin\s*code|جواز\s*سفر|passport/i;
+    for (const f of activeList) {
+      if (f.vault || f.trashed || f.isSample) continue;
+      const hay = `${f.name || ''} ${(f.ocrText || '').slice(0, 2000)}`;
+      if (sensRx.test(hay)) out.push(f);
+      if (out.length >= 25) break;
+    }
+    return out;
+  }
+
+  function computeAiInsights(activeList) {
+    let totalAed = 0, totalSar = 0, docTotal = 0;
+    const cityCounts = new Map();
+    const curRx = /(?:(AED|SAR|درهم|ريال)\s*([0-9]+(?:[.,][0-9]{1,2})?)|([0-9]+(?:[.,][0-9]{1,2})?)\s*(AED|SAR|درهم|ريال))/gi;
+    for (const f of activeList) {
+      if (f.category === 'medical' || f.category === 'identity' || f.category === 'finance') docTotal++;
+      if (f.city) cityCounts.set(f.city, (cityCounts.get(f.city) || 0) + 1);
+      if (f.category === 'finance' || (f.ocrText && /فاتورة|إيصال|invoice|receipt|total|المبلغ/i.test(f.ocrText))) {
+        const txt = (f.ocrText || '').slice(0, 1500);
+        let m; curRx.lastIndex = 0;
+        while ((m = curRx.exec(txt)) !== null) {
+          const cur = String(m[1] || m[4] || '').toUpperCase();
+          const v = parseFloat(String(m[2] || m[3] || '0').replace(',', '.'));
+          if (!isFinite(v) || v <= 0 || v > 500000) continue;
+          if (cur === 'AED' || cur === 'درهم') totalAed += v;
+          else if (cur === 'SAR' || cur === 'ريال') totalSar += v;
+        }
+      }
+    }
+    let topCity = ''; let topCityCnt = 0;
+    for (const [c, cnt] of cityCounts.entries()) {
+      if (cnt > topCityCnt) { topCity = c; topCityCnt = cnt; }
+    }
+    return { totalAed, totalSar, docTotal, topCity, topCityCnt };
+  }
+
+  function findRelatedFiles(targetFile, limit = 5) {
+    if (!targetFile) return [];
+    const active = files.filter(f => !f.trashed && f.id !== targetFile.id && (!f.vault || !!activeVaultCryptoKey));
+    const tCat = targetFile.manualCategory || targetFile.category || '';
+    const tObjs = new Set(Array.isArray(targetFile.objects) ? targetFile.objects : []);
+    const tTs = targetFile._ts || 0;
+    const scored = [];
+    for (const f of active) {
+      let s = 0;
+      const fCat = f.manualCategory || f.category || '';
+      if (tCat && tCat !== 'other' && tCat !== 'general' && fCat === tCat) s += 26;
+      if (targetFile.city && f.city === targetFile.city) s += 18;
+      if (Array.isArray(f.objects)) {
+        for (const o of f.objects) {
+          if (tObjs.has(o) && !['photo','video','doc','jpg','png','pdf'].includes(o)) s += 14;
+        }
+      }
+      if (tTs && f._ts && Math.abs(tTs - f._ts) < 7 * 86400000) s += 10;
+      if (s >= 24) scored.push({ file: f, s });
+    }
+    scored.sort((a, b) => b.s - a.s);
+    return scored.slice(0, limit).map(x => x.file);
+  }
+
   function renderResultsGrid(entries, kws) {
     if (!entries.length) {
       return `<div class="storage-card" style="justify-content:center; padding:32px; text-align:center; flex-direction:column;">
@@ -3543,6 +3661,7 @@
       const catKey = classifySmartCategory(f);
       const badge = catKey && CATEGORY_BADGES[catKey] ? (isAr ? CATEGORY_BADGES[catKey].ar : CATEGORY_BADGES[catKey].en) : '';
       const isSel = selectedIds.has(f.id);
+      const smartTitle = getSmartAutoTitle(f, isAr);
       return `
         <article class="res-card ${isSel ? 'selected' : ''}" data-open-id="${f.id}">
           <div class="res-thumb">
@@ -3554,6 +3673,7 @@
           </div>
           <div class="res-body">
             <div class="res-name truncate">${hl(f.name, kws)}</div>
+            ${smartTitle ? `<div style="font-size:11px; color:var(--primary); font-weight:700;" class="truncate">${esc(smartTitle)}</div>` : ''}
             ${e.matchReason ? `<div class="match-reason-pill">${esc(e.matchReason)}</div>` : ''}
             ${(kws && kws.length && f.ocrText) ? `<div class="res-ocr-snip truncate">${hl(f.ocrText.slice(0, 80), kws)}</div>` : ''}
             <div class="res-sub">
@@ -3747,6 +3867,8 @@
     const { counts: homeCounts, sizes: homeSizes, docCovers: homeDocCovers, totalBytes } = computeHomeStats(active);
     const dupExtras = getDupExtras();
     const expiryItems = extractExpiryItems(active);
+    const sensitiveItems = detectSensitiveFiles(active);
+    const aiInsights = computeAiInsights(active);
 
     let html = '';
     if (!hasRealFiles) {
@@ -3782,6 +3904,17 @@
                 </button>`;
             }).join('')}
           </div>
+        </div>`;
+    }
+
+    if (sensitiveItems.length) {
+      html += `
+        <div style="margin:4px 0 12px; padding:10px 13px; border-radius:18px; background:linear-gradient(135deg, rgba(124,58,237,0.10), rgba(37,99,235,0.08)); border:1px solid rgba(124,58,237,0.28); display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+          <div style="min-width:180px; flex:1;">
+            <strong style="font-size:13px; color:#6d28d9;">🛡️ ${isAr ? `حارس الخصوصية: تم رصد ${sensitiveItems.length} ملف حساس` : `Privacy Guard: ${sensitiveItems.length} sensitive files`}</strong>
+            <div style="font-size:11.5px; color:var(--muted); margin-top:2px;">${isAr ? 'هويات، جوازات، أرقام بطاقات أو كلمات مرور في المعرض العام' : 'IDs, passports, cards or passwords outside Vault'}</div>
+          </div>
+          <button id="protectSensitiveBtn" class="btn btn-sm btn-primary">🔒 ${isAr ? 'حماية بالخزنة' : 'Move to Vault'}</button>
         </div>`;
     }
 
@@ -3965,6 +4098,15 @@
         }).join('')}
       </div>
 
+      ${(aiInsights.totalAed > 0 || aiInsights.totalSar > 0 || aiInsights.docTotal > 0 || aiInsights.topCity) ? `
+      <div class="sec-head"><h2 class="sec-title">📊 ${isAr ? 'رؤى الذكاء الاصطناعي' : 'AI Insights Digest'}</h2></div>
+      <div class="storage-card" style="justify-content:flex-start; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
+        ${aiInsights.totalAed > 0 ? `<span class="ai-entity-chip">💰 ${isAr ? 'فواتير:' : 'Bills:'} ${aiInsights.totalAed.toFixed(0)} AED</span>` : ''}
+        ${aiInsights.totalSar > 0 ? `<span class="ai-entity-chip">💰 ${isAr ? 'فواتير:' : 'Bills:'} ${aiInsights.totalSar.toFixed(0)} SAR</span>` : ''}
+        ${aiInsights.docTotal > 0 ? `<span class="ai-entity-chip">🗂️ ${aiInsights.docTotal} ${isAr ? 'وثيقة مهمة' : 'key docs'}</span>` : ''}
+        ${aiInsights.topCity ? `<span class="ai-entity-chip">📍 ${isAr ? 'الأكثر تصويراً:' : 'Top place:'} ${esc(aiInsights.topCity)} (${aiInsights.topCityCnt})</span>` : ''}
+      </div>` : ''}
+
       <div class="sec-head"><h2 class="sec-title">${t('storageTitle')}</h2></div>
       <div class="storage-card">
         <div style="flex:1; min-width:190px;">
@@ -4061,7 +4203,17 @@
           const active = (c.id === 'auto' && !f.manualCategory) || f.manualCategory === c.id || (!f.manualCategory && curCat === c.id && c.id !== 'auto');
           return `<button class="q-chip ${active ? 'active' : ''}" style="padding:2px 9px; font-size:11px;" data-set-cat="${c.id}">${c.label}</button>`;
         }).join('')}
-      </div>`;
+      </div>
+      ${(() => {
+        const rels = findRelatedFiles(f, 5);
+        if (!rels.length) return '';
+        return `<div style="margin-top:8px; padding-top:8px; border-top:1px solid var(--border);">
+          <div style="font-size:11px; font-weight:700; color:var(--muted); margin-bottom:5px;">🔗 ${isAr ? 'ملفات مرتبطة بهذا الموضوع:' : 'AI Related Files:'}</div>
+          <div style="display:flex; gap:6px; overflow-x:auto; padding-bottom:2px;">
+            ${rels.map(rf => `<button class="btn btn-sm" style="white-space:nowrap; font-size:11px; padding:4px 9px;" data-switch-lb="${esc(rf.id)}">📎 ${esc(rf.name.slice(0, 26))}</button>`).join('')}
+          </div>
+        </div>`;
+      })()}`;
   }
 
   async function renderInAppPdfViewer(f, st, playUrl) {
@@ -5085,6 +5237,16 @@
       } else {
         openLightbox(card.dataset.openId);
       }
+      return;
+    }
+    const swLb = el.closest('[data-switch-lb]');
+    if (swLb) {
+      openLightbox(swLb.dataset.switchLb);
+      return;
+    }
+    if (el.id === 'protectSensitiveBtn') {
+      const sens = detectSensitiveFiles(files.filter(f => !f.trashed));
+      if (sens.length) moveBatchToVault(sens.map(x => x.id));
       return;
     }
     const vp = el.closest('[data-vpreset]');

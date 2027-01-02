@@ -1,16 +1,16 @@
 {
-  "version": "10.0.1",
-  "minApkBuild": 101,
+  "version": "11.0.0",
+  "minApkBuild": 110,
   "apkUrl": "https://raw.githubusercontent.com/alshariah-crypto/fahras-ai/main/Fahras_AI.apk",
   "releasedAt": "2027-01-02",
   "highlights_ar": [
-    "رادار انتهاء الصلاحية الذكي: تنبيهات تلقائية قبل انتهاء الهوية والجواز والملكية والتأمين والعقود",
-    "البحث بالصورة 📸 (Visual Reverse Search) + ماسح مستندات PDF ذكي بفلتر سطوع وتباين أوفلاين",
-    "الخلاصة الفورية (AI TL;DR) داخل كل مستند + كاشف الصور الضبابية والمهتزة لتوفير المساحة"
+    "فهم الجمل الطبيعية والبحث المركب (مثلاً: فواتير دبي أكبر من 500 درهم)",
+    "حارس الخصوصية الذكي 🛡️ (رصد البطاقات والهويات وكلمات المرور ونقلها للخزنة المشفرة بضغطة)",
+    "ربط الملفات المتصلة تلقائياً داخل العارض 🔗 + لوحة الرؤى المالية والشخصية 📊 + تسمية ذكية لصور الكاميرا 🏷️"
   ],
   "highlights_en": [
-    "Smart Expiry Radar for IDs, Passports, Mulkiya, Insurance & Contracts (100% offline)",
-    "Visual Reverse Search 📸 via TensorFlow Lite + Offline Smart PDF Document Scanner",
-    "Instant AI TL;DR summary banner in Lightbox + Smart Blur & Junk Photo Cleaner"
+    "Natural Language Query Intent Engine (filters by type, city, amount >/<, date & objects)",
+    "AI Sensitive Data Guard 🛡️ (detects IDs/cards/passwords for 1-tap AES-256 Vault move)",
+    "AI Related Files Linking 🔗 + Insights Digest 📊 + Smart Auto-Titles for camera/screenshot files 🏷️"
   ]
 }
