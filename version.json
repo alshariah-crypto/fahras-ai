@@ -1,6 +1,6 @@
 {
-  "version": "10.0.0",
-  "minApkBuild": 100,
+  "version": "10.0.1",
+  "minApkBuild": 101,
   "apkUrl": "https://raw.githubusercontent.com/alshariah-crypto/fahras-ai/main/Fahras_AI.apk",
   "releasedAt": "2027-01-02",
   "highlights_ar": [

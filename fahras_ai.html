@@ -948,7 +948,7 @@
 (() => {
   'use strict';
 
-  const APP_VERSION = '10.0.0';
+  const APP_VERSION = '10.0.1';
   const GITHUB_VERSION_URL = 'https://raw.githubusercontent.com/alshariah-crypto/fahras-ai/main/version.json';
   const GITHUB_INDEX_URL = 'https://raw.githubusercontent.com/alshariah-crypto/fahras-ai/main/index.html';
   const GITHUB_APK_URL = 'https://raw.githubusercontent.com/alshariah-crypto/fahras-ai/main/Fahras_AI.apk';
@@ -3776,8 +3776,8 @@
                 ? (isAr ? `منتهي منذ ${Math.abs(it.daysLeft)} يوم` : `Expired ${Math.abs(it.daysLeft)}d ago`)
                 : (it.daysLeft === 0 ? (isAr ? 'ينتهي اليوم!' : 'Expires today!') : (isAr ? `ينتهي خلال ${it.daysLeft} يوم` : `In ${it.daysLeft} days`));
               return `
-                <button class="btn btn-sm" style="justify-content:space-between; width:100%; background:rgba(255,255,255,0.75);" data-open-lb="${esc(it.file.id)}">
-                  <span class="truncate" style="font-weight:700;">📄 ${esc(it.file.name)}</span>
+                <button class="btn btn-sm" style="justify-content:space-between; width:100%; background:rgba(255,255,255,0.75); gap:8px;" data-open-id="${esc(it.file.id)}">
+                  <span class="truncate" style="font-weight:700; min-width:0; text-align:start;">📄 ${esc(it.file.name)}</span>
                   <span style="color:${it.daysLeft <= 15 ? '#dc2626' : '#d97706'}; font-weight:800; font-size:11.5px; white-space:nowrap;">${badge}</span>
                 </button>`;
             }).join('')}
