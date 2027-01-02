@@ -1,16 +1,16 @@
 {
-  "version": "9.0.0",
-  "minApkBuild": 90,
+  "version": "10.0.0",
+  "minApkBuild": 100,
   "apkUrl": "https://raw.githubusercontent.com/alshariah-crypto/fahras-ai/main/Fahras_AI.apk",
-  "releasedAt": "2027-01-01",
+  "releasedAt": "2027-01-02",
   "highlights_ar": [
-    "دمج شبكة عصبية للذكاء الاصطناعي (TensorFlow Lite + MobileNet) أوفلاين على الهاتف للتعرف على +1000 عنصر ومشهد (سيارات، طائرات، حيوانات، طعام، أشخاص، مستندات، أجهزة...) بالعربية والإنجليزية",
-    "تحليل 3 إطارات متباعدة من كل فيديو (البداية، المنتصف، النهاية) لاكتشاف الأشخاص والأشياء في كامل الفيديو",
-    "قراءة تلقائية خفيفة جداً لنصوص الأوراق المصوّرة والهويات والملكية (دفعتين فقط مع تحرير فوري للذاكرة)"
+    "رادار انتهاء الصلاحية الذكي: تنبيهات تلقائية قبل انتهاء الهوية والجواز والملكية والتأمين والعقود",
+    "البحث بالصورة 📸 (Visual Reverse Search) + ماسح مستندات PDF ذكي بفلتر سطوع وتباين أوفلاين",
+    "الخلاصة الفورية (AI TL;DR) داخل كل مستند + كاشف الصور الضبابية والمهتزة لتوفير المساحة"
   ],
   "highlights_en": [
-    "Bundled offline Neural TensorFlow Lite MobileNet (1,001 classes) with Arabic & English semantic tagging",
-    "3-Frame Video AI Vision sampling (start, middle, end) for comprehensive video search",
-    "Ultra-lightweight background OCR micro-batches (2 doc-photos) with instant RAM release"
+    "Smart Expiry Radar for IDs, Passports, Mulkiya, Insurance & Contracts (100% offline)",
+    "Visual Reverse Search 📸 via TensorFlow Lite + Offline Smart PDF Document Scanner",
+    "Instant AI TL;DR summary banner in Lightbox + Smart Blur & Junk Photo Cleaner"
   ]
 }

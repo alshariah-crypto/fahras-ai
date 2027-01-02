@@ -69,7 +69,7 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
 public class MainActivity extends Activity {
-    private static final int APK_BUILD_CODE = 90;
+    private static final int APK_BUILD_CODE = 100;
     private static final int REQ_FILE_CHOOSER = 1001;
     private static final int REQ_VOICE = 1002;
     private static final int REQ_PERMS = 1003;
@@ -800,6 +800,40 @@ public class MainActivity extends Activity {
             });
         }
 
+        @JavascriptInterface
+        public void classifyPickedImageBase64Async(final String dataUrl, final String reqId) {
+            bgExecutor.execute(new Runnable() {
+                @Override
+                public void run() {
+                    JSONObject res = new JSONObject();
+                    try {
+                        String b64 = dataUrl == null ? "" : dataUrl;
+                        int comma = b64.indexOf(',');
+                        if (comma >= 0) b64 = b64.substring(comma + 1);
+                        byte[] raw = android.util.Base64.decode(b64, android.util.Base64.DEFAULT);
+                        BitmapFactory.Options opts = new BitmapFactory.Options();
+                        opts.inPreferredConfig = Bitmap.Config.RGB_565;
+                        Bitmap bmp = BitmapFactory.decodeByteArray(raw, 0, raw.length, opts);
+                        if (bmp != null) {
+                            analyzeBitmapAi(bmp, res, true);
+                            bmp.recycle();
+                        }
+                    } catch (Exception ignored) {}
+                    final String out = res.toString();
+                    if (webView != null) {
+                        webView.post(new Runnable() {
+                            @Override
+                            public void run() {
+                                webView.evaluateJavascript(
+                                        "window.__onNativeAsyncResult && window.__onNativeAsyncResult(" + JSONObject.quote(reqId) + "," + JSONObject.quote(out) + ");",
+                                        null);
+                            }
+                        });
+                    }
+                }
+            });
+        }
+
         private void walkDir(File dir, List<File> out, int depth) {
             if (dir == null || depth > 8 || out.size() >= 50000) return;
             String dName = dir.getName();
@@ -953,6 +987,8 @@ public class MainActivity extends Activity {
 
                 int paperLight = 0, coloredPaper = 0, inkEdges = 0, samples = 0;
                 int bluePx = 0, topBlue = 0, greenPx = 0, warmPx = 0, darkPx = 0, metalAsphaltLower = 0, centerWarmFood = 0, strongBottomEdges = 0;
+                long lumGradSum = 0;
+                int lumGradCount = 0;
                 int stepY = Math.max(1, bh / 48);
                 int stepX = Math.max(1, bw / 48);
                 int prevLum = -1;
@@ -971,6 +1007,10 @@ public class MainActivity extends Activity {
                         int mn = Math.min(r, Math.min(g, b));
                         int lum = (r * 299 + g * 587 + b * 114) / 1000;
                         samples++;
+                        if (prevLum >= 0) {
+                            lumGradSum += Math.abs(lum - prevLum);
+                            lumGradCount++;
+                        }
                         if (lum > 172 && (mx - mn) < 34) paperLight++;
                         else if (lum > 140 && (mx - mn) >= 38 && (mx - mn) < 135) coloredPaper++;
                         if (prevLum >= 0 && Math.abs(lum - prevLum) > 48 && Math.max(lum, prevLum) > 160) inkEdges++;
@@ -994,8 +1034,10 @@ public class MainActivity extends Activity {
                 boolean isDocPhoto = allowDocFlag && ((paperRatio >= 0.33f && edgeRatio >= 0.042f)
                         || (paperRatio >= 0.52f && edgeRatio >= 0.025f));
                 boolean isNoteOrCard = allowDocFlag && !isDocPhoto && (colorSheetRatio >= 0.36f && edgeRatio >= 0.035f);
+                boolean isBlurry = allowDocFlag && !isDocPhoto && lumGradCount > 100 && (((float) lumGradSum / lumGradCount) < 5.2f);
                 res.put("isDocPhoto", isDocPhoto);
                 res.put("isNoteOrCard", isNoteOrCard);
+                res.put("isBlurry", isBlurry);
 
                 java.util.LinkedHashSet<String> tagSet = new java.util.LinkedHashSet<>();
                 if (isDocPhoto) {

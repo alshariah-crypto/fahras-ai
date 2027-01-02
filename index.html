@@ -628,6 +628,8 @@
     <div style="display:flex; flex-direction:column; gap:8px;">
       <button id="scanPhoneDrawerBtn" class="btn btn-primary">📱 <span data-i18n="scanPhoneNow">فحص كل ملفات الهاتف</span></button>
       <button id="importFilesBtn" class="btn">＋ <span data-i18n="importFiles">إضافة ملفات / صور محددة</span></button>
+      <button id="openDocScannerBtn" class="btn">📄 <span>ماسح مستندات PDF ذكي</span></button>
+      <input id="docScanInput" type="file" accept="image/*" multiple class="hidden" />
       <button id="newSmartAlbumDrawerBtn" class="btn">🗂️ <span data-i18n="newAlbumBtn">إنشاء ألبوم / مجموعة ذكية</span></button>
       <button id="auditCatsDrawerBtn" class="btn">🪄 <span data-i18n="auditCatsBtn">تدقيق وتصحيح التصنيفات (AI 100%)</span></button>
       <button id="runBatchOcrBtn" class="btn">🔍 <span data-i18n="batchOcrBtn">قراءة النصوص داخل الصور (OCR)</span></button>
@@ -667,6 +669,8 @@
       <button id="openDrawerBtn" class="icon-btn" aria-label="القائمة">☰</button>
       <input id="searchInput" class="search-input" type="text" autocomplete="off" />
       <button id="clearSearchBtn" class="icon-btn hidden" style="font-size:15px;">✕</button>
+      <button id="visualSearchBtn" class="icon-btn" title="البحث بالصورة 📸" style="font-size:16px;">📷</button>
+      <input id="visualSearchInput" type="file" accept="image/*" class="hidden" />
       <button id="aiAskBtn" class="icon-btn" title="اسأل الذكاء الاصطناعي 🧠" style="font-size:16px;">🧠</button>
       <button id="voiceSearchBtn" class="mic-pill" title="بحث صوتي">🎤</button>
     </div>
@@ -944,7 +948,7 @@
 (() => {
   'use strict';
 
-  const APP_VERSION = '9.0.0';
+  const APP_VERSION = '10.0.0';
   const GITHUB_VERSION_URL = 'https://raw.githubusercontent.com/alshariah-crypto/fahras-ai/main/version.json';
   const GITHUB_INDEX_URL = 'https://raw.githubusercontent.com/alshariah-crypto/fahras-ai/main/index.html';
   const GITHUB_APK_URL = 'https://raw.githubusercontent.com/alshariah-crypto/fahras-ai/main/Fahras_AI.apk';
@@ -2767,6 +2771,7 @@
           f.isNoteOrCard = true;
           f.looksLikeDoc = true;
         }
+        if (info.isBlurry) f.isBlurry = true;
         if (Array.isArray(info.aiTags) && info.aiTags.length) {
           const prevObjs = Array.isArray(f.objects) ? f.objects : [];
           f.objects = Array.from(new Set([...prevObjs, ...info.aiTags]));
@@ -3313,11 +3318,46 @@
     return { counts, sizes, docCovers, totalBytes };
   }
 
+  function extractExpiryItems(activeList) {
+    const nowMs = Date.now();
+    const minMs = nowMs - 30 * 86400000;
+    const maxMs = nowMs + 180 * 86400000;
+    const out = [];
+    const expContextRx = /انتهاء|ينتهي|صالح|صلاحيه|صلاحية|ملكية|ملكيه|تأمين|تامين|جواز|هوية|هويه|اقامه|إقامة|رخصة|رخصه|عقد|expiry|expires|valid\s*until|valid\s*thru|exp\s*date|insurance|mulkiya|passport|visa|license/i;
+    const dRx = /\b(202[4-9]|203[0-5])[-\/](0?[1-9]|1[0-2])[-\/](0?[1-9]|[12][0-9]|3[01])\b|\b(0?[1-9]|[12][0-9]|3[01])[-\/](0?[1-9]|1[0-2])[-\/](202[4-9]|203[0-5])\b/g;
+    for (const f of activeList) {
+      if (f.vault || f.trashed) continue;
+      const hay = `${f.name || ''} ${(f.ocrText || '').slice(0, 1800)}`;
+      if (!expContextRx.test(hay)) continue;
+      let m;
+      let bestTs = null;
+      dRx.lastIndex = 0;
+      while ((m = dRx.exec(hay)) !== null) {
+        const y = m[1] ? +m[1] : +m[6];
+        const mo = m[2] ? +m[2] : +m[5];
+        const d = m[3] ? +m[3] : +m[4];
+        const ts = new Date(y, mo - 1, d).getTime();
+        if (isFinite(ts) && ts >= minMs && ts <= maxMs) {
+          if (bestTs === null || ts < bestTs) bestTs = ts;
+        }
+      }
+      if (bestTs !== null) {
+        const daysLeft = Math.ceil((bestTs - nowMs) / 86400000);
+        out.push({ file: f, daysLeft, expTs: bestTs });
+      }
+    }
+    out.sort((a, b) => a.daysLeft - b.daysLeft);
+    return out;
+  }
+
   function resolveSectionFilesAndTitle(sec) {
     const isAr = settings.lang === 'ar';
     const active = files.filter(f => !f.trashed && (!f.vault || !!activeVaultCryptoKey));
     if (sec.startsWith('cat:')) {
       const cat = sec.slice(4);
+      if (cat === 'blurry') {
+        return { title: isAr ? '🫧 صور ضبابية ومهتزة' : '🫧 Blurry & Low-Sharpness Photos', list: sortFilesList(active.filter(f => f.isBlurry && !f.vault)) };
+      }
       const titles = {
         photos: isAr?'🖼️ الصور':'🖼️ Photos',
         videos: isAr?'🎬 الفيديوهات':'🎬 Videos',
@@ -3696,8 +3736,9 @@
       return;
     }
 
-    // 4. HOME VIEW: AI Visual Collections Hub 8.2 (Memoized + Single-Pass O(N) Render!)
-    const homeCacheKey = `${indexGen}|${files.length}|${active.length}|${settings.lang}|${activeVaultCryptoKey ? 1 : 0}|${(settings.albums || []).length}|${(settings.peopleGroups || []).length}|${(settings.pinnedCols || []).join(',')}`;
+    // 4. HOME VIEW: AI Visual Collections Hub 10.0 (Memoized + Expiry Radar + Single-Pass O(N) Render!)
+    const blurryCount = active.reduce((acc, f) => acc + (f.isBlurry && !f.vault ? 1 : 0), 0);
+    const homeCacheKey = `${indexGen}|${files.length}|${active.length}|${blurryCount}|${settings.lang}|${activeVaultCryptoKey ? 1 : 0}|${(settings.albums || []).length}|${(settings.peopleGroups || []).length}|${(settings.pinnedCols || []).join(',')}`;
     if (_homeHtmlCache.key === homeCacheKey && _homeHtmlCache.html) {
       main.innerHTML = _homeHtmlCache.html;
       return;
@@ -3705,6 +3746,7 @@
     const hasRealFiles = active.some(f => !f.isSample);
     const { counts: homeCounts, sizes: homeSizes, docCovers: homeDocCovers, totalBytes } = computeHomeStats(active);
     const dupExtras = getDupExtras();
+    const expiryItems = extractExpiryItems(active);
 
     let html = '';
     if (!hasRealFiles) {
@@ -3717,6 +3759,28 @@
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <button id="heroScanBtn" class="btn btn-primary">📱 ${t('scanPhoneNow')}</button>
             <button id="heroAddFilesBtn" class="btn">＋ ${t('dockAdd')}</button>
+          </div>
+        </div>`;
+    }
+
+    if (expiryItems.length) {
+      html += `
+        <div style="margin:4px 0 12px; padding:11px 13px; border-radius:18px; background:linear-gradient(135deg, rgba(245,158,11,0.12), rgba(239,68,68,0.08)); border:1px solid rgba(245,158,11,0.32);">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:7px;">
+            <strong style="font-size:13px; color:#b45309;">⏰ ${isAr ? 'رادار انتهاء الصلاحية الذكي' : 'Smart Expiry Radar'} (${expiryItems.length})</strong>
+            <span style="font-size:11px; color:var(--muted);">${isAr ? 'أوفلاين 100%' : '100% Offline'}</span>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:6px;">
+            ${expiryItems.slice(0, 3).map(it => {
+              const badge = it.daysLeft < 0
+                ? (isAr ? `منتهي منذ ${Math.abs(it.daysLeft)} يوم` : `Expired ${Math.abs(it.daysLeft)}d ago`)
+                : (it.daysLeft === 0 ? (isAr ? 'ينتهي اليوم!' : 'Expires today!') : (isAr ? `ينتهي خلال ${it.daysLeft} يوم` : `In ${it.daysLeft} days`));
+              return `
+                <button class="btn btn-sm" style="justify-content:space-between; width:100%; background:rgba(255,255,255,0.75);" data-open-lb="${esc(it.file.id)}">
+                  <span class="truncate" style="font-weight:700;">📄 ${esc(it.file.name)}</span>
+                  <span style="color:${it.daysLeft <= 15 ? '#dc2626' : '#d97706'}; font-weight:800; font-size:11.5px; white-space:nowrap;">${badge}</span>
+                </button>`;
+            }).join('')}
           </div>
         </div>`;
     }
@@ -3911,6 +3975,7 @@
           <div class="meter-track"><div class="meter-fill" style="width:${Math.min(100, Math.max(8, (totalBytes/(1024*1024*1024))*100))}%"></div></div>
         </div>
         ${dupExtras.length ? `<button id="cleanDupsBtn" class="btn btn-sm btn-primary">🧹 ${t('cleanDups')} (${dupExtras.length})</button>` : ''}
+        ${blurryCount ? `<button id="cleanBlurryBtn" class="btn btn-sm">🫧 ${isAr ? 'صور مهتزة' : 'Blurry'} (${blurryCount})</button>` : ''}
       </div>`;
 
     _homeHtmlCache = { key: homeCacheKey, html };
@@ -3973,11 +4038,22 @@
       { id: 'general', label: isAr ? '📁 عام' : '📁 General' }
     ];
 
+    const tldrParts = [];
+    if (ents.amounts.length) tldrParts.push(`💰 ${ents.amounts[0]}`);
+    if (ents.dates.length) tldrParts.push(`📅 ${ents.dates[0]}`);
+    if (pNames.length) tldrParts.push(`👤 ${pNames[0]}`);
+    if (f.city) tldrParts.push(`📍 ${f.city}`);
+    if (ents.refs.length) tldrParts.push(`🔢 ${ents.refs[0]}`);
+    const tldrHtml = tldrParts.length
+      ? `<div style="margin:6px 0; padding:7px 10px; border-radius:10px; background:rgba(37,99,235,0.08); border:1px solid rgba(37,99,235,0.22); font-size:12px; font-weight:700; color:var(--primary);">⚡ ${isAr ? 'الخلاصة الفورية:' : 'Instant TL;DR:'} ${esc(tldrParts.join(' · '))}</div>`
+      : '';
+
     box.innerHTML = `
       <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap;">
         <strong style="color:var(--primary);">🧠 ${isAr ? 'المحلل الذكي وتصنيف الملف (100%)' : 'AI Smart Inspector & Category'}</strong>
         <span class="mono" style="font-size:11px; color:var(--muted);">📁 ${esc(f.folder)} · ${fmtBytes(f.size)}</span>
       </div>
+      ${tldrHtml}
       ${chips.length ? `<div class="ai-entity-row">${chips.join('')}</div>` : ''}
       <div class="ai-entity-row">
         <span style="font-weight:700; font-size:11px; color:var(--muted);">${isAr ? 'القسم:' : 'Place in:'}</span>
@@ -5038,6 +5114,13 @@
         toast(`🗑️ تم نقل ${dups.length} ملف مكرر إلى سلة المهملات بأمان!`);
       });
     }
+    if (el.id === 'cleanBlurryBtn') {
+      exitMultiSelect();
+      visibleLimit = PAGE_SIZE;
+      viewSection = 'cat:blurry';
+      render();
+      return;
+    }
   });
 
   // Pin Customizer Checkboxes
@@ -5481,6 +5564,180 @@
     settings.geminiKey = document.getElementById('geminiKeyInput').value.trim();
     await dbPut('settings', { key: 'main', ...settings });
     toast(settings.geminiKey ? '✅ تم حفظ مفتاح Gemini محلياً' : '🗑️ تم مسح مفتاح Gemini');
+  };
+
+  // Visual Reverse Search (ابحث بصورة مشابهة 📸)
+  document.getElementById('visualSearchBtn').onclick = () => {
+    document.getElementById('visualSearchInput').click();
+  };
+  document.getElementById('visualSearchInput').onchange = async (e) => {
+    const file = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+      setBgJob('📸 جاري تحليل الصورة للبحث عن المشابه لها...');
+      const imgUrl = URL.createObjectURL(file);
+      const img = await new Promise((resolve, reject) => {
+        const im = new Image();
+        im.onload = () => resolve(im);
+        im.onerror = reject;
+        im.src = imgUrl;
+      });
+      const scale = Math.min(1, 300 / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.max(32, Math.round(img.width * scale));
+      c.height = Math.max(32, Math.round(img.height * scale));
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(imgUrl);
+      const dataUrl = c.toDataURL('image/jpeg', 0.85);
+
+      let pickedTag = '';
+      if (isNativeApk && window.AndroidBridge.classifyPickedImageBase64Async) {
+        const raw = await callNativeAsync('classifyPickedImageBase64Async', dataUrl, null);
+        const info = JSON.parse(raw || '{}');
+        if (Array.isArray(info.aiTags) && info.aiTags.length) {
+          const arTag = info.aiTags.find(tg => /[\u0600-\u06FF]/.test(tg));
+          pickedTag = arTag || info.aiTags[0];
+        }
+      }
+      if (!pickedTag) {
+        const baseName = file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim();
+        pickedTag = baseName && !/^(img|pxl|dsc|photo|image|\d+)/i.test(baseName) ? baseName : 'صورة';
+      }
+      setBgJob('');
+      searchQuery = pickedTag;
+      document.getElementById('searchInput').value = pickedTag;
+      visibleLimit = PAGE_SIZE;
+      render();
+      toast(settings.lang === 'ar' ? `📸 تم التعرف على: «${pickedTag}» وعرض النتائج المشابهة` : `📸 Detected “${pickedTag}”`);
+    } catch (_) {
+      setBgJob('');
+      toast('❌ تعذر تحليل الصورة');
+    }
+  };
+
+  // Offline Smart Document Scanner -> Multi-Page PDF Builder (📄 ماسح مستندات PDF ذكي)
+  function buildSimplePdfFromJpegs(pages) {
+    const enc = new TextEncoder();
+    const chunks = [];
+    let offset = 0;
+    const offsets = [0];
+    const pushBytes = (u8) => { chunks.push(u8); offset += u8.length; };
+    const pushStr = (s) => pushBytes(enc.encode(s));
+
+    pushStr('%PDF-1.4\n');
+    const objStart = () => offsets.push(offset);
+    // 1: Catalog, 2: Pages
+    const pageObjIds = [];
+    let nextId = 3;
+    const pageMeta = pages.map(pg => {
+      const pId = nextId++;
+      const cId = nextId++;
+      const iId = nextId++;
+      pageObjIds.push(pId);
+      return { ...pg, pId, cId, iId };
+    });
+
+    objStart();
+    pushStr('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+    objStart();
+    pushStr(`2 0 obj\n<< /Type /Pages /Kids [${pageObjIds.map(id => `${id} 0 R`).join(' ')}] /Count ${pageObjIds.length} >>\nendobj\n`);
+
+    for (const pg of pageMeta) {
+      const ptW = Math.round((pg.w * 72) / 96);
+      const ptH = Math.round((pg.h * 72) / 96);
+      const streamCmd = `q\n${ptW} 0 0 ${ptH} 0 0 cm\n/Im1 Do\nQ\n`;
+      objStart();
+      pushStr(`${pg.pId} 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${ptW} ${ptH}] /Resources << /XObject << /Im1 ${pg.iId} 0 R >> >> /Contents ${pg.cId} 0 R >>\nendobj\n`);
+      objStart();
+      pushStr(`${pg.cId} 0 obj\n<< /Length ${streamCmd.length} >>\nstream\n${streamCmd}endstream\nendobj\n`);
+      objStart();
+      pushStr(`${pg.iId} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${pg.w} /Height ${pg.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${pg.bytes.length} >>\nstream\n`);
+      pushBytes(pg.bytes);
+      pushStr('\nendstream\nendobj\n');
+    }
+
+    const xrefPos = offset;
+    pushStr(`xref\n0 ${offsets.length}\n0000000000 65535 f \n`);
+    for (let i = 1; i < offsets.length; i++) {
+      pushStr(String(offsets[i]).padStart(10, '0') + ' 00000 n \n');
+    }
+    pushStr(`trailer\n<< /Size ${offsets.length} /Root 1 0 R >>\nstartxref\n${xrefPos}\n%%EOF`);
+    return new Blob(chunks, { type: 'application/pdf' });
+  }
+
+  document.getElementById('openDocScannerBtn').onclick = () => {
+    closeDrawer();
+    document.getElementById('docScanInput').click();
+  };
+  document.getElementById('docScanInput').onchange = async (e) => {
+    const picked = Array.from(e.target.files || []);
+    e.target.value = '';
+    if (!picked.length) return;
+    try {
+      setBgJob(`📄 جاري تحسين وتجميع ${picked.length} صفحة في ملف PDF...`);
+      const pages = [];
+      let firstThumb = '';
+      for (const f of picked) {
+        const imgUrl = URL.createObjectURL(f);
+        const img = await new Promise((res, rej) => {
+          const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = imgUrl;
+        });
+        const maxDim = 1400;
+        const sc = Math.min(1, maxDim / Math.max(img.width, img.height));
+        const w = Math.max(100, Math.round(img.width * sc));
+        const h = Math.max(100, Math.round(img.height * sc));
+        const canvas = document.createElement('canvas');
+        canvas.width = w; canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.filter = 'contrast(1.32) brightness(1.06) grayscale(0.18)';
+        ctx.drawImage(img, 0, 0, w, h);
+        URL.revokeObjectURL(imgUrl);
+        if (!firstThumb) firstThumb = canvas.toDataURL('image/jpeg', 0.65);
+        const jpgBlob = await new Promise(r => canvas.toBlob(r, 'image/jpeg', 0.86));
+        const bytes = new Uint8Array(await jpgBlob.arrayBuffer());
+        pages.push({ w, h, bytes });
+      }
+      const pdfBlob = buildSimplePdfFromJpegs(pages);
+      const pdfName = `Fahras_Scan_${new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-')}.pdf`;
+      const rec = {
+        id: 'scan_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        name: pdfName,
+        folder: 'Fahras Scans',
+        type: 'doc',
+        ext: 'PDF',
+        size: pdfBlob.size,
+        date: new Date().toISOString(),
+        description: 'Scanned Document PDF',
+        objects: ['مستند', 'مسح ضوئي', 'pdf', 'scan'],
+        ocrText: '',
+        category: 'general',
+        favorite: false,
+        vault: false,
+        trashed: false,
+        thumb: firstThumb || makeDocSvg('#2563eb', 'PDF'),
+        blob: pdfBlob
+      };
+      files.unshift(rec);
+      await dbPut('files', stripRuntimeProps(rec));
+      rebuildInvertedIndex();
+      render();
+      setBgJob('');
+
+      const dlA = document.createElement('a');
+      dlA.href = URL.createObjectURL(pdfBlob);
+      dlA.download = pdfName;
+      document.body.appendChild(dlA);
+      dlA.click();
+      dlA.remove();
+      setTimeout(() => URL.revokeObjectURL(dlA.href), 5000);
+
+      toast(settings.lang === 'ar' ? `✅ تم إنشاء وحفظ ${pdfName} (${pages.length} صفحة)!` : `✅ Saved ${pdfName}!`);
+      extractSingleDocDeepContent(rec).then(() => { rebuildInvertedIndex(); render(); });
+    } catch (err) {
+      setBgJob('');
+      toast('❌ خطأ في مسح PDF');
+    }
   };
 
   document.getElementById('openUpdateBtn').onclick = () => { closeDrawer(); document.getElementById('updateModal').classList.remove('hidden'); checkAndUpdateApp(false); };
